@@ -42,7 +42,7 @@
     return wrap;
   }
   function download(mod, release, label) {
-    const link = element("a", "button", label || "Download ZIP");
+    const link = element("a", "button", label || "Download");
     if (catalog.available(release)) {
       link.href = catalog.https(release.downloadUrl);
       link.setAttribute("aria-label", `Download ${mod.name} version ${release.version}`);
@@ -51,6 +51,38 @@
   }
   [...new Set(data.mods.flatMap(mod => mod.categories || []))].sort().forEach(name => {
     const option = element("option", "", name);option.value = name;category.append(option);
+  });
+  const carousel = document.getElementById("carousel");
+  const track = document.getElementById("gallery");
+  const galleryCount = document.getElementById("gallery-count");
+  const prevButton = document.getElementById("gallery-prev");
+  const nextButton = document.getElementById("gallery-next");
+  function slideIndex() { return track.clientWidth ? Math.round(track.scrollLeft / track.clientWidth) : 0; }
+  function updateCarousel() {
+    const total = track.children.length, index = slideIndex();
+    galleryCount.textContent = total > 1 ? `${index + 1} / ${total}` : "";
+    prevButton.hidden = nextButton.hidden = total < 2;
+    prevButton.disabled = index <= 0;nextButton.disabled = index >= total - 1;
+    const frame = track.querySelector("iframe");
+    if (frame && index !== 0 && frame.contentWindow) frame.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', "*");
+  }
+  function goTo(index) {
+    const total = track.children.length;
+    track.scrollTo({ left: Math.max(0, Math.min(total - 1, index)) * track.clientWidth, behavior: "smooth" });
+  }
+  prevButton.addEventListener("click", () => goTo(slideIndex() - 1));
+  nextButton.addEventListener("click", () => goTo(slideIndex() + 1));
+  track.addEventListener("scroll", updateCarousel, { passive: true });
+  window.addEventListener("resize", updateCarousel);
+  document.addEventListener("keydown", event => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || viewer.open) return;
+    const target = event.target;
+    if (target && target.closest && target.closest("input, select, textarea")) return;
+    const box = carousel.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > window.innerHeight) return;
+    event.preventDefault();
+    goTo(slideIndex() + (event.key === "ArrowRight" ? 1 : -1));
   });
   function renderMod(mod) {
     const latest = catalog.latest(mod);
@@ -91,21 +123,17 @@
       copy.append(element("h3", "", `Patch ${patch.version}`), element("p", "", `Requires version ${patch.requiresVersion}`));
       row.append(copy, download(mod, patch, "Download patch"));list.append(row);
     });
-    const video = document.getElementById("video-slot");video.replaceChildren();
+    const track = document.getElementById("gallery");track.replaceChildren();
     if (typeof mod.youtubeVideoId === "string" && /^[a-zA-Z0-9_-]{11}$/.test(mod.youtubeVideoId)) {
-      const frame = element("iframe");frame.src = `https://www.youtube-nocookie.com/embed/${mod.youtubeVideoId}`;
+      const slide = element("div", "slide slide-video");
+      const frame = element("iframe");frame.src = `https://www.youtube-nocookie.com/embed/${mod.youtubeVideoId}?enablejsapi=1`;
       frame.title = `${mod.name} gameplay and installation`;frame.loading = "lazy";frame.allowFullscreen = true;
-      frame.referrerPolicy = "strict-origin-when-cross-origin";frame.allow = "encrypted-media; picture-in-picture; fullscreen";video.append(frame);
-      const watchLink = element("a", "button", "Watch on YouTube");watchLink.href = `https://youtu.be/${mod.youtubeVideoId}`;
-      watchLink.target = "_blank";watchLink.rel = "noopener noreferrer";video.append(watchLink);
-    } else {
-      const placeholder = element("div", "video-placeholder");const play = element("span", "play", "▶");play.setAttribute("aria-hidden", "true");
-      placeholder.append(play, element("p", "", "Installation video coming soon"));video.append(placeholder);
+      frame.referrerPolicy = "strict-origin-when-cross-origin";frame.allow = "encrypted-media; picture-in-picture; fullscreen";
+      slide.append(frame);track.append(slide);
     }
-    const gallery = document.getElementById("gallery");gallery.replaceChildren();
     (mod.screenshots || []).forEach(item => {
       if (!item.src || !item.alt || !/^\.\/assets\/(?:(?:images|revive)\/)?[a-z0-9._-]+$/i.test(item.src)) return;
-      const figure = element("figure");const img = element("img");img.src = item.src;img.alt = item.alt;img.loading = "lazy";
+      const figure = element("figure", "slide");const img = element("img");img.src = item.src;img.alt = item.alt;img.loading = "lazy";
       const expand = element("button", "screenshot-expand");
       expand.type = "button";
       expand.setAttribute("aria-label", "Expand screenshot: " + item.alt);
@@ -116,11 +144,12 @@
         viewer.showModal();
       });
       figure.append(expand);
-      if (item.caption) figure.append(element("figcaption", "", item.caption));gallery.append(figure);
+      if (item.caption) figure.append(element("figcaption", "", item.caption));track.append(figure);
     });
-    if (!gallery.children.length) for (let i = 0; i < 3; i++) {
-      const space = element("div", "image-placeholder", "Screenshot");space.setAttribute("aria-label", "Space reserved for a gameplay screenshot");gallery.append(space);
+    if (!track.children.length) for (let i = 0; i < 3; i++) {
+      const space = element("div", "slide image-placeholder", "Screenshot");space.setAttribute("aria-label", "Space reserved for a gameplay screenshot");track.append(space);
     }
+    track.scrollLeft = 0;updateCarousel();
     const steps = document.getElementById("install-steps");steps.replaceChildren();
     (mod.installation || []).forEach(text => steps.append(element("li", "", text.replaceAll("{name}", mod.name))));
     paragraphs(document.getElementById("compatibility"), [...(mod.compatibility || []), ...(mod.knownIssues || [])]);
