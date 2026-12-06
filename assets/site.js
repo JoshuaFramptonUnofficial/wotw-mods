@@ -24,6 +24,23 @@
     container.replaceChildren();
     (values || []).forEach(text => container.append(element("p", "", text)));
   }
+  function editionPicker(mod, release) {
+    const wrap = element("div", "edition-picker");
+    const label = element("label", "", "Edition");label.htmlFor = "edition-select";
+    const select = element("select");select.id = "edition-select";
+    release.downloads.forEach((item, index) => {
+      const option = element("option", "", item.label);option.value = String(index);select.append(option);
+    });
+    const link = element("a", "button", `Download ${release.version}`);
+    function update() {
+      const item = release.downloads[Number(select.value)];
+      link.href = catalog.https(item.url);
+      link.setAttribute("aria-label", `Download ${item.label} version ${release.version}`);
+    }
+    select.addEventListener("change", update);update();
+    wrap.append(label, select, link);
+    return wrap;
+  }
   function download(mod, release, label) {
     const link = element("a", "button", label || "Download ZIP");
     if (catalog.available(release)) {
@@ -45,6 +62,7 @@
     document.getElementById("mod-version").textContent = latest ? latest.version : "Not released";
     document.getElementById("mod-requirements").textContent = latest ? `${latest.platform} · Game build ${latest.gameBuild}` : "Compatibility to be announced";
     const hero = download(mod, latest, latest ? `Download ${latest.version}` : "Download coming soon");
+    if (latest && latest.downloads && catalog.available(latest)) { hero.href = "#download";hero.removeAttribute("aria-label");hero.textContent = `Download ${latest.version}`; }
     hero.id = "hero-download";document.getElementById("hero-download").replaceWith(hero);
     const list = document.getElementById("release-list");
     const previous = document.getElementById("previous-release-list");
@@ -54,11 +72,16 @@
       const row = element("article", "release");const copy = element("div");
       copy.append(element("h3", "", `Version ${release.version}`), element("p", "", `Game build ${release.gameBuild} · ${release.platform}`));
       row.append(copy);
-      if (catalog.available(release)) row.append(download(mod, release));
+      if (catalog.available(release) && release.downloads && release.downloads.length > 1) row.append(editionPicker(mod, release));
+      else if (catalog.available(release)) row.append(download(mod, release));
       else row.append(element("span", "status", "Not yet published"));
       (release === latest ? list : previous).append(row);
+      if (release === latest && release.editions) {
+        const box = element("div", "editions");box.append(element("h3", "", release.editionsTitle || "Editions"));
+        release.editions.forEach(text => box.append(element("p", "", text)));list.append(box);
+      }
       const entry = element("div");entry.append(element("h3", "", `Version ${release.version}`));
-      (release.changes || []).forEach(text => entry.append(element("p", "", text)));changes.append(entry);
+      (release.changes || []).forEach(text => entry.append(text.startsWith("# ") ? element("h4", "", text.slice(2)) : element("p", "", text)));changes.append(entry);
     });
     document.getElementById("previous-releases").hidden = !previous.children.length;
     if (!list.children.length) list.append(element("p", "small", "Downloads will appear here when published."));
