@@ -56,7 +56,8 @@ jobs:
         if: steps.guard.outputs.skip != 'true'
         run: |
           git fetch origin "$RELEASE_BRANCH"
-          git merge-base --is-ancestor origin/main "origin/$RELEASE_BRANCH" || { echo "::error::$RELEASE_BRANCH is not a straight continuation of main"; exit 1; }
+          git merge --no-commit --no-ff "origin/$RELEASE_BRANCH" > /dev/null || { git merge --abort; echo "::error::$RELEASE_BRANCH does not merge cleanly into main"; exit 1; }
+          git merge --abort 2>/dev/null || true
           git show "origin/$RELEASE_BRANCH:release/SHA256"
           for a in "$ASSET_MAIN" "$ASSET_OG"; do
             git show "origin/$RELEASE_BRANCH:release/SHA256" | grep -q "$a" || { echo "::error::$a is missing from release/SHA256 on $RELEASE_BRANCH"; exit 1; }
@@ -107,7 +108,8 @@ jobs:
           git config user.email "$(git log -1 --format=%ae origin/main)"
           git tag -f pre-2.2.0 origin/main
           git push -f origin pre-2.2.0
-          git push origin "origin/$RELEASE_BRANCH:main"
+          git merge --no-edit "origin/$RELEASE_BRANCH"
+          git push origin HEAD:main
 
       - name: Ask Pages to rebuild and wait for it
         if: steps.guard.outputs.skip != 'true' && steps.guard.outputs.dry != 'true'
