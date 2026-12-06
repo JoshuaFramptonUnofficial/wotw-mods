@@ -99,6 +99,7 @@
     compatibility: [
       "Requires Windows x64 and game build 26748874 or newer. Some future builds could break the mod, and support isn't guaranteed. Multiplayer players need the same game build and the same mod file.",
       "Model credit: EldeBH and Flipswitch Games from a previous game build.",
+      "Screenshots by @tripodzzzz.",
       "This mod is not officially endorsed by the game or Paramount."
     ],
     knownIssues: [
