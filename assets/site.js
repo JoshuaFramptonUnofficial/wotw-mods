@@ -10,6 +10,7 @@
   const panel = document.getElementById("selected-mod");
   const viewer = document.getElementById("screenshot-viewer");
   const fullImage = viewer.querySelector("img");
+  const viewerCredit = viewer.querySelector(".credit");
   viewer.addEventListener("click", event => {
     if (event.target === viewer) viewer.close();
   });
@@ -141,9 +142,11 @@
       expand.addEventListener("click", () => {
         fullImage.src = item.src;
         fullImage.alt = item.alt;
+        viewerCredit.textContent = item.credit ? `Screenshot by ${item.credit}` : "";
         viewer.showModal();
       });
       figure.append(expand);
+      if (item.credit) figure.append(element("span", "credit", `Screenshot by ${item.credit}`));
       if (item.caption) figure.append(element("figcaption", "", item.caption));track.append(figure);
     });
     if (!track.children.length) for (let i = 0; i < 3; i++) {

@@ -136,7 +136,7 @@
     },
     // Filled from assets/media.js (built from assets/revive). The previous video and screenshots are used while it's empty.
     youtubeVideoId: (window.WOTW_MEDIA || {}).youtubeVideoId || null,
-    screenshots: (window.WOTW_MEDIA || {}).screenshots || [],
+    screenshots: ((window.WOTW_MEDIA || {}).screenshots || []).map(item => ({ ...item, credit: "@tripodzzzz" })),
     installation: [
       "Close the game and back up your saves. Move any older copy of this mod (either edition) out of the Mods folder.",
       "Put the downloaded .wotwmod file in the Mods folder: C:\\Users\\<you>\\AppData\\LocalLow\\FlipSwitch Games\\War of the Worlds\\Mods. Do not unzip it.",
