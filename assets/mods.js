@@ -151,6 +151,8 @@
     ],
     knownIssues: [
       "Saves from older versions of this mod may not load, and saves moved between the two editions are untested.",
+      "If you rise as a player tripod, you can't pilot it afterwards and can't move around.",
+      "The probe camera can slip back into the head when reversing.",
       "The rising music ignores the Music volume slider.",
       "Aliens can come out of the hatch lifeless and climb on thin air.",
       "The 2005 tripod's rise is missing the earth and debris the game's own tripods throw off.",
