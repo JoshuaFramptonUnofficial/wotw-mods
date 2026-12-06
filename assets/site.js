@@ -200,3 +200,13 @@
     if (match && data.mods.some(mod => mod.id === match[1])) { search.value = "";category.value = "";renderCatalog();select(match[1], false); }
   });
 })();
+
+(() => {
+  const btn = document.getElementById("teaser-btn");
+  const modal = document.getElementById("teaser-modal");
+  if (!btn || !modal) return;
+  btn.addEventListener("click", () => modal.showModal());
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.close();
+  });
+})();
