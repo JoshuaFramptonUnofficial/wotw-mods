@@ -143,7 +143,8 @@
       "Start the game and enable {name} in the main-menu Mods screen."
     ],
     compatibility: [
-      "Requires Windows x64 and game build 26748874 or newer, tested on build 27174492. A future game update could break the mod, and support isn't guaranteed. Multiplayer players need the same game build, the same edition and the same mod file.",
+      "Requires Windows x64 and game build 26748874 or newer, tested on build 27174492. A future game update could break the mod, and support isn't guaranteed.",
+      "Multiplayer doesn't work right now with any modded tripod, not just this one. Players who join can't see the tripods, only the host can. This is a bug in the game's own code from the latest update, not in the mod, and it has been reported to the developer.",
       "Model credit: EldeBH and Flipswitch Games from a previous game build.",
       "Screenshots by @tripodzzzz.",
       "This mod is not officially endorsed by the game or Paramount."
