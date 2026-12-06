@@ -1,4 +1,4 @@
-name: Hide 2.0.0
+name: Hide 2.2.0
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TAG: project-05-revive-v2.0.0
+  TAG: project-05-revive-v2.2.0
   GH_TOKEN: ${{ github.token }}
 
 jobs:
@@ -22,20 +22,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-
-      - name: Switch the page off
-        run: python3 .github/scripts/set_flag.py false
+          fetch-depth: 0
 
       - name: Put the release back to draft
         run: gh release edit "$TAG" --draft=true
 
-      - name: Push the page change
+      - name: Put the old site back
         run: |
+          git checkout pre-2.2.0 -- assets index.html release
+          git add -A
+          git diff --cached --quiet && { echo "Nothing to change"; exit 0; }
           git config user.name "$(git log -1 --format=%an origin/main)"
           git config user.email "$(git log -1 --format=%ae origin/main)"
-          git add assets/mods.js
-          git diff --cached --quiet && { echo "Nothing to change"; exit 0; }
-          git commit -m "hide 2.0.0"
+          git commit -m "hide 2.2.0"
           git pull --rebase origin main
           git push origin HEAD:main
 
