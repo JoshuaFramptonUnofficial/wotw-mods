@@ -1,9 +1,7 @@
 name: Release 2.2.0
 
 on:
-  schedule:
-    # 21:00 UTC on 6 December = 9 pm UK (GMT). It checks the date, so it does nothing in later years.
-    - cron: "0 21 6 12 *"
+  # No schedule: the release is started by hand (the user publishes the draft themselves, or runs this workflow).
   workflow_dispatch:
     inputs:
       mode:
