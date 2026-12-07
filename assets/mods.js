@@ -140,11 +140,11 @@
       gameBuild: "27174492",
       platform: "Windows x64",
       publishedAt: "2026-12-07",
-      downloadUrl: "https://github.com/JoshuaFramptonUnofficial/wotw-mods/releases/download/project-05-revive-v2.2.1/Project-05-Revive-v2.2.1.wotwmod",
+      downloadUrl: "https://github.com/JoshuaFramptonUnofficial/05-revive/releases/download/v2.2.1/Project-05-Revive-v2.2.1.wotwmod",
       // Two editions: the first one is the default in the download dropdown.
       downloads: [
-        { label: "Project 05 Revive (main)", url: "https://github.com/JoshuaFramptonUnofficial/wotw-mods/releases/download/project-05-revive-v2.2.1/Project-05-Revive-v2.2.1.wotwmod" },
-        { label: "Project 05 Revive - OG Movie Sounds", url: "https://github.com/JoshuaFramptonUnofficial/wotw-mods/releases/download/project-05-revive-v2.2.1/Project-05-Revive-OG-Movie-Sounds-v2.2.1.wotwmod" }
+        { label: "Project 05 Revive (main)", url: "https://github.com/JoshuaFramptonUnofficial/05-revive/releases/download/v2.2.1/Project-05-Revive-v2.2.1.wotwmod" },
+        { label: "Project 05 Revive - OG Movie Sounds", url: "https://github.com/JoshuaFramptonUnofficial/05-revive/releases/download/v2.2.1/Project-05-Revive-OG-Movie-Sounds-v2.2.1.wotwmod" }
       ],
       editionsTitle: "Which one do I pick?",
       editions: [
