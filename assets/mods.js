@@ -1,5 +1,5 @@
 (() => {
-  // true shows the Project 05 Revive listing (2.2.0 current, 2.0.0 under previous versions); false shows the old 2005 Tripod page.
+  // true shows the Project 05 Revive listing (2.2.1 current, 2.2.0 and 2.0.0 under previous versions); false shows the old 2005 Tripod page.
   const RELEASE_LIVE = true;
 
   const previous = {
@@ -70,7 +70,7 @@
     ]
   };
 
-  // 2.0.0 stays as a previous version, 2.2.0 is the current one.
+  // 2.0.0 and 2.2.0 stay as previous versions, 2.2.1 is the current one.
   const v200 = {
     version: "2.0.0",
     gameBuild: "26748874",
@@ -87,19 +87,64 @@
     ]
   };
 
+  const v220 = {
+    version: "2.2.0",
+    gameBuild: "27174492",
+    platform: "Windows x64",
+    publishedAt: "2026-12-06",
+    downloadUrl: "https://github.com/JoshuaFramptonUnofficial/wotw-mods/releases/download/project-05-revive-v2.2.0/Project-05-Revive-v2.2.0.wotwmod",
+    // Two editions: the first one is the default in the download dropdown.
+    downloads: [
+      { label: "Project 05 Revive (main)", url: "https://github.com/JoshuaFramptonUnofficial/wotw-mods/releases/download/project-05-revive-v2.2.0/Project-05-Revive-v2.2.0.wotwmod" },
+      { label: "Project 05 Revive - OG Movie Sounds", url: "https://github.com/JoshuaFramptonUnofficial/wotw-mods/releases/download/project-05-revive-v2.2.0/Project-05-Revive-OG-Movie-Sounds-v2.2.0.wotwmod" }
+    ],
+    editionsTitle: "Which one do I pick?",
+    editions: [
+      "Project 05 Revive (main): the mod's own sounds. Pick this one if you're not sure.",
+      "Project 05 Revive - OG Movie Sounds: the same mod, but the tripods use the sounds from the 2005 movie: the horns, the rise horn and the blood spray.",
+      "Both have the same fixes. Install only one of them, and everyone in a multiplayer game needs the same edition."
+    ],
+    // A line starting with "# " is shown as a small heading.
+    changes: [
+      "# New",
+      "The storm before a tripod rises is much bigger, and it builds up before the first lightning hits.",
+      "The ground cracks open into a deep hole and you can see the tripod coming up inside it, with dust and smoke round the edge. The hole closes up again a couple of minutes after the rise.",
+      "The rising music is back.",
+      "2005 tripods can now rise out of both lakes.",
+      "Tripods don't always rise from the same spot anymore, and extra rises come with their own storm.",
+      "The probe can now grab people inside houses with its tentacles.",
+      "The probe's radar scan no longer runs on 2005 tripods.",
+      "The alien's lunge now does damage.",
+      "You can look around with Alt, and it snaps back when you let go.",
+      "Thunder carries a lot further.",
+      "Brighter spotlights at night in first person.",
+      "No camera bob when playing as the alien.",
+      "# Fixed",
+      "The giant head that appeared on tripods after they rose, and the red cap on top of it. The frame drop after a rise is mostly gone too.",
+      "The game freezing or slowing to a crawl when an Uberpod dies.",
+      "The lag when you take control of a probe.",
+      "Tentacle number keys now pick the right tentacle.",
+      "The claw that lifts cars uses the correct tentacle type.",
+      "The wrong footprints are gone.",
+      "Uberpod: red lights gone, the lights don't look like solid cones in third person anymore, 2005 horns.",
+      "Probe: looks smoother, right start-up sound, its hum follows it around, head sits at the right angle.",
+      "Heat ray tubes, hip rods, cage figures and cage filling."
+    ]
+  };
+
   const next = {
     name: "Project 05 Revive",
     summary: "A mod for bringing back the original 2005 tripods from previous versions, completely overhauled to include all the features requested and more! Mod by @framptonbtw. Model credit: EldeBH and Flipswitch Games from a previous game build.",
     release: {
-      version: "2.2.0",
+      version: "2.2.1",
       gameBuild: "27174492",
       platform: "Windows x64",
-      publishedAt: "2026-12-06",
-      downloadUrl: "https://github.com/JoshuaFramptonUnofficial/wotw-mods/releases/download/project-05-revive-v2.2.0/Project-05-Revive-v2.2.0.wotwmod",
+      publishedAt: "2026-12-07",
+      downloadUrl: "https://github.com/JoshuaFramptonUnofficial/wotw-mods/releases/download/project-05-revive-v2.2.1/Project-05-Revive-v2.2.1.wotwmod",
       // Two editions: the first one is the default in the download dropdown.
       downloads: [
-        { label: "Project 05 Revive (main)", url: "https://github.com/JoshuaFramptonUnofficial/wotw-mods/releases/download/project-05-revive-v2.2.0/Project-05-Revive-v2.2.0.wotwmod" },
-        { label: "Project 05 Revive - OG Movie Sounds", url: "https://github.com/JoshuaFramptonUnofficial/wotw-mods/releases/download/project-05-revive-v2.2.0/Project-05-Revive-OG-Movie-Sounds-v2.2.0.wotwmod" }
+        { label: "Project 05 Revive (main)", url: "https://github.com/JoshuaFramptonUnofficial/wotw-mods/releases/download/project-05-revive-v2.2.1/Project-05-Revive-v2.2.1.wotwmod" },
+        { label: "Project 05 Revive - OG Movie Sounds", url: "https://github.com/JoshuaFramptonUnofficial/wotw-mods/releases/download/project-05-revive-v2.2.1/Project-05-Revive-OG-Movie-Sounds-v2.2.1.wotwmod" }
       ],
       editionsTitle: "Which one do I pick?",
       editions: [
@@ -109,7 +154,10 @@
       ],
       // A line starting with "# " is shown as a small heading.
       changes: [
-        "# New",
+        "# New in 2.2.1",
+        "Tripods that rose could move or be piloted again. They walk after the rise, and the rise horn now sounds just before they start moving.",
+        "The tripod's idle animation after the rise is a bit slower.",
+        "# New since 2.0.0",
         "The storm before a tripod rises is much bigger, and it builds up before the first lightning hits.",
         "The ground cracks open into a deep hole and you can see the tripod coming up inside it, with dust and smoke round the edge. The hole closes up again a couple of minutes after the rise.",
         "The rising music is back.",
@@ -151,7 +199,6 @@
     ],
     knownIssues: [
       "Saves from older versions of this mod may not load, and saves moved between the two editions are untested.",
-      "If you rise as a player tripod, you can't pilot it afterwards and can't move around.",
       "The probe camera can slip back into the head when reversing.",
       "The rising music ignores the Music volume slider.",
       "Aliens can come out of the hatch lifeless and climb on thin air.",
@@ -168,7 +215,7 @@
     ...previous,
     name: next.name,
     summary: next.summary,
-    releases: [next.release, v200, ...previous.releases],
+    releases: [next.release, v220, v200, ...previous.releases],
     youtubeVideoId: next.youtubeVideoId || previous.youtubeVideoId,
     screenshots: next.screenshots.length ? next.screenshots : previous.screenshots,
     installation: next.installation,
