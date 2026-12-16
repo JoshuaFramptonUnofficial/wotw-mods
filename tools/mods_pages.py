@@ -164,7 +164,6 @@ def card(site, mod):
         f'<span class="tile-creator">{t(mod.get("creator", ""))}</span></div></a>'
         f'<div class="mod-card-body">{chips(mod)}'
         f'<dl class="card-facts"><div><dt>Version</dt><dd>{t(rel["version"])}</dd></div>'
-        f'<div><dt>Tested on</dt><dd>{t(rel.get("gameBuild", ""))}</dd></div>'
         f'<div><dt>Updated</dt><dd>{date(rel["publishedAt"], mod["id"])}</dd></div></dl>'
         f'{actions(site, mod, rel, "btn-plain", "btn-sm")}</div></article>')
 
@@ -209,14 +208,24 @@ def gallery(mod):
     for i, shot in enumerate(shots):
         credit = f'<figcaption>Screenshot by {t(shot["credit"])}</figcaption>' if shot.get("credit") else ""
         slides.append(
-            f'<figure class="slide"><a class="slide-pic" href="{shot["src"]}-1600.jpg">'
+            f'<figure class="slide"><a class="slide-pic" href="{shot["src"]}-1600.jpg" data-lightbox '
+            f'data-credit="{t(shot.get("credit", ""))}" aria-label="Open the screenshot: {t(shot["alt"])}">'
             f'{b.picture(shot["src"], shot["alt"], sizes="(max-width: 960px) 86vw, 880px", lazy=bool(video) or i > 0)}</a>'
             f'{credit}</figure>')
     nav = (f'<div class="gallery-nav" hidden>'
            f'<button class="icon-btn" type="button" data-gallery-prev aria-label="Previous picture">{b.icon("chevron-left")}</button>'
            f'<button class="icon-btn" type="button" data-gallery-next aria-label="Next picture">{b.icon("chevron-right")}</button></div>')
     return (f'<section class="gallery" data-gallery aria-label="Video and screenshots">'
-            f'<div class="gallery-track">{"".join(slides)}</div>{nav}</section>')
+            f'<div class="gallery-track">{"".join(slides)}</div>{nav}</section>{lightbox()}')
+
+
+def lightbox():
+    """The screenshot popup (assets/js/mods.js). Without JavaScript a screenshot link opens the picture itself."""
+    return ('<dialog class="lightbox" data-lightbox-dialog aria-label="Screenshot">'
+            f'<button class="icon-btn lb-close" type="button" data-lb-close aria-label="Close">{b.icon("x")}</button>'
+            f'<button class="icon-btn lb-prev" type="button" data-lb-prev aria-label="Previous screenshot">{b.icon("chevron-left")}</button>'
+            f'<button class="icon-btn lb-next" type="button" data-lb-next aria-label="Next screenshot">{b.icon("chevron-right")}</button>'
+            '<figure class="lb-stage"><img alt="" data-lb-img><figcaption data-lb-caption></figcaption></figure></dialog>')
 
 
 def mod_page(site, mod):
@@ -225,8 +234,6 @@ def mod_page(site, mod):
     meta_line = [t(mod.get("creator", "")), f'Version {t(rel["version"])}', date(rel["publishedAt"], mod["id"])]
     if rel.get("platform"):
         meta_line.append(t(rel["platform"]))
-    if rel.get("gameBuild"):
-        meta_line.append(f'Tested on game build {t(rel["gameBuild"])}')
     head = (
         '<section class="mod-head"><div class="wrap">'
         f'<a class="text-link back" href="/mods/">{b.icon("arrow-left", 18)}All mods</a>'
@@ -236,18 +243,15 @@ def mod_page(site, mod):
         + (f'<p class="mod-summary">{t(mod["summary"])}</p>' if mod.get("summary") else "")
         + '</div></section>')
 
-    editions = ""
-    if rel.get("editions"):
-        editions = (f'<aside class="editions"><h2>{t(rel.get("editionsTitle") or "Editions")}</h2>'
-                    + "".join(f"<p>{t(p)}</p>" for p in rel["editions"]) + "</aside>")
-    get = (f'<div class="mod-get{" has-editions" if editions else ""}">'
-           f'<div class="get-box" id="download">{actions(site, mod, rel, "btn-red", "btn-lg")}</div>{editions}</div>')
+    get = (f'<div class="mod-get">'
+           f'<div class="get-box" id="download">{actions(site, mod, rel, "btn-red", "btn-lg")}'
+           f'<p class="get-note">In Redline it installs in one click and keeps itself up to date.</p></div></div>')
 
     blocks = [f'<section class="mod-block"><h2 class="block-title">What\'s new</h2>{changes_html(rel.get("changes"), 3)}</section>']
     if mod.get("installation"):
         steps = "".join(f'<li>{t(s.replace("{name}", mod["name"]))}</li>' for s in mod["installation"])
         blocks.append(
-            f'<section class="mod-block" id="install"><h2 class="block-title">Install by hand</h2>'
+            f'<section class="mod-block" id="install"><h2 class="block-title">Install manually</h2>'
             f'<ol class="install-steps">{steps}</ol>'
             f'<p class="install-note">Redline does all of this for you. <a href="/download/">Get Redline</a></p></section>')
     folds = []

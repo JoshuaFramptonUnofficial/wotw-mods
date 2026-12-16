@@ -61,6 +61,54 @@
     update();
   });
 
+  // Screenshot popup. Without JavaScript the link opens the picture itself.
+  const dialog = document.querySelector("[data-lightbox-dialog]");
+  const shots = [...document.querySelectorAll("a[data-lightbox]")];
+  if (dialog && shots.length && typeof dialog.showModal === "function") {
+    const img = dialog.querySelector("[data-lb-img]");
+    const caption = dialog.querySelector("[data-lb-caption]");
+    const prev = dialog.querySelector("[data-lb-prev]");
+    const next = dialog.querySelector("[data-lb-next]");
+    let index = 0;
+    const show = i => {
+      index = (i + shots.length) % shots.length;
+      const link = shots[index];
+      const pic = link.querySelector("img");
+      img.src = link.getAttribute("href");
+      img.alt = pic ? pic.alt : "";
+      const credit = link.dataset.credit ? `Screenshot by ${link.dataset.credit}` : "";
+      caption.textContent = [credit, `${index + 1} / ${shots.length}`].filter(Boolean).join("  ·  ");
+    };
+    prev.hidden = next.hidden = shots.length < 2;
+    shots.forEach((link, i) => link.addEventListener("click", event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      show(i);
+      dialog.showModal();
+    }));
+    prev.addEventListener("click", () => show(index - 1));
+    next.addEventListener("click", () => show(index + 1));
+    dialog.querySelector("[data-lb-close]").addEventListener("click", () => dialog.close());
+    // a click anywhere but the picture or a button closes it
+    dialog.addEventListener("click", event => {
+      if (!event.target.closest("img, button")) dialog.close();
+    });
+    dialog.addEventListener("keydown", event => {
+      if (event.key === "ArrowLeft") show(index - 1);
+      if (event.key === "ArrowRight") show(index + 1);
+    });
+    // swipe on a phone
+    let startX = null;
+    dialog.addEventListener("touchstart", event => { startX = event.touches[0].clientX; }, { passive: true });
+    dialog.addEventListener("touchend", event => {
+      if (startX === null) return;
+      const dx = event.changedTouches[0].clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 48) show(index + (dx < 0 ? 1 : -1));
+    });
+    dialog.addEventListener("close", () => img.removeAttribute("src"));
+  }
+
   // Search: only on the page when there are more than 12 mods.
   const search = document.querySelector("[data-mod-search]");
   if (search) {

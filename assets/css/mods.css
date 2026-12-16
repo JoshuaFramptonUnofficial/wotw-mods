@@ -12,7 +12,7 @@
 .offer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 12px 0 0; padding: 12px 16px; background: var(--raised); border: 1px solid var(--line-strong); border-radius: 8px; font-size: 14px; color: var(--second); }
 .offer a { color: var(--text); font-weight: 600; }
 
-/* the Download menu (one entry per edition), a <details> so it works without JavaScript */
+/* the Download menu (one entry per file), a <details> so it works without JavaScript */
 .dl-menu { position: relative; }
 .dl-menu > summary { list-style: none; user-select: none; }
 .dl-menu > summary::-webkit-details-marker { display: none; }
@@ -78,15 +78,29 @@
 .gallery-nav .icon-btn { border: 1px solid var(--line-strong); color: var(--text); }
 .gallery-nav .icon-btn:disabled { opacity: .36; cursor: default; background: none; }
 
-/* get it: Open in Redline and Download, with "Which one do I pick?" beside */
+/* the screenshot popup: the whole window, the picture centred, arrows at the sides */
+html:has(.lightbox[open]) { overflow: hidden; }
+.lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 64px 88px 24px; border: 0; background: rgba(5, 6, 8, .92); color: var(--text); }
+.lightbox::backdrop { background: transparent; backdrop-filter: blur(8px); }
+.lightbox[open] { animation: lb-in .18s ease-out; }
+@keyframes lb-in { from { opacity: 0; } }
+.lb-stage { display: grid; place-content: center; justify-items: center; gap: 12px; height: 100%; margin: 0; }
+.lb-stage img { display: block; max-width: 100%; max-height: calc(100dvh - 128px); width: auto; height: auto; border-radius: 12px; background: var(--card); box-shadow: 0 24px 64px rgba(0, 0, 0, .6); }
+.lb-stage figcaption { font-size: 13px; color: var(--second); text-align: center; }
+.lightbox .icon-btn { position: fixed; z-index: 1; width: 44px; height: 44px; border: 1px solid var(--line-strong); background: rgba(20, 21, 24, .8); color: var(--text); }
+.lightbox .icon-btn:hover { background: var(--raised); }
+.lb-close { top: 16px; right: 16px; }
+.lb-prev, .lb-next { top: 50%; margin-top: -22px; }
+.lb-prev { left: 24px; }
+.lb-next { right: 24px; }
+
+/* get it: Open in Redline and Download */
 .mod-get { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 32px; }
-.mod-get.has-editions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.get-box, .editions { padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
-.get-box { align-self: start; }
+.get-box { align-self: start; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 .get-box .via-redline { font-size: 15px; }
-.editions h2 { margin: 0 0 12px; font: 700 15px/1.2 var(--headline); letter-spacing: .08em; text-transform: uppercase; }
-.editions p { margin: 0 0 8px; font-size: 15px; color: var(--second); }
-.editions p:last-child { margin: 0; }
+.get-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.get-box .offer { order: 3; flex-basis: 100%; margin: 0; }
+.get-note { margin: 0; max-width: 360px; font-size: 15px; color: var(--second); }
 
 /* the reading part */
 .mod-body { max-width: 860px; }
@@ -123,14 +137,17 @@
 .release-changes .change-list { font-size: 15px; }
 
 /* ---- smaller screens ---- */
-@media (max-width: 960px) {
-  .mod-get.has-editions { grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 640px) {
   .redline-banner { padding: 20px; }
   .redline-banner .btn { width: 100%; }
   .slide { width: 92%; }
-  .get-box, .editions { padding: 20px; }
+  .get-box { padding: 20px; }
+  .lightbox { padding: 64px 12px 88px; }
+  .lb-stage img { max-height: calc(100dvh - 184px); }
+  .lb-prev, .lb-next { top: auto; bottom: 20px; margin-top: 0; }
+  .lb-prev { left: calc(50% - 56px); }
+  .lb-next { right: calc(50% - 56px); }
+  .get-box .mod-actions { flex: 1 1 100%; }
   .get-box .mod-actions > * { flex: 1 1 100%; }
   .get-box .mod-actions .btn { width: 100%; }
   .dl-list { left: 0; right: 0; min-width: 0; }

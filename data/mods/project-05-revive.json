@@ -10,7 +10,7 @@
     "Audio"
   ],
   "tagline": "The original 2005 tripods, back in Red Horizon.",
-  "summary": "A mod for bringing back the original 2005 tripods from previous versions, completely overhauled to include all the features requested and more! Mod by @framptonbtw. Model credit: EldeBH and Flipswitch Games from a previous game build.",
+  "summary": "A mod for bringing back the original 2005 tripods from previous versions, completely overhauled to include all the features requested and more! Model credit: EldeBH and Flipswitch Games from a previous game build.",
   "youtubeVideoId": "ylHrvuwAWaM",
   "screenshots": [
     {
@@ -41,22 +41,6 @@
       "platform": "Windows x64",
       "publishedAt": "2026-12-07",
       "downloadUrl": "https://github.com/JoshuaFramptonUnofficial/05-revive/releases/download/v2.2.1/Project-05-Revive-v2.2.1.wotwmod",
-      "downloads": [
-        {
-          "label": "Project 05 Revive (main)",
-          "url": "https://github.com/JoshuaFramptonUnofficial/05-revive/releases/download/v2.2.1/Project-05-Revive-v2.2.1.wotwmod"
-        },
-        {
-          "label": "Project 05 Revive - OG Movie Sounds",
-          "url": "https://github.com/JoshuaFramptonUnofficial/05-revive/releases/download/v2.2.1/Project-05-Revive-OG-Movie-Sounds-v2.2.1.wotwmod"
-        }
-      ],
-      "editionsTitle": "Which one do I pick?",
-      "editions": [
-        "Project 05 Revive (main): the mod's own sounds. Pick this one if you're not sure.",
-        "Project 05 Revive - OG Movie Sounds: the same mod, but the tripods use the sounds from the 2005 movie: the horns, the rise horn and the blood spray.",
-        "Both have the same fixes. Install only one of them, and everyone in a multiplayer game needs the same edition."
-      ],
       "changes": [
         "# New in 2.2.1",
         "Tripods that rose could move or be piloted again. They walk after the rise, and the rise horn now sounds just before they start moving.",
@@ -92,22 +76,6 @@
       "platform": "Windows x64",
       "publishedAt": "2026-12-06",
       "downloadUrl": "https://github.com/JoshuaFramptonUnofficial/wotw-mods/releases/download/project-05-revive-v2.2.0/Project-05-Revive-v2.2.0.wotwmod",
-      "downloads": [
-        {
-          "label": "Project 05 Revive (main)",
-          "url": "https://github.com/JoshuaFramptonUnofficial/wotw-mods/releases/download/project-05-revive-v2.2.0/Project-05-Revive-v2.2.0.wotwmod"
-        },
-        {
-          "label": "Project 05 Revive - OG Movie Sounds",
-          "url": "https://github.com/JoshuaFramptonUnofficial/wotw-mods/releases/download/project-05-revive-v2.2.0/Project-05-Revive-OG-Movie-Sounds-v2.2.0.wotwmod"
-        }
-      ],
-      "editionsTitle": "Which one do I pick?",
-      "editions": [
-        "Project 05 Revive (main): the mod's own sounds. Pick this one if you're not sure.",
-        "Project 05 Revive - OG Movie Sounds: the same mod, but the tripods use the sounds from the 2005 movie: the horns, the rise horn and the blood spray.",
-        "Both have the same fixes. Install only one of them, and everyone in a multiplayer game needs the same edition."
-      ],
       "changes": [
         "# New",
         "The storm before a tripod rises is much bigger, and it builds up before the first lightning hits.",
@@ -188,7 +156,7 @@
     }
   ],
   "installation": [
-    "Close the game and back up your saves. Move any older copy of this mod (either edition) out of the Mods folder.",
+    "Close the game and back up your saves. Move any older copy of this mod out of the Mods folder.",
     "Put the downloaded .wotwmod file in the Mods folder: C:\\Users\\<you>\\AppData\\LocalLow\\FlipSwitch Games\\War of the Worlds\\Mods. Do not unzip it.",
     "Start the game and enable {name} in the main-menu Mods screen."
   ],
@@ -200,7 +168,7 @@
     "This mod is not officially endorsed by the game or Paramount."
   ],
   "knownIssues": [
-    "Saves from older versions of this mod may not load, and saves moved between the two editions are untested.",
+    "Saves from older versions of this mod may not load.",
     "The probe camera can slip back into the head when reversing.",
     "The rising music ignores the Music volume slider.",
     "Aliens can come out of the hatch lifeless and climb on thin air.",
