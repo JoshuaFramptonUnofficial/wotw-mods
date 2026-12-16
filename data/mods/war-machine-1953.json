@@ -1,0 +1,46 @@
+{
+  "id": "war-machine-1953",
+  "redlineId": "ztmy-s.war-machine-1953-pack",
+  "name": "War Machine 1953",
+  "creator": "Ztmy's",
+  "kind": "pack",
+  "order": 6,
+  "openOnly": true,
+  "categories": [
+    "Tripod skin",
+    "Sounds"
+  ],
+  "tagline": "The Martian war machine from the 1953 film.",
+  "summary": "The Martian war machine from the 1953 film: a manta-wing hull of hammered copper with a cobra head and a red-orange honeycomb eye, gliding on three legs of flickering ghost light. It fires a red heat-ray and calls, fires, walks and dies with sounds made from the film's own.",
+  "screenshots": [
+    {
+      "src": "/assets/img/mods/war-machine-1953/shot-1",
+      "alt": "The War Machine 1953 hovering over a dark forest at night on two legs of green light, with a small fire below."
+    },
+    {
+      "src": "/assets/img/mods/war-machine-1953/shot-2",
+      "alt": "Eight views of the War Machine's legs of green light flickering in the dark."
+    }
+  ],
+  "releases": [
+    {
+      "version": "0.6.0",
+      "gameBuild": "26748874",
+      "platform": "Windows x64",
+      "publishedAt": "2026-12-01",
+      "changes": [
+        "First release.",
+        "A manta-wing hull in hammered copper, a cobra head with the film's red-orange honeycomb eye, green glass-look lenses",
+        "Three ghost legs of pale mint light that stretch to reach the ground, flicker and blink out at random",
+        "The hull glides level with a slow hover drift and dips its nose as it walks",
+        "A red heat-ray with a white-hot core and a spray of sparks, fired from the eye; green searchlights",
+        "12 horn calls, 8 heat-ray bursts and 8 footsteps made from the 1953 film's sound effects",
+        "Its own death: it sinks and tips over as the legs go out"
+      ]
+    }
+  ],
+  "credits": [
+    "My mod. Sounds made from the sound effects of the 1953 film The War of the Worlds. Inspired by the film's Martian war machines. A fan-made mod, not affiliated with the game's developers or the makers of the film."
+  ],
+  "license": "Apache-2.0"
+}

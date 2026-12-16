@@ -76,11 +76,27 @@ def picture(base, alt, sizes="(max-width: 900px) 100vw, 50vw", cls="", lazy=True
             f'alt="{esc(alt)}" width="{dims[0]}" height="{dims[1]}" decoding="async"{loading}>')
 
 
-def launcher_picture(name, label, placeholder, ratio=(1600, 1000), lazy=True):
+def jpeg_size(path):
+    """(width, height) of a JPEG, read from its header."""
+    data = path.read_bytes()
+    i = 2
+    while i + 9 < len(data):
+        if data[i] != 0xFF:
+            i += 1
+            continue
+        marker = data[i + 1]
+        if marker in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+        i += 2 + int.from_bytes(data[i + 2:i + 4], "big")
+    raise ValueError(f"{path}: not a readable JPEG")
+
+
+def launcher_picture(name, label, placeholder, lazy=True):
     """A picture of the real launcher window, assets/img/shots/<name>-800.jpg and -1600.jpg; the marked placeholder until it exists."""
-    if not (ROOT / "assets" / "img" / "shots" / f"{name}-1600.jpg").exists():
+    big = ROOT / "assets" / "img" / "shots" / f"{name}-1600.jpg"
+    if not big.exists():
         return placeholder_frame(placeholder, label)
-    return picture(f"/assets/img/shots/{name}", label, sizes="(max-width: 900px) 100vw, 60vw", dims=ratio, lazy=lazy)
+    return picture(f"/assets/img/shots/{name}", label, sizes="(max-width: 900px) 100vw, 60vw", dims=jpeg_size(big), lazy=lazy)
 
 
 def placeholder_frame(name, label):
@@ -97,6 +113,7 @@ class Site:
                 "url": "{{PLAN13:INSTALLER_URL}}", "version": "{{PLAN13:VERSION}}", "size": "{{PLAN13:SIZE}}",
                 "date": "{{PLAN13:DATE}}", "sha256": "{{PLAN13:SHA256}}"}
         self.mods = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((DATA / "mods").glob("*.json"))]
+        self.mods.sort(key=lambda m: (m.get("order", 99), m["name"]))
 
     # ---- the pieces pages ask for with {{block:name}} ----
 
@@ -142,20 +159,23 @@ class Site:
                 f'<button class="sha" type="button" data-copy="{esc(rel["sha256"])}">{icon("copy", 14)} Copy</button></dd></div></dl>')
 
     def block_film_strip(self):
+        by_id = {m["id"]: m for m in self.mods}
         tiles = []
-        for mod in self.mods:
-            for shot in mod.get("screenshots", []):
-                tiles.append(
-                    f'<a class="tile" href="/mods/{esc(mod["id"])}/" tabindex="-1">'
-                    f'{picture(shot["src"], shot["alt"], sizes="360px", lazy=False)}'
-                    f'<span class="tile-top"><span class="tile-name">{esc(mod["name"])}</span>'
-                    f'<span class="tile-creator">{esc(mod["creator"])}</span></span></a>')
+        for entry in self.data.get("strip", []):
+            mod = by_id[entry["mod"]]
+            shot = mod["screenshots"][entry.get("shot", 0)]
+            tiles.append(
+                f'<a class="tile" href="/mods/{esc(mod["id"])}/" tabindex="-1">'
+                f'{picture(shot["src"], shot["alt"], sizes="360px", lazy=False)}'
+                f'<span class="tile-top"><span class="tile-name">{esc(mod["name"])}</span>'
+                f'<span class="tile-creator">{esc(mod["creator"])}</span></span></a>')
         if not tiles:
             return ""
         while len(tiles) < 8:
             tiles = tiles + tiles
-        half = len(tiles) // 2
-        rows = [tiles, tiles[half:] + tiles[:half]]
+        # the second row runs the other way round in a different order, so the same mod never sits right under itself for long
+        backwards = tiles[::-1]
+        rows = [tiles, backwards[3:] + backwards[:3]]
         out = ['<div class="strip" aria-hidden="true">']
         for i, row in enumerate(rows):
             out.append(f'<div class="strip-row" data-dir="{1 if i == 0 else -1}">{"".join(row + row)}</div>')
@@ -187,6 +207,20 @@ class Site:
     def block_launcher_picture_updates(self):
         return launcher_picture("updates", "Redline's My Mods list with an update waiting", "LAUNCHER_PICTURE_UPDATES")
 
+    def hero_backdrop(self, picture_path):
+        """The blurred glow behind a hero, made from a picture (nothing when the picture does not exist yet)."""
+        if not (ROOT / picture_path.lstrip("/")).exists():
+            return ""
+        return f'<div class="hero-backdrop" aria-hidden="true" style="background-image: url({picture_path})"></div>'
+
+    def block_hero_backdrop_home(self):
+        """The launcher picture itself, so the glow takes its colours from the mods on show."""
+        return self.hero_backdrop("/assets/img/shots/home-800.jpg")
+
+    def block_hero_backdrop_portal(self):
+        """The portal picture is grey, so its glow would be dull: a Project 05 Revive picture is used instead."""
+        return self.hero_backdrop("/assets/img/revive/shot-11-800.jpg")
+
     def block_source_line(self):
         url = self.data["repoUrl"]
         if not url:
@@ -201,10 +235,10 @@ class Site:
 
     def block_feature_game_versions(self):
         """Keeping a game version is a launch feature that is not built yet: until its picture exists
-        (assets/img/shots/game-versions-1600.jpg) the block has no picture and carries an "At launch" chip."""
+        (assets/img/shots/game-versions-1600.jpg) the block has no picture."""
         has_picture = (ROOT / "assets" / "img" / "shots" / "game-versions-1600.jpg").exists()
         text = ('<div><span class="feature-icon">' + icon("play") + '</span>'
-                '<h3>Game update? Keep playing.' + ('' if has_picture else ' <span class="chip chip-soon">At launch</span>') + '</h3>'
+                '<h3>Game update? Keep playing.</h3>'
                 "<p>A Red Horizon update can break your mods overnight. Redline keeps a copy of the game version that works, so you pick it from the menu next to Play and carry on.</p>"
                 "<p>You choose which versions to keep, and when your mods catch up, switch back.</p></div>")
         if not has_picture:

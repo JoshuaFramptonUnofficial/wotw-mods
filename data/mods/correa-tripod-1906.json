@@ -1,0 +1,46 @@
+{
+  "id": "correa-tripod-1906",
+  "redlineId": "ztmy-s.correa-tripod-1906",
+  "name": "Correa Tripod 1906",
+  "creator": "Ztmy's",
+  "kind": "pack",
+  "order": 4,
+  "openOnly": true,
+  "categories": [
+    "Tripod skin",
+    "Sounds"
+  ],
+  "tagline": "Henrique Alvim Corrêa's 1906 machine, copper hat and all.",
+  "summary": "Henrique Alvim Corrêa's machine from his 1906 illustrations: the wide copper hat, round staring eyes, hanging tentacles and a white heat-ray fired from the camera on its arm.",
+  "screenshots": [
+    {
+      "src": "/assets/img/mods/correa-tripod-1906/shot-1",
+      "alt": "Correa's tripod standing among tall pine trees, a round copper hat on thin jointed legs, under a pale sky."
+    },
+    {
+      "src": "/assets/img/mods/correa-tripod-1906/shot-2",
+      "alt": "Eight views of Correa's tripod: among pines, at sunset, firing its heat ray and over a town."
+    }
+  ],
+  "releases": [
+    {
+      "version": "1.2.1",
+      "gameBuild": "26748874",
+      "platform": "Windows x64",
+      "publishedAt": "2026-12-01",
+      "changes": [
+        "A wider, flatter hat with a three-spike finial, and star-shaped feet",
+        "The rod between the eyes carries a sheaf of six wires and a plumb line with a copper bob",
+        "The tentacles move like an octopus: slow waves run down each one and the tips curl",
+        "A call for every order on the horn wheel: 12 Correa calls, each with a far-away version, and 12 deeper ones for Uberpods",
+        "Correa Uberpod Horns 0.2.0 is now needed for its horns",
+        "A deep pulse with every step, and no walking loop",
+        "Saves made with any earlier Correa version keep loading"
+      ]
+    }
+  ],
+  "credits": [
+    "My mod. Metal textures: ambientCG (CC0). Inspired by Henrique Alvim Corrêa's 1906 illustrations for The War of the Worlds."
+  ],
+  "license": "Apache-2.0"
+}

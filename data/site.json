@@ -7,5 +7,42 @@
   "portalUrl": null,
   "release": null,
   "deepLink": "wotwmods://mod/",
-  "downloadHosts": ["github.com", "files.wotwmods.download"]
+  "downloadHosts": [
+    "github.com",
+    "files.wotwmods.download"
+  ],
+  "strip": [
+    {
+      "mod": "project-05-revive",
+      "shot": 0
+    },
+    {
+      "mod": "jeffy",
+      "shot": 0
+    },
+    {
+      "mod": "military-expansion-pack",
+      "shot": 0
+    },
+    {
+      "mod": "correa-tripod-1906",
+      "shot": 0
+    },
+    {
+      "mod": "birds-eye-view",
+      "shot": 0
+    },
+    {
+      "mod": "war-machine-1953",
+      "shot": 0
+    },
+    {
+      "mod": "project-05-revive",
+      "shot": 1
+    },
+    {
+      "mod": "birds-eye-view",
+      "shot": 2
+    }
+  ]
 }

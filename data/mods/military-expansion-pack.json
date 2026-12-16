@@ -1,0 +1,42 @@
+{
+  "id": "military-expansion-pack",
+  "redlineId": "slythixx.military-expansion-pack",
+  "name": "Military expansion pack",
+  "creator": "Slythixx",
+  "kind": "overlay",
+  "order": 3,
+  "openOnly": true,
+  "categories": [
+    "Vehicles"
+  ],
+  "tagline": "Tanks and a jet to play with.",
+  "summary": "This pack adds more vehicles to the game to play with. MelonLoader is required to load these mods.",
+  "screenshots": [
+    {
+      "src": "/assets/img/mods/military-expansion-pack/shot-1",
+      "alt": "A fighter jet flying through orange clouds with both afterburners lit."
+    },
+    {
+      "src": "/assets/img/mods/military-expansion-pack/shot-2",
+      "alt": "A tank on a desert road under a dark stormy sky."
+    },
+    {
+      "src": "/assets/img/mods/military-expansion-pack/shot-3",
+      "alt": "A tank in a snowy desert, with speed, RPM, distance and gear readouts on screen."
+    }
+  ],
+  "releases": [
+    {
+      "version": "1.0.0",
+      "gameBuild": "27174492",
+      "platform": "Windows x64",
+      "publishedAt": "2026-12-14",
+      "changes": [
+        "Extra vehicle such as Tanks and 1 Jet currently"
+      ]
+    }
+  ],
+  "credits": [
+    "I used AI to create the mods and work with AI to correct Bugs an instruct it if something about a mod is off until it gets it just the way I want."
+  ]
+}

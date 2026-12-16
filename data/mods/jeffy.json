@@ -1,0 +1,48 @@
+{
+  "id": "jeffy",
+  "redlineId": "ztmy-s.jeffy",
+  "name": "Jeffy",
+  "creator": "Ztmy's",
+  "kind": "mod",
+  "order": 2,
+  "openOnly": true,
+  "categories": [
+    "Tripods",
+    "Sounds"
+  ],
+  "tagline": "A Jeff Wayne-inspired Fighting Machine, as a complete tripod.",
+  "summary": "Jeffy as his own tripod: a Jeff Wayne-inspired Fighting Machine on my own model, now a complete tripod instead of a skin, with his own telescoping legs, working hydraulics, walk, sounds and heat rays, and the four-clawed Uberpod as his Uber form. Everything is in one file.",
+  "screenshots": [
+    {
+      "src": "/assets/img/mods/jeffy/shot-1",
+      "alt": "Jeffy, a Jeff Wayne-inspired tripod, firing a long red heat ray across burning forest in the dark."
+    },
+    {
+      "src": "/assets/img/mods/jeffy/shot-2",
+      "alt": "Two Jeffy tripods standing in a red mist over a field of tall grass, with a camcorder date stamp in the corner."
+    },
+    {
+      "src": "/assets/img/mods/jeffy/shot-3",
+      "alt": "Jeffy firing a heat ray down at a town from above the pine trees, under a cloudy sky."
+    }
+  ],
+  "releases": [
+    {
+      "version": "0.11.0",
+      "gameBuild": "27174492",
+      "platform": "Windows x64",
+      "publishedAt": "2026-12-08",
+      "changes": [
+        "Added Martians",
+        "Added our own tentacle",
+        "Fixed a white eye bug",
+        "Changed the lights and their brightness",
+        "Game updates shouldn't break Jeffy anymore"
+      ]
+    }
+  ],
+  "credits": [
+    "My mod. Mod and model: Ztmy's. Sounds: Jeffy's own sound set; footsteps made from a Garry's Mod tripod recording. Inspired by the Fighting Machines of Jeff Wayne's Musical Version of The War of the Worlds."
+  ],
+  "license": "All Rights Reserved"
+}

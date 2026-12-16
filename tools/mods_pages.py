@@ -90,7 +90,7 @@ def chips(mod):
 
 
 def open_button(site, mod, cls):
-    return (f'<a class="btn {cls}" href="{t(site.data["deepLink"] + mod["id"])}" data-open-in-redline="offer-{mod["id"]}">'
+    return (f'<a class="btn {cls}" href="{t(site.data["deepLink"] + mod.get("redlineId", mod["id"]))}" data-open-in-redline="offer-{mod["id"]}">'
             f'{b.icon("external-link", 18)}Open in Redline</a>')
 
 
@@ -101,7 +101,7 @@ def offer(mod):
 
 def download_control(mod, rel, size=""):
     """The plain Download button: a link, or a menu when the release has several editions. Only kind "mod"."""
-    if mod["kind"] != "mod":
+    if mod["kind"] != "mod" or mod.get("openOnly"):
         return ""
     sz = f" {size}" if size else ""
     files = files_of(rel)
@@ -122,7 +122,7 @@ def download_control(mod, rel, size=""):
 
 def actions(site, mod, rel, open_cls, size=""):
     parts = [open_button(site, mod, open_cls + (f" {size}" if size else ""))]
-    if mod["kind"] == "mod":
+    if mod["kind"] == "mod" and not mod.get("openOnly"):
         parts.append(download_control(mod, rel, size))
     else:
         parts.append('<span class="via-redline">Installs through Redline</span>')
@@ -178,7 +178,7 @@ def list_page(site, mods):
         '<section class="page-head"><div class="wrap">'
         '<p class="eyebrow">Mods</p>'
         '<h1 class="display compact"><span class="d-line">Every mod,</span><span class="d-italic">one click.</span></h1>'
-        '<p class="sub">Get them in Redline with one click, or download the file yourself.</p>'
+        '<p class="sub">Get them in Redline with one click, and they keep themselves up to date.</p>'
         '</div></section>'
         '<section class="mods-section"><div class="wrap">'
         '<aside class="redline-banner"><p><span class="wordmark banner-mark">REDLINE</span>'
@@ -187,7 +187,7 @@ def list_page(site, mods):
         f'{search}<div class="mod-grid">{"".join(card(site, m) for m in mods)}</div>'
         f'</div></section>{SCRIPT}')
     meta = {"path": "/mods/", "title": "Mods for Red Horizon | Redline", "class": "page-mods",
-            "description": "Mods for The War of the Worlds: Red Horizon. Get them in Redline with one click, or download the files yourself."}
+            "description": "Mods for The War of the Worlds: Red Horizon. Get them in Redline with one click, and they keep themselves up to date."}
     return meta, body
 
 
@@ -261,6 +261,11 @@ def mod_page(site, mod):
         folds.append(fold("Known issues", "<ul>" + "".join(f"<li>{t(p)}</li>" for p in mod["knownIssues"]) + "</ul>"))
     if mod.get("saveNotes"):
         folds.append(fold("Saves and removal", "".join(f"<p>{t(p)}</p>" for p in mod["saveNotes"])))
+    if mod.get("credits") or mod.get("license"):
+        inner = "".join(f"<p>{t(p)}</p>" for p in mod.get("credits", []))
+        if mod.get("license"):
+            inner += f'<p>License: {t(mod["license"])}</p>'
+        folds.append(fold("Credits and license", inner))
     if folds:
         blocks.append(f'<section class="mod-block"><div class="faq mod-folds">{"".join(folds)}</div></section>')
     older = mod["releases"][1:]

@@ -181,5 +181,7 @@
   "saveNotes": [
     "A save requiring an older mod version may need that version reinstalled. Back up your saves and keep your previous mod package before updating.",
     "To remove the mod, disable it while disconnected, quit, then move its folder outside Mods. Saves requiring the mod will not load without it. Fresh worlds use the game's default Tripods."
-  ]
+  ],
+  "order": 1,
+  "redlineId": "legacy05.module3-active-26369083"
 }

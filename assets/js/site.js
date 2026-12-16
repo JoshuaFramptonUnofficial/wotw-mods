@@ -37,6 +37,21 @@
     });
   });
 
+  // The glow behind the hero fades out as the page scrolls down.
+  const backdrop = document.querySelector(".hero-backdrop");
+  if (backdrop) {
+    const hero = backdrop.parentElement;
+    let fadeQueued = false;
+    const fade = () => {
+      fadeQueued = false;
+      const progress = Math.min(Math.max(window.scrollY / (hero.offsetHeight * 0.8), 0), 1);
+      backdrop.style.setProperty("--hero-fade", String(1 - progress));
+    };
+    window.addEventListener("scroll", () => { if (!fadeQueued) { fadeQueued = true; requestAnimationFrame(fade); } }, { passive: true });
+    window.addEventListener("resize", fade);
+    fade();
+  }
+
   // The rows of mod pictures slide sideways as the page scrolls.
   const rows = [...document.querySelectorAll(".strip-row")];
   if (rows.length && !reduceMotion) {

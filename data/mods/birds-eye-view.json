@@ -1,0 +1,58 @@
+{
+  "id": "birds-eye-view",
+  "redlineId": "kybercrow.birds-eye-view",
+  "name": "Bird's Eye View",
+  "creator": "KyberCrow",
+  "kind": "overlay",
+  "order": 5,
+  "openOnly": true,
+  "categories": [
+    "Visuals",
+    "ReShade"
+  ],
+  "tagline": "See the Martian invasion from different perspectives.",
+  "summary": "Designed exclusively for The War of the Worlds: Red Horizon, Bird's Eye View (BEV) affords players the opportunity to experience the Martian invasion from...different perspectives. Running entirely through Reshade, BEV offers a large, expanding list of styles, each designed with care to achieve the utmost authenticity and/or believability. Be it enduring the harrowing playback of distorted VHS tape, to donning a technologically alien visor, BEV has a perspective for everyone.",
+  "screenshots": [
+    {
+      "src": "/assets/img/mods/birds-eye-view/shot-1",
+      "alt": "The Bird's Eye View title card over a row of view styles, from 1953 to VHS, on a road with a parked camper van."
+    },
+    {
+      "src": "/assets/img/mods/birds-eye-view/shot-2",
+      "alt": "A night view with a VHS tape PLAY counter and date stamp, a tripod's lit dome against the stars."
+    },
+    {
+      "src": "/assets/img/mods/birds-eye-view/shot-3",
+      "alt": "A first-person view aiming a rocket launcher at a tripod firing a red heat ray, with a message about Martians advancing on screen."
+    },
+    {
+      "src": "/assets/img/mods/birds-eye-view/shot-4",
+      "alt": "A camcorder-style view of a dark house with a torch lighting its door, under a REC counter."
+    },
+    {
+      "src": "/assets/img/mods/birds-eye-view/shot-5",
+      "alt": "A sepia, old-photograph view of a tripod walking behind wooden houses, with the words 'No one would have believed' in the corner."
+    },
+    {
+      "src": "/assets/img/mods/birds-eye-view/shot-6",
+      "alt": "A night-vision visor view of a dark room, with a scanner showing a tripod and the player's readouts."
+    }
+  ],
+  "releases": [
+    {
+      "version": "1.3.0",
+      "gameBuild": "27174492",
+      "platform": "Windows x64",
+      "publishedAt": "2026-12-14",
+      "changes": [
+        "1.3.0 brings the newest style addition to Bird's Eye View, Eldeworld, along with a whole slew of other additions and improvements: depth detection, special modes, expanded user configuration, and more! Refer to the zipped `changelog.md` for the full patch notes."
+      ]
+    }
+  ],
+  "credits": [
+    "I, KyberCrow, am the sole creator and distributor of this shader, via Discord, Redline, & https://ztmys-fighting-machines.pages.dev. It may be modified for personal use, but not distributed, so as to avoid confusion.",
+    "Additional credits go to Ƶ⊥ʍ⅄ for initial inspiration and ongoing motivation, and to seraphinathefox for testing, feedback, and the horrifying VHS screenshot shown.",
+    "The packaged Reshade installer is distributed freely under the BSD 3-Clause \"New\" or \"Revised\" License. Refer to the included `license.md` for more information."
+  ],
+  "license": "Personal Use Only (No Redistribution)"
+}
