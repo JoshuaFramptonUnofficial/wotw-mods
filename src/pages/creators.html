@@ -1,0 +1,114 @@
+<!--
+path: /creators/
+title: Put your mods on Redline | For creators
+description: Upload your Red Horizon mods once. Players install them in one click, get your updates by themselves, and their bug reports land in one place.
+class: page-creators
+-->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">For creators</p>
+      <h1 class="display compact"><span class="d-line">Ship mods,</span><span class="d-italic">not messages.</span></h1>
+      <p class="lede">Put your mods in front of every Red Horizon player.</p>
+      <p class="sub">Upload once. Players install it in one click and get every update by themselves.</p>
+      <div class="hero-actions">{{block:portal_button}}<a class="btn btn-plain btn-lg" href="#how">How it works</a></div>
+    </div>
+    <div class="hero-visual">
+      <div class="window-shot">{{block:portal_picture}}</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="discord">
+  <div class="wrap">
+    <h2 class="section-title">Beats a Discord post</h2>
+    <p class="section-lede">Posting in a channel works, until it doesn't.</p>
+    <div class="compare">
+      <div class="compare-col">
+        <h3>In a Discord channel</h3>
+        <ul>
+          <li>{{icon:x}}Your post sinks under new messages.</li>
+          <li>{{icon:x}}Every update is another post, and people miss it.</li>
+          <li>{{icon:x}}You need Google Drive, MEGA or a site of your own.</li>
+          <li>{{icon:x}}Patch notes are spread across old messages.</li>
+          <li>{{icon:x}}Bug reports turn up in DMs, pings and threads.</li>
+          <li>{{icon:x}}Nobody knows which version works on which game update.</li>
+        </ul>
+      </div>
+      <div class="compare-col ours">
+        <h3>On Redline</h3>
+        <ul>
+          <li>{{icon:check}}Your mod has its own page that stays put.</li>
+          <li>{{icon:check}}Updates reach players by themselves.</li>
+          <li>{{icon:check}}Free hosting. Upload and you're done.</li>
+          <li>{{icon:check}}Patch notes sit on the page, newest first.</li>
+          <li>{{icon:check}}Every bug report lands on one board, with logs.</li>
+          <li>{{icon:check}}Each version says which game build it needs.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="wrap">
+    <h2 class="section-title">How it works</h2>
+    <ol class="steps-big four">
+      <li><h3>Sign in</h3><p>Use your Discord account. No new password.</p></li>
+      <li><h3>Upload</h3><p>Your mod, its pictures, patch notes and the game build it's for.</p></li>
+      <li><h3>We check it</h3><p>A person looks at every new mod before it goes live.</p></li>
+      <li><h3>It's live</h3><p>Players find it in Redline and install it in one click.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="get">
+  <div class="wrap">
+    <h2 class="section-title">What you get</h2>
+    <div class="mini-grid three">
+      <div class="mini">{{icon:bug}}<h3>Bug reports, sorted</h3><p>Reports come with the player's game build, your mod's version and their logs. Reply, mark game bugs, and see what's fixed.</p></div>
+      <div class="mini">{{icon:file-text}}<h3>Your page, your way</h3><p>Pictures, a description, patch notes and your own licence.</p></div>
+      <div class="mini">{{icon:bar-chart}}<h3>Download numbers</h3><p>See how many people grabbed each version.</p></div>
+      <div class="mini">{{icon:layers}}<h3>Packs and overlays</h3><p>Bundle your mods into one pack, or ship ReShade and MelonLoader mods.</p></div>
+      <div class="mini">{{icon:zap}}<h3>Trusted creators</h3><p>Once you're trusted, your updates go out after a 15-minute hold, no review queue.</p></div>
+      <div class="mini">{{icon:history}}<h3>Old versions stay</h3><p>Players can go back to an older version when a save needs it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="ai">
+  <div class="wrap ai-grid">
+    <div>
+      <span class="feature-icon">{{icon:terminal}}</span>
+      <h2 class="section-title">Let your AI help</h2>
+      <p class="ai-text">Redline has a command line and an MCP server, so AI tools like Claude Code can read your bug reports, help find what went wrong and upload the fix for you.</p>
+      <p class="ai-text">You stay in charge. New mods still get checked by a person, and a trusted update needs your authenticator code.</p>
+    </div>
+    <figure class="terminal" aria-label="Example: an AI coding assistant fixing bugs and uploading to Redline">
+      <div class="terminal-bar"><span></span><span></span><span></span><b>my-mod</b><em>Example</em></div>
+      <div class="terminal-body">
+        <p class="t-prompt">&gt; Claude, check all the bugs from my latest build, find out why they happened, build fixes and push to the latest build on Redline.</p>
+        <p class="t-step">Reading the open bug reports for 1.4.0 on Redline</p>
+        <p class="t-out">7 reports. 5 of them crash at the same spot when a save loads.</p>
+        <p class="t-step">Found it: the new menu reads a setting before it exists.</p>
+        <p class="t-step">Fixed it and built 1.4.1.</p>
+        <p class="t-step">Uploading 1.4.1 to Redline with patch notes</p>
+        <p class="t-out">Enter your 6-digit authenticator code: <span class="t-dim">••••••</span></p>
+        <p class="t-done">1.4.1 is on its 15-minute hold, then it goes out to players.</p>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="creator-faq">
+  <div class="wrap">
+    <h2 class="section-title">Questions</h2>
+    <div class="faq">
+      <details><summary>Does it cost anything?{{icon:chevron-down}}</summary><div class="answer"><p>No. Uploading and hosting are free.</p></div></details>
+      <details><summary>What can I upload?{{icon:chevron-down}}</summary><div class="answer"><p>Mods (.wotwmod files), packs of your own mods, and overlays: files that go in the game folder, like ReShade or MelonLoader mods.</p></div></details>
+      <details><summary>What do I need?{{icon:chevron-down}}</summary><div class="answer"><p>A Discord account that's at least six months old. Turn your VPN off while you upload.</p></div></details>
+      <details><summary>Why do I have to turn my VPN off?{{icon:chevron-down}}</summary><div class="answer"><p>It keeps out spam and throwaway accounts.</p></div></details>
+      <details><summary>Do players need Redline to get my mod?{{icon:chevron-down}}</summary><div class="answer"><p>For .wotwmod mods, no: the website has a manual download too. Overlays only install through Redline, because it puts the files in the game folder and takes them out again cleanly.</p></div></details>
+    </div>
+  </div>
+</section>

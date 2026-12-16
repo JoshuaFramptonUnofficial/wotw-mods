@@ -1,0 +1,11 @@
+{
+  "domain": "https://wotwmods.download",
+  "creator": "@framptonbtw",
+  "dmcaEmail": "dmca@wotwmods.download",
+  "noindex": true,
+  "repoUrl": null,
+  "portalUrl": null,
+  "release": null,
+  "deepLink": "wotwmods://mod/",
+  "downloadHosts": ["github.com", "files.wotwmods.download"]
+}

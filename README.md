@@ -1,19 +1,23 @@
-# Frampton’s WotW Mods
+# wotwmods.download
 
-War of the Worlds: Red Horizon mods by **@framptonbtw**.
+The website for **Redline**, the mod launcher for The War of the Worlds: Red Horizon, from the creator of Project 05 Revive (**@framptonbtw**): https://wotwmods.download
 
-## Mods
+## How the site is built
+The pages are plain HTML built by a small Python script (standard library only):
 
-Bringing back the original 2005 tripods for War of the Worlds: Red Horizon.
+- `src/layout.html` is the frame every page shares (header, footer); `src/pages/*.html` are the pages.
+- `data/site.json` holds the links and the launcher's release facts. A value of `null` shows as "Soon".
+- `data/mods/*.json` holds one file per mod listed on the Mods pages.
+- `tools/build.py` writes the finished pages into this folder, which is what GitHub Pages serves.
 
-The current version, game build requirements, install steps and previous versions
-are on the website: https://joshuaframptonunofficial.github.io/wotw-mods/
-Downloads are under Releases.
+```
+python -I tools/build.py            # build
+python -I tools/build.py --check    # build and check before publishing
+python -I -m http.server 8740 --bind 127.0.0.1   # look at it locally
+```
 
-Back up your saves before installing or updating a mod. Multiplayer players need
-identical mod files and the same game build.
+The Inter font is under the SIL Open Font License (`assets/fonts/OFL.txt`).
 
-Original materials belong to their respective copyright owners. No ownership of
-those materials is claimed.
+Original game materials belong to their respective copyright owners. No ownership of those materials is claimed. Redline is a community project and is not made by or linked to FlipSwitch Games or Paramount.
 
-DMCA or copyright enquiries: contact @framptonbtw on Discord.
+Copyright and takedown requests: dmca@wotwmods.download

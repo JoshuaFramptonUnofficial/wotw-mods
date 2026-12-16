@@ -1,0 +1,298 @@
+"""Builds the Mods list (/mods/) and one page per mod (/mods/<id>/). build.py calls render(site).
+
+The build stops (ValueError) when a mod id, a download address, a video id or a picture path is unsafe:
+download addresses must be https: on a host listed in site.json "downloadHosts" (exact match).
+Every text from the data is escaped; the mod's own words are shown as they are.
+"""
+import datetime
+import pathlib
+import re
+import urllib.parse
+
+import build as b
+
+ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
+YOUTUBE_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+PICTURE_RE = re.compile(r"^/assets/img/[a-z0-9][a-z0-9/._-]*$")
+KINDS = {"mod": "Mod", "pack": "Pack", "overlay": "Overlay", "tool": "Tool"}
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+SEARCH_FROM = 13  # the search box shows only when there are more than 12 mods
+SCRIPT = '<script src="/assets/js/mods.js" defer></script>'
+DOT = '<span aria-hidden="true">·</span>'
+
+
+def t(value):
+    """Escaped text that the page templating in build.py can never read as a {{...}} tag."""
+    return b.esc(value).replace("{", "&#123;").replace("}", "&#125;")
+
+
+# ---- checks: any failure stops the build ----
+
+def check_url(url, hosts, where):
+    if not isinstance(url, str) or any(c in url for c in ' \t\r\n"\'<>\\`'):
+        raise ValueError(f"{where}: bad download address {url!r}")
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != "https" or parts.netloc not in hosts:
+        raise ValueError(f"{where}: download address must be https: on one of {sorted(hosts)}, got {url!r}")
+
+
+def check_mod(mod, hosts):
+    mod_id = mod.get("id")
+    if not isinstance(mod_id, str) or not ID_RE.match(mod_id):
+        raise ValueError(f"bad mod id {mod_id!r}")
+    where = f"mod {mod_id}"
+    if mod.get("kind") not in KINDS:
+        raise ValueError(f"{where}: kind must be one of {sorted(KINDS)}, got {mod.get('kind')!r}")
+    if not mod.get("releases"):
+        raise ValueError(f"{where}: no releases")
+    for rel in mod["releases"]:
+        rwhere = f"{where} {rel.get('version')}"
+        date(rel.get("publishedAt"), rwhere)
+        if rel.get("downloadUrl"):
+            check_url(rel["downloadUrl"], hosts, rwhere)
+        for item in rel.get("downloads") or []:
+            check_url(item.get("url"), hosts, rwhere)
+    video = mod.get("youtubeVideoId")
+    if video is not None and (not isinstance(video, str) or not YOUTUBE_RE.match(video)):
+        raise ValueError(f"{where}: bad youtubeVideoId {video!r}")
+    if not mod.get("screenshots"):
+        raise ValueError(f"{where}: needs at least one screenshot")
+    for shot in mod["screenshots"]:
+        src = shot.get("src")
+        if not isinstance(src, str) or not PICTURE_RE.match(src) or ".." in src:
+            raise ValueError(f"{where}: bad screenshot path {src!r}")
+
+
+def date(value, where):
+    try:
+        d = datetime.date.fromisoformat(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"{where}: publishedAt must be YYYY-MM-DD, got {value!r}") from None
+    return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
+
+
+# ---- pieces ----
+
+def files_of(rel):
+    """[(label or None, url)] for a release."""
+    items = rel.get("downloads") or []
+    if len(items) > 1:
+        return [(i["label"], i["url"]) for i in items]
+    if rel.get("downloadUrl"):
+        return [(None, rel["downloadUrl"])]
+    return [(i.get("label"), i["url"]) for i in items]
+
+
+def chips(mod):
+    out = [f'<li class="chip chip-kind">{KINDS[mod["kind"]]}</li>']
+    out += [f'<li class="chip">{t(c)}</li>' for c in mod.get("categories", [])]
+    return f'<ul class="chips" aria-label="Kind and categories">{"".join(out)}</ul>'
+
+
+def open_button(site, mod, cls):
+    return (f'<a class="btn {cls}" href="{t(site.data["deepLink"] + mod["id"])}" data-open-in-redline="offer-{mod["id"]}">'
+            f'{b.icon("external-link", 18)}Open in Redline</a>')
+
+
+def offer(mod):
+    return (f'<p class="offer" id="offer-{mod["id"]}" role="status" hidden>Nothing opened? You need Redline first. '
+            f'<a href="/download/">Get Redline</a></p>')
+
+
+def download_control(mod, rel, size=""):
+    """The plain Download button: a link, or a menu when the release has several editions. Only kind "mod"."""
+    if mod["kind"] != "mod":
+        return ""
+    sz = f" {size}" if size else ""
+    files = files_of(rel)
+    name, version = t(mod["name"]), t(rel["version"])
+    if not files:
+        return f'<span class="btn btn-plain btn-soon{sz}" aria-disabled="true">{b.icon("download", 18)}Download <span class="soon">Soon</span></span>'
+    if len(files) == 1:
+        return (f'<a class="btn btn-plain{sz}" href="{t(files[0][1])}" aria-label="Download {name} {version}">'
+                f'{b.icon("download", 18)}Download</a>')
+    items = []
+    for label, url in files:
+        ending = t(pathlib.PurePosixPath(urllib.parse.urlsplit(url).path).suffix)
+        items.append(f'<a href="{t(url)}"><strong>{t(label)}</strong><small>{version}{DOT}{ending}</small></a>')
+    return (f'<details class="dl-menu"><summary class="btn btn-plain{sz}" aria-label="Download {name} {version}, pick an edition">'
+            f'{b.icon("download", 18)}Download<span class="chev">{b.icon("chevron-down", 16)}</span></summary>'
+            f'<div class="dl-list">{"".join(items)}</div></details>')
+
+
+def actions(site, mod, rel, open_cls, size=""):
+    parts = [open_button(site, mod, open_cls + (f" {size}" if size else ""))]
+    if mod["kind"] == "mod":
+        parts.append(download_control(mod, rel, size))
+    else:
+        parts.append('<span class="via-redline">Installs through Redline</span>')
+    return f'<div class="mod-actions">{"".join(parts)}</div>{offer(mod)}'
+
+
+def changes_html(lines, level):
+    out, items = [], []
+
+    def flush():
+        if items:
+            out.append('<ul class="change-list">' + "".join(items) + "</ul>")
+            items.clear()
+    for line in lines or []:
+        if line.startswith("# "):
+            flush()
+            out.append(f'<h{level} class="change-mark">{t(line[2:])}</h{level}>')
+        else:
+            items.append(f"<li>{t(line)}</li>")
+    flush()
+    return f'<div class="changes">{"".join(out)}</div>'
+
+
+def fold(title, inner):
+    return f'<details><summary>{title}{b.icon("chevron-down")}</summary><div class="answer">{inner}</div></details>'
+
+
+# ---- the Mods list ----
+
+def card(site, mod):
+    rel = mod["releases"][0]
+    shot = mod["screenshots"][0]
+    href = f'/mods/{mod["id"]}/'
+    search = " ".join([mod["name"], mod.get("creator", ""), mod.get("tagline", ""), KINDS[mod["kind"]], *mod.get("categories", [])]).lower()
+    return (
+        f'<article class="mod-card" data-search="{t(search)}">'
+        f'<a class="tile" href="{href}">{b.picture(shot["src"], shot["alt"], sizes="(max-width: 760px) 100vw, 400px")}'
+        f'<div class="tile-top"><h2 class="tile-name">{t(mod["name"])}</h2>'
+        f'<span class="tile-creator">{t(mod.get("creator", ""))}</span></div></a>'
+        f'<div class="mod-card-body">{chips(mod)}'
+        f'<dl class="card-facts"><div><dt>Version</dt><dd>{t(rel["version"])}</dd></div>'
+        f'<div><dt>Tested on</dt><dd>{t(rel.get("gameBuild", ""))}</dd></div>'
+        f'<div><dt>Updated</dt><dd>{date(rel["publishedAt"], mod["id"])}</dd></div></dl>'
+        f'{actions(site, mod, rel, "btn-plain", "btn-sm")}</div></article>')
+
+
+def list_page(site, mods):
+    search = ""
+    if len(mods) >= SEARCH_FROM:
+        search = ('<div class="mod-search-row" data-mod-search-row hidden>'
+                  '<input class="mod-search" type="search" placeholder="Search mods" aria-label="Search mods" data-mod-search></div>'
+                  '<p class="mod-none" id="mod-none" hidden>No mods match that.</p>')
+    body = (
+        '<section class="page-head"><div class="wrap">'
+        '<p class="eyebrow">Mods</p>'
+        '<h1 class="display compact"><span class="d-line">Every mod,</span><span class="d-italic">one click.</span></h1>'
+        '<p class="sub">Get them in Redline with one click, or download the file yourself.</p>'
+        '</div></section>'
+        '<section class="mods-section"><div class="wrap">'
+        '<aside class="redline-banner"><p><span class="wordmark banner-mark">REDLINE</span>'
+        '<span>Easier in Redline: one click, and it updates itself.</span></p>'
+        f'<a class="btn btn-red" href="/download/">Get Redline {b.icon("arrow-right", 18)}</a></aside>'
+        f'{search}<div class="mod-grid">{"".join(card(site, m) for m in mods)}</div>'
+        f'</div></section>{SCRIPT}')
+    meta = {"path": "/mods/", "title": "Mods for Red Horizon | Redline", "class": "page-mods",
+            "description": "Mods for The War of the Worlds: Red Horizon. Get them in Redline with one click, or download the files yourself."}
+    return meta, body
+
+
+# ---- one mod ----
+
+def gallery(mod):
+    slides = []
+    shots = mod["screenshots"]
+    video = mod.get("youtubeVideoId")
+    if video:
+        poster = shots[-1]
+        slides.append(
+            f'<figure class="slide"><a class="slide-pic slide-video" href="https://www.youtube.com/watch?v={video}" rel="noopener" '
+            f'data-youtube="{video}" data-title="{t(mod["name"])} video" aria-label="Play video: {t(mod["name"])}">'
+            f'{b.picture(poster["src"], "", sizes="(max-width: 960px) 86vw, 880px", lazy=False)}'
+            f'<span class="play"><span class="play-badge">{b.icon("play", 28)}</span>'
+            f'<span class="play-note">Plays from YouTube</span></span></a></figure>')
+    for i, shot in enumerate(shots):
+        credit = f'<figcaption>Screenshot by {t(shot["credit"])}</figcaption>' if shot.get("credit") else ""
+        slides.append(
+            f'<figure class="slide"><a class="slide-pic" href="{shot["src"]}-1600.jpg">'
+            f'{b.picture(shot["src"], shot["alt"], sizes="(max-width: 960px) 86vw, 880px", lazy=bool(video) or i > 0)}</a>'
+            f'{credit}</figure>')
+    nav = (f'<div class="gallery-nav" hidden>'
+           f'<button class="icon-btn" type="button" data-gallery-prev aria-label="Previous picture">{b.icon("chevron-left")}</button>'
+           f'<button class="icon-btn" type="button" data-gallery-next aria-label="Next picture">{b.icon("chevron-right")}</button></div>')
+    return (f'<section class="gallery" data-gallery aria-label="Video and screenshots">'
+            f'<div class="gallery-track">{"".join(slides)}</div>{nav}</section>')
+
+
+def mod_page(site, mod):
+    rel = mod["releases"][0]
+    name = t(mod["name"])
+    meta_line = [t(mod.get("creator", "")), f'Version {t(rel["version"])}', date(rel["publishedAt"], mod["id"])]
+    if rel.get("platform"):
+        meta_line.append(t(rel["platform"]))
+    if rel.get("gameBuild"):
+        meta_line.append(f'Tested on game build {t(rel["gameBuild"])}')
+    head = (
+        '<section class="mod-head"><div class="wrap">'
+        f'<a class="text-link back" href="/mods/">{b.icon("arrow-left", 18)}All mods</a>'
+        f'<h1 class="mod-name mod-title">{name}</h1>'
+        f'<p class="mod-meta">{DOT.join(f"<span>{p}</span>" for p in meta_line if p)}</p>'
+        f'{chips(mod)}'
+        + (f'<p class="mod-summary">{t(mod["summary"])}</p>' if mod.get("summary") else "")
+        + '</div></section>')
+
+    editions = ""
+    if rel.get("editions"):
+        editions = (f'<aside class="editions"><h2>{t(rel.get("editionsTitle") or "Editions")}</h2>'
+                    + "".join(f"<p>{t(p)}</p>" for p in rel["editions"]) + "</aside>")
+    get = (f'<div class="mod-get{" has-editions" if editions else ""}">'
+           f'<div class="get-box" id="download">{actions(site, mod, rel, "btn-red", "btn-lg")}</div>{editions}</div>')
+
+    blocks = [f'<section class="mod-block"><h2 class="block-title">What\'s new</h2>{changes_html(rel.get("changes"), 3)}</section>']
+    if mod.get("installation"):
+        steps = "".join(f'<li>{t(s.replace("{name}", mod["name"]))}</li>' for s in mod["installation"])
+        blocks.append(
+            f'<section class="mod-block" id="install"><h2 class="block-title">Install by hand</h2>'
+            f'<ol class="install-steps">{steps}</ol>'
+            f'<p class="install-note">Redline does all of this for you. <a href="/download/">Get Redline</a></p></section>')
+    folds = []
+    if mod.get("compatibility"):
+        folds.append(fold("Compatibility", "".join(f"<p>{t(p)}</p>" for p in mod["compatibility"])))
+    if mod.get("knownIssues"):
+        folds.append(fold("Known issues", "<ul>" + "".join(f"<li>{t(p)}</li>" for p in mod["knownIssues"]) + "</ul>"))
+    if mod.get("saveNotes"):
+        folds.append(fold("Saves and removal", "".join(f"<p>{t(p)}</p>" for p in mod["saveNotes"])))
+    if folds:
+        blocks.append(f'<section class="mod-block"><div class="faq mod-folds">{"".join(folds)}</div></section>')
+    older = mod["releases"][1:]
+    if older:
+        rows = []
+        for r in older:
+            facts = [date(r["publishedAt"], mod["id"])]
+            if r.get("gameBuild"):
+                facts.append(f'Game build {t(r["gameBuild"])}')
+            changes = ""
+            if r.get("changes"):
+                changes = (f'<details class="release-changes"><summary>What changed{b.icon("chevron-down", 16)}</summary>'
+                           f'{changes_html(r["changes"], 4)}</details>')
+            rows.append(
+                f'<article class="release"><div class="release-head"><div><h3>Version {t(r["version"])}</h3>'
+                f'<p>{DOT.join(f"<span>{f}</span>" for f in facts)}</p></div>{download_control(mod, r, "btn-sm")}</div>'
+                f'{changes}</article>')
+        blocks.append(f'<section class="mod-block"><h2 class="block-title">Previous versions</h2>'
+                      f'<div class="releases">{"".join(rows)}</div></section>')
+
+    body = (f'{head}<div class="wrap mod-main">{gallery(mod)}{get}'
+            f'<div class="mod-body">{"".join(blocks)}</div></div>{SCRIPT}')
+    description = mod.get("tagline") or mod.get("summary", "")
+    meta = {"path": f'/mods/{mod["id"]}/', "title": f'{mod["name"]} | Redline', "description": description,
+            "class": "page-mod"}
+    return meta, body
+
+
+def render(site):
+    hosts = set(site.data["downloadHosts"])
+    seen = set()
+    for mod in site.mods:
+        check_mod(mod, hosts)
+        if mod["id"] in seen:
+            raise ValueError(f"two mods with the id {mod['id']!r}")
+        seen.add(mod["id"])
+    pages = [list_page(site, site.mods)]
+    pages += [mod_page(site, mod) for mod in site.mods]
+    return pages
