@@ -192,6 +192,9 @@ class Site:
     def block_launcher_picture_versions(self):
         return placeholder_frame("LAUNCHER_PICTURE_VERSIONS", "Launcher picture: version history and the game build")
 
+    def block_launcher_picture_game_versions(self):
+        return placeholder_frame("LAUNCHER_PICTURE_GAME_VERSIONS", "Launcher picture: the game version menu next to Play")
+
     def block_portal_picture(self):
         return placeholder_frame("PORTAL_PICTURE", "Creator portal picture: the submit form")
 
