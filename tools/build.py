@@ -68,12 +68,19 @@ def icon(name, size=20):
             f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>')
 
 
-def picture(base, alt, sizes="(max-width: 900px) 100vw, 50vw", cls="", lazy=True):
+def picture(base, alt, sizes="(max-width: 900px) 100vw, 50vw", cls="", lazy=True, dims=(1600, 900)):
     """base is a path without the -800.jpg / -1600.jpg ending."""
     loading = ' loading="lazy"' if lazy else ''
     c = f' class="{cls}"' if cls else ""
     return (f'<img{c} src="{base}-800.jpg" srcset="{base}-800.jpg 800w, {base}-1600.jpg 1600w" sizes="{sizes}" '
-            f'alt="{esc(alt)}" width="1600" height="900" decoding="async"{loading}>')
+            f'alt="{esc(alt)}" width="{dims[0]}" height="{dims[1]}" decoding="async"{loading}>')
+
+
+def launcher_picture(name, label, placeholder, ratio=(1600, 1000), lazy=True):
+    """A picture of the real launcher window, assets/img/shots/<name>-800.jpg and -1600.jpg; the marked placeholder until it exists."""
+    if not (ROOT / "assets" / "img" / "shots" / f"{name}-1600.jpg").exists():
+        return placeholder_frame(placeholder, label)
+    return picture(f"/assets/img/shots/{name}", label, sizes="(max-width: 900px) 100vw, 60vw", dims=ratio, lazy=lazy)
 
 
 def placeholder_frame(name, label):
@@ -172,13 +179,13 @@ class Site:
             f'</article>')
 
     def block_launcher_picture_home(self):
-        return placeholder_frame("LAUNCHER_PICTURE_HOME", "Launcher picture: Home with Project 05 Revive")
+        return launcher_picture("home", "Redline's Home screen with Project 05 Revive", "LAUNCHER_PICTURE_HOME", lazy=False)
 
     def block_launcher_picture_install(self):
-        return placeholder_frame("LAUNCHER_PICTURE_INSTALL", "Launcher picture: the mod page, Install and the update mark")
+        return launcher_picture("install", "A mod's page in Redline with the Install button", "LAUNCHER_PICTURE_INSTALL")
 
     def block_launcher_picture_updates(self):
-        return placeholder_frame("LAUNCHER_PICTURE_UPDATES", "Launcher picture: My Mods with an update waiting")
+        return launcher_picture("updates", "Redline's My Mods list with an update waiting", "LAUNCHER_PICTURE_UPDATES")
 
     def block_source_line(self):
         url = self.data["repoUrl"]
@@ -187,16 +194,26 @@ class Site:
         return f'Redline is open source (GPL-3.0). <a href="{esc(url)}" rel="noopener">Read the code on GitHub</a>.'
 
     def block_launcher_picture_reports(self):
-        return placeholder_frame("LAUNCHER_PICTURE_REPORTS", "Launcher picture: the report form and the board")
+        return launcher_picture("reports", "Redline's bug report form", "LAUNCHER_PICTURE_REPORTS")
 
     def block_launcher_picture_versions(self):
-        return placeholder_frame("LAUNCHER_PICTURE_VERSIONS", "Launcher picture: version history and the game build")
+        return launcher_picture("versions", "A mod's version history in Redline, with the game build each one was made for", "LAUNCHER_PICTURE_VERSIONS")
 
-    def block_launcher_picture_game_versions(self):
-        return placeholder_frame("LAUNCHER_PICTURE_GAME_VERSIONS", "Launcher picture: the game version menu next to Play")
+    def block_feature_game_versions(self):
+        """Keeping a game version is a launch feature that is not built yet: until its picture exists
+        (assets/img/shots/game-versions-1600.jpg) the block has no picture and carries an "At launch" chip."""
+        has_picture = (ROOT / "assets" / "img" / "shots" / "game-versions-1600.jpg").exists()
+        text = ('<div><span class="feature-icon">' + icon("play") + '</span>'
+                '<h3>Game update? Keep playing.' + ('' if has_picture else ' <span class="chip chip-soon">At launch</span>') + '</h3>'
+                "<p>A Red Horizon update can break your mods overnight. Redline keeps a copy of the game version that works, so you pick it from the menu next to Play and carry on.</p>"
+                "<p>You choose which versions to keep, and when your mods catch up, switch back.</p></div>")
+        if not has_picture:
+            return '<div class="feature flip no-pic">' + text + '</div>'
+        pic = launcher_picture("game-versions", "Redline's game version menu next to Play", "LAUNCHER_PICTURE_GAME_VERSIONS")
+        return '<div class="feature flip"><div class="feature-pic">' + pic + '</div>' + text + '</div>'
 
     def block_portal_picture(self):
-        return placeholder_frame("PORTAL_PICTURE", "Creator portal picture: the submit form")
+        return launcher_picture("portal", "The creator portal's submit form", "PORTAL_PICTURE", lazy=False)
 
     def block_header_github(self):
         url = self.data["repoUrl"]
