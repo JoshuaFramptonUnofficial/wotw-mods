@@ -205,7 +205,7 @@ class Site:
         return launcher_picture("install", "A mod's page in Redline with the Install button", "LAUNCHER_PICTURE_INSTALL")
 
     def block_launcher_picture_updates(self):
-        return launcher_picture("updates", "Redline's My Mods list with an update waiting", "LAUNCHER_PICTURE_UPDATES")
+        return launcher_picture("updates", "Redline downloading a mod", "LAUNCHER_PICTURE_UPDATES")
 
     def hero_backdrop(self, picture_path):
         """The blurred glow behind a hero, made from a picture (nothing when the picture does not exist yet)."""
