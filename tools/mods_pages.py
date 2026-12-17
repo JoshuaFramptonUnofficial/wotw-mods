@@ -290,7 +290,7 @@ def mod_page(site, mod):
             f'<div class="mod-body">{"".join(blocks)}</div></div>{SCRIPT}')
     description = mod.get("tagline") or mod.get("summary", "")
     meta = {"path": f'/mods/{mod["id"]}/', "title": f'{mod["name"]} | Redline', "description": description,
-            "class": "page-mod"}
+            "class": "page-mod", "og_image": mod["screenshots"][0]["src"] + "-1600.jpg", "og_alt": mod["screenshots"][0]["alt"]}
     return meta, body
 
 

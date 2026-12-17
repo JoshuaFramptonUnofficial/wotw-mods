@@ -287,8 +287,15 @@ class Site:
         context = {
             "title": meta["title"], "description": meta["description"],
             "canonical": self.data["domain"] + path, "robots": "noindex, nofollow" if self.data["noindex"] else "index, follow",
-            "og_image": self.data["domain"] + "/assets/img/og.jpg", "body_class": meta.get("class", ""),
+            "body_class": meta.get("class", ""),
         }
+        # The picture a link preview shows (Discord, social): the page's own, else the site's.
+        og = meta.get("og_image") or "/assets/img/og.jpg"
+        og_width, og_height = jpeg_size(ROOT / og.lstrip("/"))
+        context.update({
+            "og_image": self.data["domain"] + og, "og_width": og_width, "og_height": og_height,
+            "og_alt": meta.get("og_alt") or "Redline, the mod launcher for Red Horizon",
+        })
         nav = []
         for href, label in (("/mods/", "Mods"), ("/creators/", "Creators"), ("/#faq", "FAQ")):
             current = ' aria-current="page"' if path.startswith(href) and href != "/#faq" else ""
@@ -342,7 +349,9 @@ def build(launch_preview=False):
             target = out_file(meta["path"])
             write(target, show_placeholders(html_text))
             written.append((target, html_text))
-    robots = "User-agent: *\nDisallow: /\n" if site.data["noindex"] else f"User-agent: *\nAllow: /\nSitemap: {site.data['domain']}/sitemap.xml\n"
+    # While the site is not indexed, link-preview fetchers (a pasted link shows a card) are still allowed.
+    previews = "".join(f"User-agent: {bot}\nAllow: /\n\n" for bot in ("Discordbot", "Twitterbot", "Slackbot-LinkExpanding"))
+    robots = previews + "User-agent: *\nDisallow: /\n" if site.data["noindex"] else f"User-agent: *\nAllow: /\nSitemap: {site.data['domain']}/sitemap.xml\n"
     write(ROOT / "robots.txt", robots)
     if not site.data["noindex"]:
         urls = "".join(f"<url><loc>{site.data['domain']}/{t.relative_to(ROOT).parent.as_posix().strip('.')}{'/' if t.parent != ROOT else ''}</loc></url>"
