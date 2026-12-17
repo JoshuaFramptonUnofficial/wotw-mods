@@ -234,11 +234,11 @@ class Site:
         return launcher_picture("versions", "A mod's version history in Redline, with the game build each one was made for", "LAUNCHER_PICTURE_VERSIONS")
 
     def block_feature_game_versions(self):
-        """Keeping a game version is a launch feature that is not built yet: until its picture exists
-        (assets/img/shots/game-versions-1600.jpg) the block has no picture."""
+        """Keeping a game version is the first update after launch and is not built yet: the block says "Soon"
+        and has no picture until assets/img/shots/game-versions-1600.jpg exists (then take the label off)."""
         has_picture = (ROOT / "assets" / "img" / "shots" / "game-versions-1600.jpg").exists()
         text = ('<div><span class="feature-icon">' + icon("play") + '</span>'
-                '<h3>Game update? Keep playing.</h3>'
+                '<h3>Game update? Keep playing. <span class="soon">Soon</span></h3>'
                 "<p>A Red Horizon update can break your mods overnight. Redline keeps a copy of the game version that works, so you pick it from the menu next to Play and carry on.</p>"
                 "<p>You choose which versions to keep, and when your mods catch up, switch back.</p></div>")
         if not has_picture:
