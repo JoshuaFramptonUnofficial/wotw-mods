@@ -36,6 +36,21 @@
   ],
   "releases": [
     {
+      "version": "2.2.2",
+      "gameBuild": "27459165",
+      "platform": "Windows x64",
+      "publishedAt": "2026-12-17",
+      "downloadUrl": "https://github.com/JoshuaFramptonUnofficial/05-revive/releases/download/v2.2.2/Project-05-Revive-v2.2.2.wotwmod",
+      "changes": [
+        "# Fixed",
+        "Works with the latest game update again (the mod showed as unavailable).",
+        "The smoke at the rise is back.",
+        "The rubble and lava caps on the tripod's head are gone.",
+        "The storm looks sharp again.",
+        "Uberpods play their own horns again, not the normal tripod ones."
+      ]
+    },
+    {
       "version": "2.2.1",
       "gameBuild": "27174492",
       "platform": "Windows x64",
@@ -161,7 +176,7 @@
     "Start the game and enable {name} in the main-menu Mods screen."
   ],
   "compatibility": [
-    "Requires Windows x64 and game build 26748874 or newer, tested on build 27174492. A future game update could break the mod, and support isn't guaranteed.",
+    "Requires Windows x64 and game build 26748874 or newer, tested on build 27459165. A future game update could break the mod, and support isn't guaranteed.",
     "Multiplayer doesn't work right now with any modded tripod, not just this one. Players who join can't see the tripods, only the host can. This is a bug in the game's own code from the latest update, not in the mod, and it has been reported to the developer.",
     "Model credit: EldeBH and Flipswitch Games from a previous game build.",
     "Screenshots by @tripodzzzz.",
