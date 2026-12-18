@@ -10,6 +10,7 @@ built here. A value of null in site.json shows as "Coming soon"; {{PLAN13:NAME}}
 amber placeholders, and --check fails while any remain.
 """
 import html
+import shutil
 import json
 import pathlib
 import re
@@ -114,6 +115,9 @@ class Site:
                 "date": "{{PLAN13:DATE}}", "sha256": "{{PLAN13:SHA256}}"}
         self.mods = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((DATA / "mods").glob("*.json"))]
         self.mods.sort(key=lambda m: (m.get("order", 99), m["name"]))
+        # `"hidden": true` in a mod's data file keeps it off the site: no page, no list entry, no strip tile.
+        self.hidden_ids = {m["id"] for m in self.mods if m.get("hidden")}
+        self.mods = [m for m in self.mods if not m.get("hidden")]
 
     # ---- the pieces pages ask for with {{block:name}} ----
 
@@ -162,6 +166,8 @@ class Site:
         by_id = {m["id"]: m for m in self.mods}
         tiles = []
         for entry in self.data.get("strip", []):
+            if entry["mod"] not in by_id:
+                continue
             mod = by_id[entry["mod"]]
             shot = mod["screenshots"][entry.get("shot", 0)]
             tiles.append(
@@ -349,6 +355,10 @@ def build(launch_preview=False):
             target = out_file(meta["path"])
             write(target, show_placeholders(html_text))
             written.append((target, html_text))
+    for hidden_id in site.hidden_ids:
+        stale = ROOT / "mods" / hidden_id
+        if stale.is_dir():
+            shutil.rmtree(stale)
     # While the site is not indexed, link-preview fetchers (a pasted link shows a card) are still allowed.
     previews = "".join(f"User-agent: {bot}\nAllow: /\n\n" for bot in ("Discordbot", "Twitterbot", "Slackbot-LinkExpanding"))
     robots = previews + "User-agent: *\nDisallow: /\n" if site.data["noindex"] else f"User-agent: *\nAllow: /\nSitemap: {site.data['domain']}/sitemap.xml\n"

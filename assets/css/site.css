@@ -81,6 +81,7 @@ p a:hover, .footer-note a:hover { text-decoration-color: var(--text); }
 .lede { margin: 0 0 10px; font-size: clamp(20px, 2vw, 24px); font-weight: 600; letter-spacing: -.015em; }
 .sub { margin: 0 0 32px; max-width: 460px; font-size: 17px; color: var(--second); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-actions .btn-lg { height: 48px; padding: 0 20px; font-size: 15px; gap: 8px; }
 .facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 18px 0 0; font-size: 14px; color: var(--second); }
 .facts .sha { display: inline-flex; align-items: center; gap: 6px; padding: 0; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
 .facts .sha:hover { color: var(--text); }

@@ -42,5 +42,6 @@
   "credits": [
     "My mod. Metal textures: ambientCG (CC0). Inspired by Henrique Alvim Corrêa's 1906 illustrations for The War of the Worlds."
   ],
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "hidden": true
 }
