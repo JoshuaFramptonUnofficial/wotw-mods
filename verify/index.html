@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Human check | Redline</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { display: flex; align-items: center; font: 14px/1.4 system-ui, sans-serif; color: #c9ccd3; }
+  #widget { min-height: 65px; }
+  #failed { display: none; }
+</style>
+</head>
+<body>
+<!-- Shown only inside Redline's report and support forms. Passes the Cloudflare Turnstile result to the launcher with postMessage. -->
+<div id="widget"></div>
+<p id="failed">The check could not load. Check your connection and try again.</p>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="/assets/js/verify.js" defer></script>
+</body>
+</html>
