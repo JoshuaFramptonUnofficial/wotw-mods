@@ -46,8 +46,7 @@
         "Works with the latest game update again (the mod showed as unavailable).",
         "The smoke at the rise is back.",
         "The rubble and lava caps on the tripod's head are gone.",
-        "The storm looks sharp again.",
-        "Uberpods play their own horns again, not the normal tripod ones."
+        "The storm looks sharp again."
       ]
     },
     {
@@ -177,12 +176,12 @@
   ],
   "compatibility": [
     "Requires Windows x64 and game build 26748874 or newer, tested on build 27459165. A future game update could break the mod, and support isn't guaranteed.",
-    "Multiplayer doesn't work right now with any modded tripod, not just this one. Players who join can't see the tripods, only the host can. This is a bug in the game's own code from the latest update, not in the mod, and it has been reported to the developer.",
     "Model credit: EldeBH and Flipswitch Games from a previous game build.",
     "Screenshots by @tripodzzzz.",
     "This mod is not officially endorsed by the game or Paramount."
   ],
   "knownIssues": [
+    "Uberpods still sound like normal tripods.",
     "Saves from older versions of this mod may not load.",
     "The probe camera can slip back into the head when reversing.",
     "The rising music ignores the Music volume slider.",
