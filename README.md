@@ -7,15 +7,21 @@ The pages are plain HTML built by a small Python script (standard library only):
 
 - `src/layout.html` is the frame every page shares (header, footer); `src/pages/*.html` are the pages.
 - `data/site.json` holds the links and the launcher's release facts. A value of `null` shows as "Soon".
-- `data/mods/*.json` holds one file per mod listed on the Mods pages. `order` sorts the list; `redlineId` is the id Redline knows the mod by (the `wotwmods://mod/<id>` link); `openOnly: true` means the page offers "Open in Redline" and no download (only mods with a download link of their own, like Project 05 Revive, leave it out); `credits` and `license` fill the "Credits and license" fold.
+- `data/catalogue.json` is the signed Redline catalogue the launcher itself reads (which mods exist, their titles, creators, kinds, versions with dates and game builds), kept in step by the sync below.
+- `data/mods/*.json` hold one editorial file per mod that gets the site's own words. It is matched to a catalogue listing by `redlineId` (the id Redline knows the mod by, the `wotwmods://mod/<id>` link); a file whose `redlineId` is not in the catalogue is dropped, and a listing with no editorial file gets a generated card and page from the catalogue's own words and pictures, after the editorial mods. The fields: `id` (the page folder), `redlineId`, `order` (sort), `featured`, `openOnly: true` ("Open in Redline" only — only mods with a download link of their own, like Project 05 Revive, leave it out), `categories` (chips), `tagline`, `summary`, `screenshots` (`src` without the `-800`/`-1600.jpg` ending, `alt`, optional `credit`), `youtubeVideoId`, `releases` (`version`, optional `changes` lines — kept over the catalogue's notes when present — `downloadUrl` or `downloads` for Project 05 Revive's files, and `platform`; releases the catalogue does not know predate the launcher and are kept as previous versions), `installation`, `compatibility`, `knownIssues`, `saveNotes`, `credits`, `license`, and `hidden: true` to keep a mod off the site entirely.
 - `data/site.json` `strip` lists the tiles of the sliding picture rows on the front page, in order (`mod` and which `shot`).
 - `assets/img/shots/` holds the pictures of the launcher and the creator portal (`home`, `install`, `updates`, `reports`, `versions`, `portal`, and `game-versions` once that feature exists), each as `<name>-1600.jpg` and `<name>-800.jpg`. A missing one shows an amber placeholder and `--check` fails; the front page's glow comes from `home-800.jpg`. `assets/img/mods/<mod>/shot-N-1600.jpg` (and `-800`) are the mods' own pictures, 16:9.
 - `tools/build.py` writes the finished pages into this folder, which is what GitHub Pages serves.
 
+## The catalogue sync
+`tools/catalogue_sync.py` fetches https://api.wotwmods.download/catalogue, checks the signature and the catalogue number exactly as the launcher does, and rewrites `data/catalogue.json` (or reads a saved envelope with `--file <path>`). A failed check writes nothing and exits 1; an unchanged catalogue leaves the file alone and exits 0. `.github/workflows/catalogue-sync.yml` runs it every 30 minutes, rebuilds the site, and commits (`Catalogue <number>`) and pushes only when something changed. `data/mods/` and the built pages are then updated by hand or in the same commit.
+
 ```
-python -I tools/build.py            # build
-python -I tools/build.py --check    # build and check before publishing
-python -I -m http.server 8740 --bind 127.0.0.1   # look at it locally
+python -I tools/catalogue_sync.py                   # fetch the live catalogue and update data/catalogue.json
+python -I tools/build.py                            # build
+python -I tools/build.py --check                    # build and check before publishing
+python -I -m http.server 8740 --bind 127.0.0.1      # look at it locally
+python -I -m unittest discover -s tools/tests       # the sync's and the merge's tests
 ```
 
 The Inter font is under the SIL Open Font License (`assets/fonts/OFL.txt`).

@@ -8,7 +8,7 @@ class: page-download
   <div class="wrap">
     <p class="eyebrow">Download</p>
     <h1 class="display compact"><span class="d-line">Get</span><span class="d-italic">Redline.</span></h1>
-    <p class="sub">Free for Windows 10 and 11.</p>
+    <p class="sub">{{block:download_sub}}</p>
     <div class="hero-actions">{{block:download_button}}{{block:github_button}}</div>
     {{block:release_facts}}
   </div>
@@ -25,15 +25,17 @@ class: page-download
   </div>
 </section>
 
+{{block:linux_steps}}
+
 <section class="section">
   <div class="wrap">
     <h2 class="section-title">Good to know</h2>
     <dl class="facts-table">
-      <dt>You need</dt><dd>Windows 10 or 11 (64-bit) and The War of the Worlds: Red Horizon.</dd>
+      <dt>You need</dt><dd>{{block:download_need}}</dd>
       <dt>It's a beta</dt><dd>Things might break. If something does, report it from the Reports tab in Redline and it'll get looked at.</dd>
       <dt>Updates</dt><dd>Redline updates itself, so you only download it once.</dd>
       <dt>Source code</dt><dd>{{block:source_line}}</dd>
-      <dt>Check the file</dt><dd>Optional. In a command prompt, run <code>certutil -hashfile &lt;file&gt; SHA256</code> and compare the result with the SHA-256 above.</dd>
+      <dt>Check the file</dt><dd>{{block:download_check}}</dd>
     </dl>
   </div>
 </section>

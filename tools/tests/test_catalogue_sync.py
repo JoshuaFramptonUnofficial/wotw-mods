@@ -1,0 +1,242 @@
+"""Tests for the catalogue sync and the site's merge of catalogue facts with editorial text.
+
+    python -I -m unittest discover -s tools/tests
+
+The signature material: the RFC 8032 test vector is hard-coded, and the envelope is the live catalogue of
+19 Dec 2026 — public data, the same bytes https://api.wotwmods.download/catalogue serves (a WebP host's
+public keys only; no secret is in this repository). Standard library only.
+"""
+import base64
+import json
+import pathlib
+import sys
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import build
+import catalogue_sync as sync
+
+ENVELOPE = (pathlib.Path(__file__).parent / "fixtures" / "catalogue-envelope.json").read_bytes()
+
+
+def envelope_window():
+    """A moment inside the fixture's server-key window, read from the envelope itself."""
+    auth = sync.signature_of(ENVELOPE)["authorization"]
+    return sync.rfc3339_seconds(auth["notBefore"], "notBefore") + 60
+
+
+NOW = envelope_window()
+
+
+def flip_byte(raw):
+    """A different standard-base64 string of the same length, one bit of it turned."""
+    broken = bytearray(base64.b64decode(raw, validate=True))
+    broken[0] ^= 1
+    return base64.b64encode(bytes(broken)).decode("ascii")
+
+
+class SignatureTests(unittest.TestCase):
+    def test_rfc8032_vector_1(self):
+        # the verifier's self-test: the reference vector passes, another message is refused
+        sync.self_test()
+
+    def test_live_envelope_verifies(self):
+        payload, info = sync.verify_envelope(ENVELOPE, now=NOW)
+        self.assertEqual(payload["number"], 16)
+        self.assertEqual(info["keyId"], "server-2026q4")
+        kept = sync.normalise(payload)
+        ids = [listing["id"] for listing in kept["listings"]]
+        self.assertEqual(ids, sorted(ids))
+        self.assertEqual(len(ids), 5)
+        # a pack part comes with its pack: the payload has nine listings, five are not parts
+        self.assertNotIn("ztmy-s.war-machine-1953", ids)
+        self.assertNotIn("ztmy-s.correa-uberpod-horns", ids)
+
+    def test_five_tampered_copies_are_refused(self):
+        signature = sync.signature_of(ENVELOPE)
+        master = signature["authorization"]["masterSignature"]
+        payload_signature = signature["value"]
+        master_flipped = flip_byte(master)
+        payload_flipped = flip_byte(payload_signature)
+        cases = (
+            ("the catalogue number", ENVELOPE.replace(b'"number":16', b'"number":99')),
+            ("a listing title", ENVELOPE.replace(b"Project 05 Revive", b"Project 05 Revived")),
+            ("truncated", ENVELOPE[:-5]),
+            ("a flipped master signature", ENVELOPE.replace(master.encode("ascii"), master_flipped.encode("ascii"))),
+            ("a flipped payload signature", ENVELOPE.replace(payload_signature.encode("ascii"), payload_flipped.encode("ascii"))),
+        )
+        for label, broken in cases:
+            with self.subTest(label):
+                self.assertRaises(ValueError, sync.verify_envelope, broken, NOW)
+
+    def test_lower_number_is_refused(self):
+        self.assertRaises(ValueError, sync.verify_envelope, ENVELOPE, NOW, 17)
+
+
+class StoredCatalogueTests(unittest.TestCase):
+    def say(self, *_):
+        pass
+
+    def test_writes_deterministically_and_stays_when_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            self.assertEqual(sync.update(root, ENVELOPE, now=NOW, say=self.say), 0)
+            path = root / "data" / "catalogue.json"
+            first = path.read_bytes()
+            self.assertEqual(sync.update(root, ENVELOPE, now=NOW + 3600, say=self.say), 0)
+            self.assertEqual(path.read_bytes(), first)  # a later fetch of the same catalogue writes nothing
+            state = json.loads(first.decode("utf-8"))
+            self.assertEqual(set(state), {"number", "generatedAt", "fetchedAt", "listings"})
+            ids = [listing["id"] for listing in state["listings"]]
+            self.assertEqual(ids, sorted(ids))
+            self.assertEqual(set(state["listings"][0]),
+                             {"id", "title", "creator", "kind", "category", "description", "license",
+                              "donationLink", "pictures", "video", "dependencies", "parts", "versions"})
+            self.assertEqual(set(state["listings"][0]["versions"][0]),
+                             {"version", "date", "gameBuild", "notes", "pulled", "notWorkingOn"})
+
+    def test_refuses_a_number_lower_than_stored_and_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            store = root / "data" / "catalogue.json"
+            store.parent.mkdir()
+            stored = json.dumps({"number": 17, "generatedAt": "", "fetchedAt": "", "listings": []})
+            store.write_text(stored, encoding="utf-8")
+            self.assertEqual(sync.update(root, ENVELOPE, now=NOW, say=self.say), 1)
+            self.assertEqual(store.read_text(encoding="utf-8"), stored)
+
+    def test_replaces_an_unreadable_store(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            store = root / "data" / "catalogue.json"
+            store.parent.mkdir()
+            store.write_bytes(b"{not json")
+            self.assertEqual(sync.update(root, ENVELOPE, now=NOW, say=self.say), 0)
+            self.assertEqual(json.loads(store.read_text(encoding="utf-8"))["number"], 16)
+
+    def test_refuses_a_broken_envelope_and_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            store = root / "data" / "catalogue.json"
+            self.assertEqual(sync.update(root, ENVELOPE[:-3], now=NOW, say=self.say), 1)
+            self.assertFalse(store.exists())
+
+
+def catalogue():
+    """A small catalogue: two live listings, one of them with no editorial file."""
+    return {"number": 7, "generatedAt": "2026-12-19T00:00:00Z", "listings": [
+        {
+            "id": "acme.alpha", "title": "Alpha", "creator": "Ace", "kind": "mod", "category": "tripod_skin",
+            "description": "First paragraph of the catalogue words.\n\nSecond paragraph.",
+            "license": "MIT", "donationLink": None,
+            "pictures": ["https://files.wotwmods.download/pics/acme.alpha/1.webp"],
+            "video": None, "dependencies": [], "parts": [],
+            "versions": [
+                {"version": "1.0.0", "date": "2026-12-01", "gameBuild": 1, "notes": "Catalogue note for 1.0.0.",
+                 "pulled": None, "notWorkingOn": []},
+                {"version": "1.1.0", "date": "2026-12-10", "gameBuild": 2, "notes": "Catalogue note for 1.1.0.",
+                 "pulled": None, "notWorkingOn": []},
+            ],
+        },
+        {
+            "id": "acme.beta", "title": "Beta", "creator": "Bex", "kind": "tool", "category": "overlay",
+            "description": "Beta's own catalogue words.", "license": None, "donationLink": None,
+            "pictures": ["https://files.wotwmods.download/pics/acme.beta/1.webp"], "video": None,
+            "dependencies": [], "parts": [],
+            "versions": [{"version": "0.2.0", "date": "2026-12-05", "gameBuild": 1, "notes": "Early.",
+                          "pulled": None, "notWorkingOn": []}],
+        },
+    ]}
+
+
+def editorial():
+    """An editorial file for Alpha (with a pre-launcher release) and one for a listing that is gone."""
+    return [
+        {
+            "id": "alpha", "redlineId": "acme.alpha", "name": "Alpha (the site's own name)",
+            "order": 2, "featured": True, "openOnly": True, "categories": ["Tripods"], "tagline": "Handwritten.",
+            "summary": "The editorial summary.", "youtubeVideoId": None,
+            "screenshots": [{"src": "/assets/img/mods/alpha/shot-1", "alt": "Alpha in play"}],
+            "releases": [
+                {"version": "1.1.0", "publishedAt": "2026-12-09", "platform": "Windows x64",
+                 "downloadUrl": "https://github.com/acme/alpha/releases/download/v1.1.0/alpha.zip",
+                 "changes": ["# Editorial", "The editorial notes win over the catalogue's."]},
+                {"version": "0.9.0", "publishedAt": "2026-11-01", "gameBuild": "0",
+                 "downloadUrl": "https://github.com/acme/alpha/releases/download/v0.9.0/alpha.zip",
+                 "changes": ["Before the launcher."]},
+            ],
+            "credits": ["Made by Ace."], "license": "MIT, the full text.",
+            "installation": ["One step."], "compatibility": ["Fine."], "knownIssues": ["One."],
+            "saveNotes": ["Back up."],
+        },
+        {"id": "gone", "redlineId": "acme.gone", "name": "Gone", "kind": "mod",
+         "screenshots": [{"src": "/assets/img/mods/gone/shot-1", "alt": "Gone"}],
+         "releases": [{"version": "1.0.0", "publishedAt": "2026-01-01", "changes": ["Bye."]}]},
+    ]
+
+
+class MergeTests(unittest.TestCase):
+    def setUp(self):
+        self.mods, self.dropped = build.merge_mods(catalogue(), editorial())
+
+    def by_id(self, mod_id):
+        return next(mod for mod in self.mods if mod["id"] == mod_id)
+
+    def test_facts_come_from_the_catalogue(self):
+        alpha = self.by_id("alpha")
+        self.assertEqual(alpha["name"], "Alpha")  # the catalogue title wins over the site's own
+        self.assertEqual(alpha["creator"], "Ace")
+        self.assertEqual(alpha["kind"], "mod")
+        self.assertEqual(alpha["redlineId"], "acme.alpha")
+        releases = alpha["releases"]
+        self.assertEqual([rel["version"] for rel in releases], ["1.1.0", "1.0.0", "0.9.0"])  # newest first
+        self.assertEqual(releases[0]["publishedAt"], "2026-12-10")  # the catalogue's date, not the editorial one
+        self.assertEqual(releases[0]["gameBuild"], "2")
+        self.assertEqual(releases[1]["changes"], ["Catalogue note for 1.0.0."])  # the catalogue's notes fill in
+
+    def test_editorial_text_is_kept(self):
+        alpha = self.by_id("alpha")
+        for field in ("order", "featured", "categories", "tagline", "summary", "screenshots", "credits",
+                      "license", "installation", "compatibility", "knownIssues", "saveNotes"):
+            self.assertIsNotNone(alpha.get(field), field)
+        self.assertEqual(alpha["releases"][0]["changes"], ["# Editorial", "The editorial notes win over the catalogue's."])
+        self.assertEqual(alpha["releases"][0]["downloadUrl"],
+                         "https://github.com/acme/alpha/releases/download/v1.1.0/alpha.zip")
+
+    def test_history_from_before_the_launcher_is_kept(self):
+        alpha = self.by_id("alpha")
+        older = alpha["releases"][-1]
+        self.assertEqual(older["version"], "0.9.0")
+        self.assertEqual(older["publishedAt"], "2026-11-01")
+        self.assertTrue(older["downloadUrl"].endswith("v0.9.0/alpha.zip"))
+
+    def test_a_dead_editorial_entry_is_dropped(self):
+        self.assertEqual([mod["id"] for mod in self.mods], ["alpha", "acme-beta"])
+        self.assertEqual(self.dropped, ["gone"])
+
+    def test_a_new_listing_is_generated_after_the_editorial_mods(self):
+        beta = self.by_id("acme-beta")
+        self.assertTrue(beta["generated"])
+        self.assertEqual(beta["redlineId"], "acme.beta")
+        self.assertEqual(beta["name"], "Beta")
+        self.assertEqual(beta["summary"], "Beta's own catalogue words.")
+        self.assertEqual(beta["categories"], ["Overlay"])  # a readable category for the chips
+        self.assertEqual(beta["kind"], "tool")  # the kind chip says Tool; a category equal to it would be dropped
+        self.assertTrue(beta["openOnly"])  # installs through Redline: no Download button of its own
+        shot = beta["screenshots"][0]
+        self.assertTrue(shot["remote"])
+        self.assertEqual(shot["src"], "https://files.wotwmods.download/pics/acme.beta/1.webp")
+        self.assertEqual(shot["alt"], "Beta screenshot 1")
+        self.assertEqual(self.mods[-1]["id"], "acme-beta")  # ordered after the editorial mods
+
+    def test_two_mods_cannot_want_one_page_folder(self):
+        clash = editorial()
+        clash[0]["id"] = "acme-beta"  # the slug the generated Beta would take
+        self.assertRaises(ValueError, build.merge_mods, catalogue(), clash)
+
+
+if __name__ == "__main__":
+    unittest.main()

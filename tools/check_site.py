@@ -3,9 +3,11 @@ import os
 import re
 from urllib.parse import urlparse
 
-# Links to these hosts are fine; anything a page *loads* from another site is not.
+# Links to these hosts are fine; anything a page *loads* from another site is not — except the catalogue's
+# own picture host, where the sync's listings keep their WebP screenshots (a generated mod's pictures).
 LINK_HOSTS = {"github.com", "www.youtube.com", "youtube.com", "wotwmods.download", "creators.wotwmods.download",
               "files.wotwmods.download"}
+LOAD_HOSTS = {"img": {"files.wotwmods.download"}, "source": {"files.wotwmods.download"}}
 TEXT_SUFFIXES = {".html", ".css", ".js", ".json", ".py", ".txt", ".md", ".xml", ".svg", ".yml"}
 SKIP_DIRS = {".git", "release"}
 PAGE_WEIGHT_WARN = 2_500_000
@@ -29,12 +31,16 @@ def run(root, site, written, placeholder):
             if pattern.search(html_text):
                 problems.append(f"{rel}: contains {what}")
 
-        # what the page loads (src, stylesheets, preloads) must be our own
-        for m in re.finditer(r'<(?:img|script|iframe|source|link)\b[^>]*?\s(?:src|href|srcset)="([^"]+)"', html_text):
-            for url in re.split(r",\s*", m.group(1)):
+        # what the page loads (src, stylesheets, preloads) must be our own, bar the catalogue's picture host
+        for m in re.finditer(r'<(img|script|iframe|source|link)\b[^>]*?\s(?:src|href|srcset)="([^"]+)"', html_text):
+            tag = m.group(1)
+            for url in re.split(r",\s*", m.group(2)):
                 url = url.split(" ")[0]
-                if url.startswith(("http://", "https://", "//")) and "canonical" not in m.group(0) and "og:" not in m.group(0):
-                    problems.append(f"{rel}: loads from another site: {url}")
+                if url.startswith(("http://", "https://", "//")):
+                    host = urlparse(url).hostname or ""
+                    outside = (host not in LOAD_HOSTS.get(tag, ())) or not url.startswith("https://")
+                    if outside and "canonical" not in m.group(0) and "og:" not in m.group(0):
+                        problems.append(f"{rel}: loads from another site: {url}")
                 elif url.startswith("/") and not exists(root, url):
                     problems.append(f"{rel}: missing file {url}")
 

@@ -1,0 +1,45 @@
+# Keeps the site's mod facts in step with the launcher: fetches the signed Redline catalogue, checks its
+# signature and number (tools/catalogue_sync.py), rebuilds the pages, and commits and pushes only when
+# something changed. Runs every 30 minutes and by hand. The site publishes on push (GitHub Pages).
+name: Catalogue sync
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalogue-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch and check the catalogue
+        run: python -I tools/catalogue_sync.py
+
+      - name: Rebuild and check the site
+        run: python -I tools/build.py --check
+
+      - name: Commit and push when the tree changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The catalogue and the built site are unchanged."
+          else
+            number=$(python -I -c "import json;print(json.load(open('data/catalogue.json',encoding='utf-8'))['number'])")
+            git commit -m "Catalogue $number" -m "$(date -u '+%Y-%m-%d %H:%M UTC')"
+            git push
+          fi

@@ -14,6 +14,8 @@ import build as b
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 YOUTUBE_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 PICTURE_RE = re.compile(r"^/assets/img/[a-z0-9][a-z0-9/._-]*$")
+# The only off-site pictures a page may load: the catalogue's own WebP screenshots (a generated mod's).
+REMOTE_PICTURE_RE = re.compile(r"^https://files\.wotwmods\.download/pics/\S+\.webp$")
 KINDS = {"mod": "Mod", "pack": "Pack", "overlay": "Overlay", "tool": "Tool"}
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 SEARCH_FROM = 13  # the search box shows only when there are more than 12 mods
@@ -37,6 +39,8 @@ def check_url(url, hosts, where):
 
 
 def check_mod(mod, hosts):
+    if mod.get("generated"):
+        return check_generated(mod)
     mod_id = mod.get("id")
     if not isinstance(mod_id, str) or not ID_RE.match(mod_id):
         raise ValueError(f"bad mod id {mod_id!r}")
@@ -63,12 +67,68 @@ def check_mod(mod, hosts):
             raise ValueError(f"{where}: bad screenshot path {src!r}")
 
 
+def check_generated(mod):
+    """A generated mod's facts come from the verified catalogue; the shapes the pages rely on get checked anyway."""
+    where = f"mod {mod.get('id', '?')} (generated from the catalogue)"
+    if not mod.get("releases"):
+        raise ValueError(f"{where}: no releases")
+    for rel in mod["releases"]:
+        date(rel.get("publishedAt"), f"{where} {rel.get('version')}")
+    for shot in mod.get("screenshots") or []:
+        src = shot.get("src")
+        if not isinstance(src, str) or not REMOTE_PICTURE_RE.match(src) or ".." in src:
+            raise ValueError(f"{where}: bad catalogue picture {src!r}")
+
+
 def date(value, where):
     try:
         d = datetime.date.fromisoformat(value)
     except (TypeError, ValueError):
         raise ValueError(f"{where}: publishedAt must be YYYY-MM-DD, got {value!r}") from None
     return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
+
+
+def shot_img(shot, sizes, lazy=True):
+    """An <img> for a screenshot: a local picture gets the 800/1600 srcset, a catalogue picture its one WebP address."""
+    if shot.get("remote"):
+        return b.webp_picture(shot["src"], shot["alt"], lazy=lazy)
+    return b.picture(shot["src"], shot["alt"], sizes=sizes, lazy=lazy)
+
+
+def shot_href(shot):
+    """Where opening a screenshot goes: the 1600 JPEG for a local picture, the WebP itself for a catalogue one."""
+    return shot["src"] if shot.get("remote") else shot["src"] + "-1600.jpg"
+
+
+def blurb(text, limit=160):
+    """A short meta description from a mod's own words: the first paragraph, cut on a word boundary."""
+    first = text.strip().split("\n\n")[0].strip()
+    if len(first) <= limit:
+        return first
+    cut = first[:limit + 1]
+    space = cut.rfind(" ")
+    return (cut[:space] if space > 40 else first[:limit]).rstrip(" ,.;:-") + "..."
+
+
+def summary_html(mod):
+    """The mod's own words under the title. A generated mod's summary is the catalogue description's
+    first paragraph; the rest folds away below, so a long catalogue text cannot flood the page."""
+    text = mod.get("summary") or ""
+    if not text:
+        return ""
+    if mod.get("generated"):
+        return f'<p class="mod-summary">{t(text.split("\n\n")[0].strip())}</p>'
+    return f'<p class="mod-summary">{t(text)}</p>'
+
+
+def description_fold(mod):
+    """A generated mod's remaining catalogue paragraphs, folded so the page stays quiet."""
+    if not mod.get("generated"):
+        return ""
+    paragraphs = [part.strip() for part in (mod.get("summary") or "").split("\n\n") if part.strip()][1:]
+    if not paragraphs:
+        return ""
+    return fold("More about this mod", "".join(f"<p>{t(part)}</p>" for part in paragraphs))
 
 
 # ---- pieces ----
@@ -154,12 +214,14 @@ def fold(title, inner):
 
 def card(site, mod):
     rel = mod["releases"][0]
-    shot = mod["screenshots"][0]
     href = f'/mods/{mod["id"]}/'
     search = " ".join([mod["name"], mod.get("creator", ""), mod.get("tagline", ""), KINDS[mod["kind"]], *mod.get("categories", [])]).lower()
+    shots = mod.get("screenshots") or []
+    art = (shot_img(shots[0], sizes="(max-width: 760px) 100vw, 400px") if shots
+           else f'<span class="tile-letter" aria-hidden="true">{t(mod["name"][:1])}</span>')
     return (
         f'<article class="mod-card" data-search="{t(search)}">'
-        f'<a class="tile" href="{href}">{b.picture(shot["src"], shot["alt"], sizes="(max-width: 760px) 100vw, 400px")}'
+        f'<a class="tile" href="{href}">{art}'
         f'<div class="tile-top"><h2 class="tile-name">{t(mod["name"])}</h2>'
         f'<span class="tile-creator">{t(mod.get("creator", ""))}</span></div></a>'
         f'<div class="mod-card-body">{chips(mod)}'
@@ -195,22 +257,26 @@ def list_page(site, mods):
 
 def gallery(mod):
     slides = []
-    shots = mod["screenshots"]
+    shots = mod.get("screenshots") or []
     video = mod.get("youtubeVideoId")
+    if not shots and not video:
+        return ""
     if video:
         poster = shots[-1]
+        poster_img = (b.webp_picture(poster["src"], "", lazy=False) if poster.get("remote")
+                      else b.picture(poster["src"], "", sizes="(max-width: 960px) 86vw, 880px", lazy=False))
         slides.append(
             f'<figure class="slide"><a class="slide-pic slide-video" href="https://www.youtube.com/watch?v={video}" rel="noopener" '
             f'data-youtube="{video}" data-title="{t(mod["name"])} video" aria-label="Play video: {t(mod["name"])}">'
-            f'{b.picture(poster["src"], "", sizes="(max-width: 960px) 86vw, 880px", lazy=False)}'
+            f'{poster_img}'
             f'<span class="play"><span class="play-badge">{b.icon("play", 28)}</span>'
             f'<span class="play-note">Plays from YouTube</span></span></a></figure>')
     for i, shot in enumerate(shots):
         credit = f'<figcaption>Screenshot by {t(shot["credit"])}</figcaption>' if shot.get("credit") else ""
         slides.append(
-            f'<figure class="slide"><a class="slide-pic" href="{shot["src"]}-1600.jpg" data-lightbox '
+            f'<figure class="slide"><a class="slide-pic" href="{shot_href(shot)}" data-lightbox '
             f'data-credit="{t(shot.get("credit", ""))}" aria-label="Open the screenshot: {t(shot["alt"])}">'
-            f'{b.picture(shot["src"], shot["alt"], sizes="(max-width: 960px) 86vw, 880px", lazy=bool(video) or i > 0)}</a>'
+            f'{shot_img(shot, sizes="(max-width: 960px) 86vw, 880px", lazy=bool(video) or i > 0)}</a>'
             f'{credit}</figure>')
     nav = (f'<div class="gallery-nav" hidden>'
            f'<button class="icon-btn" type="button" data-gallery-prev aria-label="Previous picture">{b.icon("chevron-left")}</button>'
@@ -240,7 +306,7 @@ def mod_page(site, mod):
         f'<h1 class="mod-name mod-title">{name}</h1>'
         f'<p class="mod-meta">{DOT.join(f"<span>{p}</span>" for p in meta_line if p)}</p>'
         f'{chips(mod)}'
-        + (f'<p class="mod-summary">{t(mod["summary"])}</p>' if mod.get("summary") else "")
+        + summary_html(mod)
         + '</div></section>')
 
     get = (f'<div class="mod-get">'
@@ -255,6 +321,9 @@ def mod_page(site, mod):
             f'<ol class="install-steps">{steps}</ol>'
             f'<p class="install-note">Redline does all of this for you. <a href="/download/">Get Redline</a></p></section>')
     folds = []
+    about = description_fold(mod)
+    if about:
+        folds.append(about)
     if mod.get("compatibility"):
         folds.append(fold("Compatibility", "".join(f"<p>{t(p)}</p>" for p in mod["compatibility"])))
     if mod.get("knownIssues"):
@@ -288,9 +357,12 @@ def mod_page(site, mod):
 
     body = (f'{head}<div class="wrap mod-main">{gallery(mod)}{get}'
             f'<div class="mod-body">{"".join(blocks)}</div></div>{SCRIPT}')
-    description = mod.get("tagline") or mod.get("summary", "")
-    meta = {"path": f'/mods/{mod["id"]}/', "title": f'{mod["name"]} | Redline', "description": description,
-            "class": "page-mod", "og_image": mod["screenshots"][0]["src"] + "-1600.jpg", "og_alt": mod["screenshots"][0]["alt"]}
+    description = mod.get("tagline") or (blurb(mod.get("summary", "")) if mod.get("generated") else mod.get("summary", ""))
+    meta = {"path": f'/mods/{mod["id"]}/', "title": f'{mod["name"]} | Redline', "description": description, "class": "page-mod"}
+    if not mod.get("generated"):
+        # A generated mod's pictures live on the catalogue's file host, so the link preview uses the site's own.
+        meta["og_image"] = mod["screenshots"][0]["src"] + "-1600.jpg"
+        meta["og_alt"] = mod["screenshots"][0]["alt"]
     return meta, body
 
 

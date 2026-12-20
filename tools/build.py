@@ -8,6 +8,10 @@ Standard library only. Pages are src/pages/*.html with a small front matter, wra
 In a page: {{site:key}} is a value from data/site.json, {{icon:name}} an inline icon, {{block:name}} a piece
 built here. A value of null in site.json shows as "Coming soon"; {{PLAN13:NAME}} and {{LATER:NAME}} show as
 amber placeholders, and --check fails while any remain.
+
+The mods on the site are the listings of the signed Redline catalogue (data/catalogue.json, kept in step by
+tools/catalogue_sync.py). data/mods/*.json hold editorial text only, matched to a listing by `redlineId`;
+a listing with no editorial file gets a generated card and page (merge_mods below).
 """
 import html
 import shutil
@@ -77,6 +81,14 @@ def picture(base, alt, sizes="(max-width: 900px) 100vw, 50vw", cls="", lazy=True
             f'alt="{esc(alt)}" width="{dims[0]}" height="{dims[1]}" decoding="async"{loading}>')
 
 
+def webp_picture(url, alt, width=1280, height=720, lazy=True, cls=""):
+    """A picture the catalogue hosts (a WebP on files.wotwmods.download, 16:9): one address, no srcset."""
+    loading = ' loading="lazy"' if lazy else ''
+    c = f' class="{cls}"' if cls else ""
+    return (f'<img{c} src="{esc(url)}" alt="{esc(alt)}" width="{width}" height="{height}" '
+            f'decoding="async"{loading}>')
+
+
 def jpeg_size(path):
     """(width, height) of a JPEG, read from its header."""
     data = path.read_bytes()
@@ -104,6 +116,124 @@ def placeholder_frame(name, label):
     return f'<div class="ph-frame" role="img" aria-label="{esc(label)}"><span>{{{{LATER:{name}}}}}</span><small>{esc(label)}</small></div>'
 
 
+# ---- the catalogue: the launcher's facts about the mods, merged with the site's editorial text ----
+
+# What an editorial release keeps when its version is also in the catalogue: its own words and its download links.
+EDITORIAL_RELEASE_KEYS = ("downloadUrl", "downloads", "platform")
+
+
+def load_catalogue(path):
+    """The catalogue the sync wrote. A missing or unreadable one is a build failure, not an empty site."""
+    if not path.is_file():
+        raise ValueError(f"{path.name} is missing: run `python -I tools/catalogue_sync.py` first "
+                         "(the site's mod facts come from the Redline catalogue)")
+    catalogue = json.loads(path.read_text(encoding="utf-8"))
+    if (not isinstance(catalogue, dict) or not isinstance(catalogue.get("number"), int)
+            or not isinstance(catalogue.get("listings"), list)):
+        raise ValueError(f"{path.name} is not a catalogue: run `python -I tools/catalogue_sync.py`")
+    return catalogue
+
+
+def slug_from_id(listing_id):
+    """A page folder name from a catalogue id: lowercase, letters, digits and single dashes."""
+    return re.sub(r"[^a-z0-9]+", "-", listing_id.lower()).strip("-") or "mod"
+
+
+def readable_category(category):
+    """"tripod_skin" reads as "Tripod skin"."""
+    words = str(category).replace("_", " ").split()
+    return " ".join(word[:1].upper() + word[1:] for word in words)
+
+
+def notes_lines(notes):
+    """A catalogue version's notes as the line list the changes blocks render."""
+    return [line for line in (notes or "").split("\n") if line.strip()]
+
+
+def merge_releases(catalogue_versions, editorial_releases):
+    """The site's release list, newest first. A catalogue version is the fact (number, date, game build);
+    the editorial file keeps its own notes for a version when it has them, plus its download links.
+    Editorial releases whose version the catalogue does not know predate the launcher and come after."""
+    editorial = {rel["version"]: rel for rel in editorial_releases or [] if rel.get("version")}
+    merged = []
+    for version in catalogue_versions or []:
+        ed = editorial.pop(str(version.get("version", "")), None)
+        rel = {
+            "version": str(version.get("version", "")),
+            "publishedAt": version.get("date"),
+            "gameBuild": str(version["gameBuild"]) if version.get("gameBuild") is not None else "",
+        }
+        if ed and ed.get("changes"):
+            rel["changes"] = ed["changes"]
+        elif version.get("notes"):
+            rel["changes"] = notes_lines(version["notes"])
+        for key in EDITORIAL_RELEASE_KEYS:
+            if ed and ed.get(key):
+                rel[key] = ed[key]
+        merged.append(rel)
+    merged.extend(dict(rel) for rel in editorial.values())
+    merged.sort(key=lambda rel: rel.get("publishedAt") or "", reverse=True)
+    return merged
+
+
+def generated_mod(listing):
+    """The mod for a catalogue listing with no editorial file: the catalogue's own words and pictures,
+    installed through Redline only."""
+    listing_id = listing.get("id", "")
+    name = listing.get("title") or listing_id
+    kind_label = {"mod": "Mod", "pack": "Pack", "overlay": "Overlay", "tool": "Tool"}.get(listing.get("kind"))
+    category = readable_category(listing["category"]) if listing.get("category") else ""
+    return {
+        "id": slug_from_id(listing_id),
+        "redlineId": listing_id,
+        "name": name,
+        "creator": listing.get("creator", ""),
+        "kind": listing.get("kind", "mod"),
+        "generated": True,
+        "openOnly": True,
+        "categories": [category] if category and category != kind_label else [],
+        "summary": listing.get("description", ""),
+        "license": listing.get("license"),
+        "screenshots": [{"src": url, "alt": f"{name} screenshot {i + 1}", "remote": True}
+                        for i, url in enumerate(listing.get("pictures") or [])],
+        "releases": merge_releases(listing.get("versions"), []),
+    }
+
+
+def merge_mods(catalogue, editorial_mods):
+    """The site's mod list: the catalogue says which mods exist (title, creator, kind, versions); the
+    editorial files, matched by `redlineId`, add the text. An editorial file whose redlineId is not in
+    the catalogue is dropped (its id comes back so the build removes its stale page folder); a listing
+    with no editorial file gets a generated card and page, ordered after the editorial mods."""
+    listings = {listing.get("id"): listing for listing in catalogue.get("listings", []) if isinstance(listing, dict)}
+    mods, dropped, matched = [], [], set()
+    for editorial in editorial_mods:
+        listing = listings.get(editorial.get("redlineId"))
+        if listing is None:
+            dropped.append(editorial.get("id", "?"))
+            continue
+        matched.add(listing.get("id"))
+        mod = dict(editorial)
+        mod.update({
+            "redlineId": listing.get("id"),
+            "name": listing.get("title") or editorial.get("name", ""),
+            "creator": listing.get("creator", ""),
+            "kind": listing.get("kind") or editorial.get("kind", "mod"),
+            "generated": False,
+            "releases": merge_releases(listing.get("versions"), editorial.get("releases")),
+        })
+        mods.append(mod)
+    generated = [generated_mod(listing) for key, listing in listings.items() if key not in matched]
+    slugs = {mod["id"] for mod in mods}
+    for mod in generated:
+        if mod["id"] in slugs:
+            raise ValueError(f'two mods want the page folder mods/{mod["id"]}/: '
+                             f'the generated listing {mod["redlineId"]} and an editorial file')
+    mods.extend(generated)
+    mods.sort(key=lambda mod: (mod.get("generated", False), mod.get("order", 99), mod["name"].lower()))
+    return mods, dropped
+
+
 class Site:
     def __init__(self, launch_preview=False):
         self.data = json.loads((DATA / "site.json").read_text(encoding="utf-8"))
@@ -113,21 +243,112 @@ class Site:
             self.data["release"] = self.data["release"] or {
                 "url": "{{PLAN13:INSTALLER_URL}}", "version": "{{PLAN13:VERSION}}", "size": "{{PLAN13:SIZE}}",
                 "date": "{{PLAN13:DATE}}", "sha256": "{{PLAN13:SHA256}}"}
-        self.mods = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((DATA / "mods").glob("*.json"))]
-        self.mods.sort(key=lambda m: (m.get("order", 99), m["name"]))
-        # `"hidden": true` in a mod's data file keeps it off the site: no page, no list entry, no strip tile.
+        self.catalogue = load_catalogue(DATA / "catalogue.json")
+        editorial = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((DATA / "mods").glob("*.json"))]
+        self.mods, self.dropped_ids = merge_mods(self.catalogue, editorial)
+        # `"hidden": true` in an editorial file keeps that mod off the site: no page, no list entry, no strip tile.
         self.hidden_ids = {m["id"] for m in self.mods if m.get("hidden")}
         self.mods = [m for m in self.mods if not m.get("hidden")]
 
     # ---- the pieces pages ask for with {{block:name}} ----
+
+    def release_assets(self):
+        """Every file of the current release. Without an `assets` list in site.json the release is the Windows installer alone."""
+        rel = self.data["release"]
+        if not rel:
+            return []
+        if rel.get("assets"):
+            return rel["assets"]
+        return [{"id": "windows", "os": "windows", "label": "Windows installer", "url": rel["url"],
+                 "size": rel["size"], "sha256": rel["sha256"]}]
+
+    def release_commands(self):
+        """One-line terminal installs: {"os", "label", "command", "recommended"?}. At most one per system is recommended."""
+        rel = self.data["release"]
+        return (rel or {}).get("commands", [])
+
+    def has_linux(self):
+        return any(a["os"] == "linux" for a in self.release_assets())
+
+    WINDOWS_WARNING = ("Windows may warn about this installer because it's new and not signed yet. "
+                       "It's a false alarm, and the code is open source on GitHub.")
+
+    def info_mark(self, hidden=False):
+        flag = " hidden" if hidden else ""
+        return (f'<span class="dlx-info" role="img" tabindex="0" aria-label="{esc(self.WINDOWS_WARNING)}" '
+                f'data-tip="{esc(self.WINDOWS_WARNING)}"{flag}>i</span>')
 
     def block_download_button(self, large=True):
         size = " btn-lg" if large else ""
         rel = self.data["release"]
         if not rel:
             return f'<span class="btn btn-soon{size}" aria-disabled="true">{icon("windows")}Download <span class="soon">Soon</span></span>'
-        return (f'<a class="btn btn-red{size}" href="{esc(rel["url"])}" data-download>{icon("windows")}'
-                f'Download for Windows</a>')
+        assets = self.release_assets()
+        first = assets[0]
+        if len(assets) == 1:
+            return (f'<a class="btn btn-red{size}" href="{esc(first["url"])}" data-download>{icon("windows")}'
+                    f'Download for Windows</a>')
+        # More than one download: one plain Download button that opens a menu. Script fills the menu's top row from the
+        # visitor's system; without script the button is the Windows installer link and the menu never opens.
+        os_names = {"windows": "Windows", "linux": "Linux"}
+        others = []
+        for a in assets:
+            ico = icon("windows", 18) if a["os"] == "windows" else icon("terminal", 18)
+            others.append(f'<li><a class="dlx-item" href="{esc(a["url"])}" data-dlx-item data-os="{esc(a["os"])}" '
+                          f'data-label="{esc(a["label"])}" data-size="{esc(a.get("size", ""))}" data-sha="{esc(a.get("sha256", ""))}">'
+                          f'{ico}<span>{esc(a["label"])}</span><small>{esc(a.get("size", ""))}</small></a>'
+                          f'{self.info_mark() if a["os"] == "windows" else ""}</li>')
+        terms = []
+        for c in self.release_commands():
+            if c.get("recommended"):
+                terms.append(
+                    f'<div class="dlx-term" data-os="{esc(c["os"])}" hidden>'
+                    f'<p class="dlx-term-head">{icon("terminal", 18)}<span>{esc(c["label"])}</span><em class="dlx-rec">Recommended</em></p>'
+                    f'<div class="dlx-code"><code>{esc(c["command"])}</code>'
+                    f'<button class="dlx-copy" type="button" data-copy="{esc(c["command"])}" aria-label="Copy the command">{icon("copy", 16)}</button></div></div>')
+            else:
+                others.append(f'<li><button class="dlx-item" type="button" data-copy="{esc(c["command"])}" data-os="{esc(c["os"])}">'
+                              f'{icon("terminal", 18)}<span>{esc(c["label"])}</span><small>Copy command</small></button></li>')
+        return (f'<div class="dlx-picker" data-dlx-picker>'
+                f'<a class="btn btn-red{size} dlx-trigger" href="{esc(first["url"])}" data-download data-dlx-trigger aria-haspopup="true" aria-expanded="false">'
+                f'{icon("download")}<span>Download</span>{icon("chevron-down", 18)}</a>'
+                f'<div class="dlx-menu" hidden data-dlx-menu>'
+                f'<div class="dlx-primary-row"><a class="dlx-primary" href="{esc(first["url"])}" data-dlx-primary>'
+                f'<span class="dlx-primary-text"><strong data-dlx-primary-label>Download for {os_names.get(first["os"], "your system")}</strong>'
+                f'<small data-dlx-primary-note>{esc(first["label"])} · {esc(first.get("size", ""))}</small></span>{icon("download", 20)}</a>'
+                f'{self.info_mark(hidden=first["os"] != "windows")}</div>'
+                f'{"".join(terms)}'
+                f'<p class="dlx-more-head">Other downloads</p><ul class="dlx-others">{"".join(others)}</ul></div></div>')
+
+    def block_download_sub(self):
+        return "Free for Windows and Linux." if self.has_linux() else "Free for Windows 10 and 11."
+
+    def block_download_need(self):
+        if self.has_linux():
+            return "Windows 10 or 11 (64-bit), or 64-bit Linux with Steam and Proton, and The War of the Worlds: Red Horizon."
+        return "Windows 10 or 11 (64-bit) and The War of the Worlds: Red Horizon."
+
+    def block_download_check(self):
+        text = "Optional. In a command prompt, run <code>certutil -hashfile &lt;file&gt; SHA256</code> and compare the result with the SHA-256 above."
+        if self.has_linux():
+            text += " On Linux, run <code>sha256sum &lt;file&gt;</code>."
+        return text
+
+    def block_linux_steps(self):
+        """The Linux install notes, shown only once a release carries Linux downloads."""
+        if not self.has_linux():
+            return ""
+        return (
+            '<section class="section" id="linux">'
+            '<div class="wrap"><h2 class="section-title">On Linux</h2>'
+            '<ol class="steps-big">'
+            '<li><h3>Install it</h3><p>AppImage: make it executable and run it. Debian, Ubuntu and Mint: <code>sudo apt install ./Redline_*.deb</code>. '
+            'Fedora: <code>sudo dnf install ./Redline-*.rpm</code>. Arch and CachyOS: pick the AUR line in the list. Flatpak: <code>flatpak install --user ./Redline_*.flatpak</code>.</p></li>'
+            '<li><h3>Let Redline find your game</h3><p>Redline looks through your Steam libraries for the game and for the Proton folder it runs in, and shows you where both are. '
+            'If the game has never been started, start it once first so it can make its folder.</p></li>'
+            '<li><h3>One setting for overlays</h3><p>Some mods, like Bird&#39;s Eye View and anything using MelonLoader, need a Steam launch option. '
+            'Redline shows you the line to paste when you install one (Steam, the game, Properties, Launch Options).</p></li>'
+            '</ol></div></section>')
 
     def block_github_button(self, large=True):
         size = " btn-lg" if large else ""
@@ -144,7 +365,7 @@ class Site:
 
     def block_hero_facts(self):
         rel = self.data["release"]
-        parts = ["Free", "Windows 10 &amp; 11"]
+        parts = ["Free", "Windows &amp; Linux" if self.has_linux() else "Windows 10 &amp; 11"]
         if rel:
             parts += [f'Beta {esc(rel["version"])}', esc(rel["size"])]
             parts.append(f'<button class="sha" type="button" data-copy="{esc(rel["sha256"])}" title="Copy the SHA-256">'
@@ -158,9 +379,9 @@ class Site:
         if not rel:
             return '<p class="facts"><span>The first beta is coming soon.</span></p>'
         return (f'<dl class="release-facts"><div><dt>Version</dt><dd>Beta {esc(rel["version"])}</dd></div>'
-                f'<div><dt>Size</dt><dd>{esc(rel["size"])}</dd></div><div><dt>Released</dt><dd>{esc(rel["date"])}</dd></div>'
-                f'<div class="wide"><dt>SHA-256</dt><dd><code>{esc(rel["sha256"])}</code> '
-                f'<button class="sha" type="button" data-copy="{esc(rel["sha256"])}">{icon("copy", 14)} Copy</button></dd></div></dl>')
+                f'<div><dt>Size</dt><dd data-dlx-size>{esc(rel["size"])}</dd></div><div><dt>Released</dt><dd>{esc(rel["date"])}</dd></div>'
+                f'<div class="wide"><dt>SHA-256</dt><dd><code data-dlx-sha>{esc(rel["sha256"])}</code> '
+                f'<button class="sha" type="button" data-copy="{esc(rel["sha256"])}" data-dlx-copy>{icon("copy", 14)} Copy</button></dd></div></dl>')
 
     def block_film_strip(self):
         by_id = {m["id"]: m for m in self.mods}
@@ -355,14 +576,24 @@ def build(launch_preview=False):
             target = out_file(meta["path"])
             write(target, show_placeholders(html_text))
             written.append((target, html_text))
-    for hidden_id in site.hidden_ids:
-        stale = ROOT / "mods" / hidden_id
-        if stale.is_dir():
-            shutil.rmtree(stale)
+    # A mod that has left the site (dropped as dead, or hidden) takes its stale page folder with it.
+    keep = {m["id"] for m in site.mods}
+    if (ROOT / "mods").is_dir():
+        for child in sorted((ROOT / "mods").iterdir()):
+            if child.is_dir() and child.name not in keep:
+                shutil.rmtree(child)
     # While the site is not indexed, link-preview fetchers (a pasted link shows a card) are still allowed.
     previews = "".join(f"User-agent: {bot}\nAllow: /\n\n" for bot in ("Discordbot", "Twitterbot", "Slackbot-LinkExpanding"))
     robots = previews + "User-agent: *\nDisallow: /\n" if site.data["noindex"] else f"User-agent: *\nAllow: /\nSitemap: {site.data['domain']}/sitemap.xml\n"
     write(ROOT / "robots.txt", robots)
+    # The Linux install script reads its download list from here: the version, then `<kind> <sha256> <url>` per file.
+    latest = ROOT / "install" / "latest.txt"
+    rows = [a for a in site.release_assets() if a["os"] == "linux" and a.get("url") and a.get("sha256")]
+    if rows:
+        lines = [f'version {site.data["release"]["version"]}'] + [f'{a["id"]} {a["sha256"]} {a["url"]}' for a in rows]
+        write(latest, "\n".join(lines) + "\n")
+    elif latest.exists():
+        latest.unlink()
     if not site.data["noindex"]:
         urls = "".join(f"<url><loc>{site.data['domain']}/{t.relative_to(ROOT).parent.as_posix().strip('.')}{'/' if t.parent != ROOT else ''}</loc></url>"
                        for t, _ in written if t.name == "index.html")

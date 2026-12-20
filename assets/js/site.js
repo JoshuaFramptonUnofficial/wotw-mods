@@ -18,8 +18,51 @@
     });
   });
 
-  // Pressing Download starts the file and opens the "what next" steps in place.
   const steps = document.getElementById("next-steps");
+
+  // Download button: the menu offers the file for the visitor's system first, the recommended terminal line when
+  // there is one, and the other files below. Without script the button is the Windows installer link.
+  document.querySelectorAll("[data-dlx-picker]").forEach(picker => {
+    const trigger = picker.querySelector("[data-dlx-trigger]");
+    const menu = picker.querySelector("[data-dlx-menu]");
+    const primary = picker.querySelector("[data-dlx-primary]");
+    const items = [...picker.querySelectorAll("a[data-dlx-item]")];
+    const size = document.querySelector("[data-dlx-size]");
+    const sha = document.querySelector("[data-dlx-sha]");
+    const copy = document.querySelector("[data-dlx-copy]");
+    const setOpen = open => { menu.hidden = !open; trigger.setAttribute("aria-expanded", String(open)); };
+    const ua = navigator.userAgent || "";
+    const asked = new URLSearchParams(location.search).get("os");
+    const system = asked === "windows" || asked === "linux" ? asked : /Android/i.test(ua) ? "" : /Windows/i.test(ua) ? "windows" : /Linux|X11|CrOS/i.test(ua) ? "linux" : "windows";
+    const names = { windows: "Windows", linux: "Linux" };
+    const file = items.find(i => i.dataset.os === system) || items[0];
+    if (file) {
+      primary.href = file.href;
+      picker.querySelector("[data-dlx-primary-label]").textContent = "Download for " + (names[file.dataset.os] || "your system");
+      picker.querySelector("[data-dlx-primary-note]").textContent = file.dataset.label + (file.dataset.size ? " \u00b7 " + file.dataset.size : "");
+      file.closest("li").hidden = true;
+      const mark = picker.querySelector(".dlx-primary-row .dlx-info");
+      if (mark) mark.hidden = file.dataset.os !== "windows";
+      if (size && file.dataset.size) size.textContent = file.dataset.size;
+      if (sha && file.dataset.sha) sha.textContent = file.dataset.sha;
+      if (copy && file.dataset.sha) copy.dataset.copy = file.dataset.sha;
+    }
+    picker.querySelectorAll(".dlx-term").forEach(t => { t.hidden = !file || t.dataset.os !== file.dataset.os; });
+    trigger.addEventListener("click", event => { event.preventDefault(); setOpen(menu.hidden); });
+    picker.querySelectorAll("a[href]").forEach(link => {
+      if (link === trigger) return;
+      link.addEventListener("click", () => { setOpen(false); if (steps) steps.hidden = false; });
+    });
+    picker.querySelectorAll("button[data-copy]").forEach(button => button.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(button.dataset.copy); } catch { return; }
+      const label = button.querySelector("small");
+      if (label) { const old = label.textContent; label.textContent = "Copied"; setTimeout(() => { label.textContent = old; }, 1600); }
+    }));
+    document.addEventListener("click", event => { if (!picker.contains(event.target)) setOpen(false); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") { setOpen(false); trigger.focus(); } });
+  });
+
+  // Pressing Download starts the file and opens the "what next" steps in place.
   document.querySelectorAll("[data-download]").forEach(link => {
     link.addEventListener("click", () => {
       if (!steps) return;

@@ -1,0 +1,192 @@
+{
+  "number": 16,
+  "generatedAt": "2026-12-19T02:33:03Z",
+  "fetchedAt": "2026-12-19T23:17:26Z",
+  "listings": [
+    {
+      "id": "kybercrow.birds-eye-view",
+      "title": "Bird's Eye View",
+      "creator": "KyberCrow",
+      "kind": "overlay",
+      "category": "Overlay",
+      "description": "Designed exclusively for The War of the Worlds: Red Horizon, Bird's Eye View (BEV) affords players the opportunity to experience the Martian invasion from...different perspectives. Running entirely through Reshade, BEV offers a large, expanding list of styles, each designed with care to achieve the utmost authenticity and/or believability. Be it enduring the harrowing playback of distorted VHS tape, to donning a technologically alien visor, BEV has a perspective for everyone. For further information, please refer to the included readme.\n\nCredits: I, KyberCrow, am the sole creator and distributor of this shader, via Discord, Redline, & https://ztmys-fighting-machines.pages.dev/#friend-crow. It may be modified for personal use, but not distributed, so as to avoid confusion.\n\nAdditional credits go to Ztmy for initial inspiration and ongoing motivation, and to seraphinathefox on Discord for testing, feedback, and the horrifying VHS screenshot displayed.",
+      "license": "Personal Use Only (No Redistribution)",
+      "donationLink": null,
+      "pictures": [
+        "https://files.wotwmods.download/pics/kybercrow.birds-eye-view/1.webp",
+        "https://files.wotwmods.download/pics/kybercrow.birds-eye-view/2.webp",
+        "https://files.wotwmods.download/pics/kybercrow.birds-eye-view/3.webp",
+        "https://files.wotwmods.download/pics/kybercrow.birds-eye-view/4.webp",
+        "https://files.wotwmods.download/pics/kybercrow.birds-eye-view/5.webp",
+        "https://files.wotwmods.download/pics/kybercrow.birds-eye-view/6.webp",
+        "https://files.wotwmods.download/pics/kybercrow.birds-eye-view/7.webp",
+        "https://files.wotwmods.download/pics/kybercrow.birds-eye-view/8.webp"
+      ],
+      "video": null,
+      "dependencies": [
+        {
+          "listingId": "reshade",
+          "required": true
+        }
+      ],
+      "parts": [],
+      "versions": [
+        {
+          "version": "1.3.0",
+          "date": "2026-12-14",
+          "gameBuild": 27174492,
+          "notes": "1.3.0 brings the newest style addition to Bird's Eye View, Eldeworld, along with a whole slew of other additions and improvements: depth detection, special modes, expanded user configuration, and more! Refer to the zipped `changelog.md` for the full patch notes.",
+          "pulled": null,
+          "notWorkingOn": []
+        },
+        {
+          "version": "1.4.0",
+          "date": "2026-12-19",
+          "gameBuild": 27459165,
+          "notes": "BEV 1.4.0 gives every style a Mode and a Hudless view, so each perspective changes shape when you hide your HUD: 1953 becomes an Academy reel, Jeff Wayne a record sleeve, VHS a breaking news broadcast and Vintage a theatre projector. BEV can now tell the game's menus, and a hidden HUD, from play (still experimental), so the picture and its effects react the moment you pause or put the HUD away. Eldeworld's visor gains power modes, Vintage gets film mishaps and title cards, and the rarest events get their own switches. The install is simpler too: one zip, extracted into your game folder.",
+          "pulled": null,
+          "notWorkingOn": []
+        }
+      ]
+    },
+    {
+      "id": "legacy05.module3-active-26369083",
+      "title": "Project 05 Revive",
+      "creator": "Joshua Frampton",
+      "kind": "mod",
+      "category": "creature",
+      "description": "A mod for bringing back the original 2005 tripods from previous versions, completely overhauled to include all the features requested and more!\n\nModel credit: EldeBH and Flipswitch Games from a previous game build. Screenshots by @tripodzzzz.\n\nRequires Windows x64 and game build 26748874 or newer, tested on build 27174492. This mod is not officially endorsed by the game or Paramount.",
+      "license": null,
+      "donationLink": null,
+      "pictures": [
+        "https://files.wotwmods.download/pics/legacy05.module3-active-26369083/1.webp",
+        "https://files.wotwmods.download/pics/legacy05.module3-active-26369083/2.webp",
+        "https://files.wotwmods.download/pics/legacy05.module3-active-26369083/3.webp",
+        "https://files.wotwmods.download/pics/legacy05.module3-active-26369083/4.webp"
+      ],
+      "video": null,
+      "dependencies": [],
+      "parts": [],
+      "versions": [
+        {
+          "version": "2.2.0",
+          "date": "2026-12-06",
+          "gameBuild": 27174492,
+          "notes": "New:\nThe storm before a tripod rises is much bigger, and it builds up before the first lightning hits.\nThe ground cracks open into a deep hole and you can see the tripod coming up inside it, with dust and smoke round the edge. The hole closes up again a couple of minutes after the rise.\nThe rising music is back.\n2005 tripods can now rise out of both lakes.\nTripods don't always rise from the same spot anymore, and extra rises come with their own storm.\nThe probe can now grab people inside houses with its tentacles.\nThe probe's radar scan no longer runs on 2005 tripods.\nThe alien's lunge now does damage.\nYou can look around with Alt, and it snaps back when you let go.\nThunder carries a lot further.\nBrighter spotlights at night in first person.\nNo camera bob when playing as the alien.\nFixed:\nThe giant head that appeared on tripods after they rose, and the red cap on top of it. The frame drop after a rise is mostly gone too.\nThe game freezing or slowing to a crawl when an Uberpod dies.\nThe lag when you take control of a probe.\nTentacle number keys now pick the right tentacle.\nThe claw that lifts cars uses the correct tentacle type.\nThe wrong footprints are gone.\nUberpod: red lights gone, the lights don't look like solid cones in third person anymore, 2005 horns.\nProbe: looks smoother, right start-up sound, its hum follows it around, head sits at the right angle.\nHeat ray tubes, hip rods, cage figures and cage filling.",
+          "pulled": null,
+          "notWorkingOn": [
+            27459165
+          ]
+        },
+        {
+          "version": "2.2.1",
+          "date": "2026-12-07",
+          "gameBuild": 27174492,
+          "notes": "Tripods that rose can move and be piloted again. They walk after the rise, and the rise horn now sounds just before they start moving.\nThe tripod's idle animation after the rise is a bit slower.",
+          "pulled": null,
+          "notWorkingOn": [
+            27459165
+          ]
+        },
+        {
+          "version": "2.2.2",
+          "date": "2026-12-17",
+          "gameBuild": 27459165,
+          "notes": "Works with the latest game update again (the mod showed as unavailable).\nThe smoke at the rise is back.\nThe rubble and lava caps on the tripod's head are gone.\nThe storm looks sharp again.\nUberpods play their own horns again, not the normal tripod ones.",
+          "pulled": null,
+          "notWorkingOn": []
+        }
+      ]
+    },
+    {
+      "id": "reshade",
+      "title": "ReShade",
+      "creator": "Joshua Frampton",
+      "kind": "overlay",
+      "category": "overlay",
+      "description": "ReShade is a free, open-source tool that adds visual effects (shaders) on top of a game's picture. This is the official, unmodified ReShade 6.9.0 add-on build for 64-bit games, taken from the official installer from reshade.me. ReShade is made by crosire (Patrick Mours); this listing only packages it so that other mods, like Bird's Eye View, can use it. It is not made or endorsed by the ReShade team.\n\nBird's Eye View needs it, and Redline offers it when you turn that mod on.\n\nWhat goes into your game folder: dxgi.dll (ReShade itself) and ReShade.ini (the settings file; here it tells ReShade to look for shaders in reshade-shaders\\Shaders and for textures in reshade-shaders\\Textures, the same folders ReShade's own installer sets up). If you already have a ReShade.ini or dxgi.dll there, Redline keeps your copy safe and puts it back when you turn this overlay off. Settings you change inside ReShade are saved in ReShade.ini, so they are reset when this overlay is updated or turned off. Your presets (ReShadePreset.ini) and screenshots are never touched.\n\nHow to use it: start the game and press Home to open the ReShade overlay (the first time it offers a short tutorial). You can change the key in ReShade's Settings tab; Bird's Eye View's readme suggests Insert. Shaders go into <game folder>\\reshade-shaders\\Shaders.\n\nAntivirus: Windows Defender or another antivirus may flag dxgi.dll as a threat. This is a false positive: ReShade works by sitting between the game and your graphics driver, which scanners often mistake for malware. If it is blocked, open Windows Security, then Virus & threat protection, then Protection history, and choose Allow on device. To stop it happening again, add the game's folder under Exclusions.\n\nCredits: ReShade, copyright 2014 Patrick Mours, from https://reshade.me. Packaged for Redline by Joshua Frampton.\n\nLicense\n\nReShade is distributed under the BSD 3-Clause \"New\" or \"Revised\" License:\n\nCopyright 2014 Patrick Mours. All rights reserved.\n\nRedistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:\n\n  * Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.\n  * Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.\n  * Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
+      "license": "BSD-3-Clause",
+      "donationLink": null,
+      "pictures": [
+        "https://files.wotwmods.download/pics/reshade/1.webp"
+      ],
+      "video": null,
+      "dependencies": [],
+      "parts": [],
+      "versions": [
+        {
+          "version": "6.9.0",
+          "date": "2026-12-13",
+          "gameBuild": 27174492,
+          "notes": "The official ReShade 6.9.0 add-on build, 64-bit (ReShade64.dll from the official installer, installed as dxgi.dll). Redline also sets ReShade's shader and texture folders in ReShade.ini.",
+          "pulled": null,
+          "notWorkingOn": []
+        }
+      ]
+    },
+    {
+      "id": "ztmy-s.jeffy-native",
+      "title": "Jeffy",
+      "creator": "Ztmy's",
+      "kind": "mod",
+      "category": "creature",
+      "description": "Jeffy as his own tripod: a Jeff Wayne-inspired Fighting Machine on my own model, now a complete tripod instead of a skin, with his own telescoping legs, working hydraulics, walk, sounds and heat rays, and the four-clawed Uberpod as his Uber form. Everything is in one file.\n\nCredits: My mod. Mod and model: Ztmy's. Sounds: Jeffy's own sound set; footsteps made from a Garry's Mod tripod recording. Inspired by the Fighting Machines of Jeff Wayne's Musical Version of The War of the Worlds.",
+      "license": "All Rights Reserved",
+      "donationLink": null,
+      "pictures": [
+        "https://files.wotwmods.download/pics/ztmy-s.jeffy-native/1.webp",
+        "https://files.wotwmods.download/pics/ztmy-s.jeffy-native/2.webp",
+        "https://files.wotwmods.download/pics/ztmy-s.jeffy-native/3.webp"
+      ],
+      "video": null,
+      "dependencies": [],
+      "parts": [],
+      "versions": [
+        {
+          "version": "0.11.0",
+          "date": "2026-12-08",
+          "gameBuild": 27174492,
+          "notes": "Added Martians\nAdded our own tentacle\nFixed a white eye bug\nChanged the lights and their brightness\nGame updates shouldn't break Jeffy anymore",
+          "pulled": null,
+          "notWorkingOn": []
+        }
+      ]
+    },
+    {
+      "id": "ztmy-s.war-machine-1953-pack",
+      "title": "War Machine 1953",
+      "creator": "Ztmy's",
+      "kind": "pack",
+      "category": "tripod_skin",
+      "description": "The Martian war machine from the 1953 film: a manta-wing hull of hammered copper with a cobra head and a red-orange honeycomb eye, gliding on three legs of flickering ghost light. It fires a red heat-ray and calls, fires, walks and dies with sounds made from the film's own.\n\nCredits: My mod. Sounds made from the sound effects of the 1953 film The War of the Worlds. Inspired by the film's Martian war machines. A fan-made mod, not affiliated with the game's developers or the makers of the film.",
+      "license": "Apache-2.0",
+      "donationLink": null,
+      "pictures": [
+        "https://files.wotwmods.download/pics/ztmy-s.war-machine-1953-pack/1.webp",
+        "https://files.wotwmods.download/pics/ztmy-s.war-machine-1953-pack/2.webp"
+      ],
+      "video": null,
+      "dependencies": [],
+      "parts": [
+        {
+          "modId": "ztmy-s.war-machine-1953",
+          "required": true
+        },
+        {
+          "modId": "ztmy-s.war-machine-1953-uberpod-horns",
+          "required": false
+        }
+      ],
+      "versions": [
+        {
+          "version": "0.6.0",
+          "date": "2026-12-01",
+          "gameBuild": 26748874,
+          "notes": "First release.\nA manta-wing hull in hammered copper, a cobra head with the film's red-orange honeycomb eye, green glass-look lenses\nThree ghost legs of pale mint light that stretch to reach the ground, flicker and blink out at random\nThe hull glides level with a slow hover drift and dips its nose as it walks\nA red heat-ray with a white-hot core and a spray of sparks, fired from the eye; green searchlights\n12 horn calls, 8 heat-ray bursts and 8 footsteps made from the 1953 film's sound effects\nIts own death: it sinks and tips over as the legs go out",
+          "pulled": null,
+          "notWorkingOn": []
+        }
+      ]
+    }
+  ]
+}
