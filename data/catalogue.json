@@ -1,7 +1,7 @@
 {
-  "number": 16,
-  "generatedAt": "2026-12-19T02:33:03Z",
-  "fetchedAt": "2026-12-19T23:17:26Z",
+  "number": 18,
+  "generatedAt": "2026-12-20T14:49:22Z",
+  "fetchedAt": "2026-12-20T18:40:30Z",
   "listings": [
     {
       "id": "kybercrow.birds-eye-view",
@@ -119,6 +119,65 @@
           "date": "2026-12-13",
           "gameBuild": 27174492,
           "notes": "The official ReShade 6.9.0 add-on build, 64-bit (ReShade64.dll from the official installer, installed as dxgi.dll). Redline also sets ReShade's shader and texture folders in ReShade.ini.",
+          "pulled": null,
+          "notWorkingOn": []
+        }
+      ]
+    },
+    {
+      "id": "slythixx.melonloader",
+      "title": "MelonLoader",
+      "creator": "Slythixx",
+      "kind": "overlay",
+      "category": "overlay",
+      "description": "MelonLoader, the mod loader that Slythixx's mods for The War of the Worlds: Red Horizon need. Mods that use it, such as the Military expansion pack, list it as a requirement, so Redline offers it with them.\n\nCredits: packed for this game by Slythixx. MelonLoader is by Lava Gang and its contributors, under the Apache License 2.0 (its licence file is in the download).",
+      "license": "Apache-2.0",
+      "donationLink": null,
+      "pictures": [
+        "https://files.wotwmods.download/pics/slythixx.melonloader/1.webp"
+      ],
+      "video": null,
+      "dependencies": [],
+      "parts": [],
+      "versions": [
+        {
+          "version": "0.7.3-",
+          "date": "2026-12-18",
+          "gameBuild": 27459165,
+          "notes": "Works on game version 0.9.4M",
+          "pulled": null,
+          "notWorkingOn": []
+        }
+      ]
+    },
+    {
+      "id": "slythixx.military-expansion-pack",
+      "title": "Military expansion pack",
+      "creator": "Slythixx",
+      "kind": "overlay",
+      "category": "overlay",
+      "description": "This pack adds more vehicles to the game to play with. MelonLoader is required to load my mods.\n\nCredits: I used AI to create the mods and work with AI to correct Bugs an instruct it if something about a mod is off until it gets it just the way I want.",
+      "license": "Apache-2.0",
+      "donationLink": null,
+      "pictures": [
+        "https://files.wotwmods.download/pics/slythixx.military-expansion-pack/1.webp",
+        "https://files.wotwmods.download/pics/slythixx.military-expansion-pack/2.webp",
+        "https://files.wotwmods.download/pics/slythixx.military-expansion-pack/3.webp"
+      ],
+      "video": null,
+      "dependencies": [
+        {
+          "listingId": "slythixx.melonloader",
+          "required": true
+        }
+      ],
+      "parts": [],
+      "versions": [
+        {
+          "version": "1.0.0-",
+          "date": "2026-12-18",
+          "gameBuild": 27459165,
+          "notes": "Working on game version 0.9.4M",
           "pulled": null,
           "notWorkingOn": []
         }
