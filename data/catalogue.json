@@ -1,7 +1,7 @@
 {
-  "number": 20,
-  "generatedAt": "2026-12-21T05:44:50Z",
-  "fetchedAt": "2026-12-21T06:31:56Z",
+  "number": 25,
+  "generatedAt": "2026-12-21T21:30:44Z",
+  "fetchedAt": "2026-12-21T23:08:59Z",
   "listings": [
     {
       "id": "kybercrow.birds-eye-view",
@@ -44,6 +44,14 @@
           "date": "2026-12-19",
           "gameBuild": 27459165,
           "notes": "BEV 1.4.0 gives every style a Mode and a Hudless view, so each perspective changes shape when you hide your HUD: 1953 becomes an Academy reel, Jeff Wayne a record sleeve, VHS a breaking news broadcast and Vintage a theatre projector. BEV can now tell the game's menus, and a hidden HUD, from play (still experimental), so the picture and its effects react the moment you pause or put the HUD away. Eldeworld's visor gains power modes, Vintage gets film mishaps and title cards, and the rarest events get their own switches. The install is simpler too: one zip, extracted into your game folder.",
+          "pulled": null,
+          "notWorkingOn": []
+        },
+        {
+          "version": "1.5.0",
+          "date": "2026-12-21",
+          "gameBuild": 27552997,
+          "notes": "Bird's Eye View 1.5.0: Exterminator Support + Disables\n\nBEV 1.5.0 brings Exterminator mode into the fold. BEV now recognizes Exterminator's HUDs, menus and cutscenes, and every style except Eldeworld has its own Exterminator presets, with elements that make room for the Pod, the Alien and the Probe. Nearly every element and event now has its own tickbox, so you can keep a style's look and drop whatever bothers you.\n\nNOTE: First compile is now roughly 3.5 minutes, please be patient with it!\n\n- Exterminator support: HUD State Detection now knows the Pod, the Alien, the Probe, and Exterminator's menus and cutscenes\n- Exterminator HUD and Hudless Presets for 1953, 2005, Corrêa, Jeff Wayne, VHS and Vintage\n- New tickboxes for elements and events across the styles\n- VHS Interception: the Martians hijack the news\n- Cutscenes keep their film effects but lose their frames\n- And more!",
           "pulled": null,
           "notWorkingOn": []
         }
@@ -250,6 +258,14 @@
           "date": "2026-12-01",
           "gameBuild": 26748874,
           "notes": "First release.\nA manta-wing hull in hammered copper, a cobra head with the film's red-orange honeycomb eye, green glass-look lenses\nThree ghost legs of pale mint light that stretch to reach the ground, flicker and blink out at random\nThe hull glides level with a slow hover drift and dips its nose as it walks\nA red heat-ray with a white-hot core and a spray of sparks, fired from the eye; green searchlights\n12 horn calls, 8 heat-ray bursts and 8 footsteps made from the 1953 film's sound effects\nIts own death: it sinks and tips over as the legs go out",
+          "pulled": null,
+          "notWorkingOn": []
+        },
+        {
+          "version": "0.6.1",
+          "date": "2026-12-21",
+          "gameBuild": 27552997,
+          "notes": "Hotfix for the new game update",
           "pulled": null,
           "notWorkingOn": []
         }
