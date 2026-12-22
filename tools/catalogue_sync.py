@@ -47,6 +47,7 @@ SIGNATURE_MARKER = ',"signature":'
 # The only place a picture or a video thumbnail of a listing comes from.
 PICTURE_PREFIX = "https://files.wotwmods.download/pics/"
 KINDS = ("mod", "pack", "tool", "overlay")
+LABEL_ORDER = ("featured", "testing", "updated")
 PULLED_REASONS = (None, "unsafe", "removed")
 YOUTUBE_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 RFC3339_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:[Zz]|([+-])(\d{2}):(\d{2}))$")
@@ -365,6 +366,18 @@ def normalise_listing(raw):
     pack_only = raw.get("packOnly")
     if pack_only is not None and not isinstance(pack_only, bool):
         raise ValueError(f"{where}: packOnly must be true or false")
+    raw_labels = raw.get("labels")
+    if raw_labels is not None:
+        if not isinstance(raw_labels, list) or not all(isinstance(x, str) and x.strip() for x in raw_labels):
+            raise ValueError(f"{where}: labels must be a list of non-empty strings")
+    raw_testing = raw.get("testing")
+    if raw_testing is not None and not isinstance(raw_testing, bool):
+        raise ValueError(f"{where}: testing must be true or false")
+    label_set = {x.strip().lower() for x in (raw_labels or [])}
+    if raw_testing is True:
+        label_set.add("testing")
+    ordered_labels = [lbl for lbl in LABEL_ORDER if lbl in label_set]
+    ordered_labels += sorted(lbl for lbl in label_set if lbl not in LABEL_ORDER)
     versions = []
     for version in raw.get("versions") or []:
         if not isinstance(version, dict):
@@ -387,7 +400,7 @@ def normalise_listing(raw):
             "pulled": version.get("pulled"),
             "notWorkingOn": [_whole(b, f"{vwhere}: notWorkingOn") for b in (version.get("notWorkingOn") or [])],
         })
-    return {
+    out = {
         "id": listing_id,
         "title": _text(raw.get("title"), f"{where}: title", ""),
         "creator": _text(raw.get("creator"), f"{where}: creator", ""),
@@ -403,6 +416,9 @@ def normalise_listing(raw):
         "versions": versions,
         "packOnly": pack_only is True,
     }
+    if ordered_labels:
+        out["labels"] = ordered_labels
+    return out
 
 
 def normalise(payload):

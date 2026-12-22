@@ -17,6 +17,11 @@ PICTURE_RE = re.compile(r"^/assets/img/[a-z0-9][a-z0-9/._-]*$")
 # The only off-site pictures a page may load: the catalogue's own WebP screenshots (a generated mod's).
 REMOTE_PICTURE_RE = re.compile(r"^https://files\.wotwmods\.download/pics/\S+\.webp$")
 KINDS = {"mod": "Mod", "pack": "Pack", "overlay": "Overlay", "tool": "Tool"}
+LABELS = {
+    "featured": ("Featured", "Featured by the Redline team"),
+    "testing": ("Testing", "The creator marked this mod as in testing"),
+    "updated": ("Updated", "Recently updated"),
+}
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 SEARCH_FROM = 13  # the search box shows only when there are more than 12 mods
 SCRIPT = '<script src="/assets/js/mods.js" defer></script>'
@@ -144,9 +149,15 @@ def files_of(rel):
 
 
 def chips(mod):
-    out = [f'<li class="chip chip-kind">{KINDS[mod["kind"]]}</li>']
+    out = []
+    for lbl in mod.get("labels") or []:
+        info = LABELS.get(lbl)
+        if info:
+            name, tip = info
+            out.append(f'<li class="chip chip-label chip-label-{lbl}" title="{t(tip)}">{t(name)}</li>')
+    out.append(f'<li class="chip chip-kind">{KINDS[mod["kind"]]}</li>')
     out += [f'<li class="chip">{t(c)}</li>' for c in mod.get("categories", [])]
-    return f'<ul class="chips" aria-label="Kind and categories">{"".join(out)}</ul>'
+    return f'<ul class="chips" aria-label="Labels, kind and categories">{"".join(out)}</ul>'
 
 
 def open_button(site, mod, cls):
@@ -215,7 +226,8 @@ def fold(title, inner):
 def card(site, mod):
     rel = mod["releases"][0]
     href = f'/mods/{mod["id"]}/'
-    search = " ".join([mod["name"], mod.get("creator", ""), mod.get("tagline", ""), KINDS[mod["kind"]], *mod.get("categories", [])]).lower()
+    label_words = [LABELS[lbl][0] for lbl in (mod.get("labels") or []) if lbl in LABELS]
+    search = " ".join([mod["name"], mod.get("creator", ""), mod.get("tagline", ""), KINDS[mod["kind"]], *label_words, *mod.get("categories", [])]).lower()
     shots = mod.get("screenshots") or []
     art = (shot_img(shots[0], sizes="(max-width: 760px) 100vw, 400px") if shots
            else f'<span class="tile-letter" aria-hidden="true">{t(mod["name"][:1])}</span>')

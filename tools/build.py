@@ -176,6 +176,17 @@ def merge_releases(catalogue_versions, editorial_releases):
     return merged
 
 
+LABEL_ORDER = ("featured", "testing", "updated")
+
+
+def listing_labels(listing):
+    """Canonical active label list for a catalogue listing (featured -> testing -> updated)."""
+    seen = {str(x).strip().lower() for x in (listing.get("labels") or []) if isinstance(x, str) and x.strip()}
+    if listing.get("testing") is True:
+        seen.add("testing")
+    return [lbl for lbl in LABEL_ORDER if lbl in seen]
+
+
 def generated_mod(listing):
     """The mod for a catalogue listing with no editorial file: the catalogue's own words and pictures,
     installed through Redline only."""
@@ -194,6 +205,7 @@ def generated_mod(listing):
         "categories": [category] if category and category != kind_label else [],
         "summary": listing.get("description", ""),
         "license": listing.get("license"),
+        "labels": listing_labels(listing),
         "screenshots": [{"src": url, "alt": f"{name} screenshot {i + 1}", "remote": True}
                         for i, url in enumerate(listing.get("pictures") or [])],
         "releases": merge_releases(listing.get("versions"), []),
@@ -220,6 +232,7 @@ def merge_mods(catalogue, editorial_mods):
             "creator": listing.get("creator", ""),
             "kind": listing.get("kind") or editorial.get("kind", "mod"),
             "generated": False,
+            "labels": listing_labels(listing),
             "releases": merge_releases(listing.get("versions"), editorial.get("releases")),
         })
         mods.append(mod)
@@ -230,7 +243,7 @@ def merge_mods(catalogue, editorial_mods):
             raise ValueError(f'two mods want the page folder mods/{mod["id"]}/: '
                              f'the generated listing {mod["redlineId"]} and an editorial file')
     mods.extend(generated)
-    mods.sort(key=lambda mod: (mod.get("generated", False), mod.get("order", 99), mod["name"].lower()))
+    mods.sort(key=lambda mod: ("featured" not in mod.get("labels", []), mod.get("generated", False), mod.get("order", 99), mod["name"].lower()))
     return mods, dropped
 
 

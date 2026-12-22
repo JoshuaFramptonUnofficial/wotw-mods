@@ -1,8 +1,38 @@
 {
-  "number": 25,
-  "generatedAt": "2026-12-21T21:30:44Z",
-  "fetchedAt": "2026-12-21T23:08:59Z",
+  "number": 32,
+  "generatedAt": "2026-12-22T02:12:57Z",
+  "fetchedAt": "2026-12-22T02:13:12Z",
   "listings": [
+    {
+      "id": "05-faithful",
+      "title": "2005 Faithful Tripod Recreation",
+      "creator": "Ztmy's",
+      "kind": "mod",
+      "category": "creature",
+      "description": "This mod's aim is to faithfully build on 05 Revive by improving the model to be more accurate to the movie, rather than the tripods originally created in the old builds. \n\nThe 3D modelling work is done by myself, Ztmy, building on models originally created by Elde and Flipswitch, and the mod is based on 05 Revive created by Frampton.\n\nGood to know:\n- The FIRST start after installing freezes for a few minutes while the game unpacks this 2.9 GB build. Let it finish; it is not a crash.\n- The membranes and the rear headlights only come on at night. The spotlights stay on by day.\n- If something looks wrong, please send Player.log with a clip and screenshots inside the bug report on Redline.\nThings to look at: hip sockets when walking and crouching, heat-ray arm ends at the head, tentacles when raised,\ncages and blood doors, engine sound level, spotlights and their beams in fog.\n\nFYI: This mod is still in testing, so please expect bugs and glitches, which you can report in the reports section of Redline!",
+      "license": "GPL-3.0",
+      "donationLink": "https://ko-fi.com/ztmywotw",
+      "pictures": [
+        "https://files.wotwmods.download/pics/05-faithful/1.webp",
+        "https://files.wotwmods.download/pics/05-faithful/2.webp"
+      ],
+      "video": null,
+      "dependencies": [],
+      "parts": [],
+      "versions": [
+        {
+          "version": "0.6.78",
+          "date": "2026-12-22",
+          "gameBuild": 27541976,
+          "notes": "Initial Redline Release - Testing Phase",
+          "pulled": null,
+          "notWorkingOn": []
+        }
+      ],
+      "labels": [
+        "testing"
+      ]
+    },
     {
       "id": "kybercrow.birds-eye-view",
       "title": "Bird's Eye View",
@@ -55,6 +85,9 @@
           "pulled": null,
           "notWorkingOn": []
         }
+      ],
+      "labels": [
+        "featured"
       ]
     },
     {
