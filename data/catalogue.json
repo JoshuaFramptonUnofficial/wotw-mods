@@ -1,7 +1,7 @@
 {
-  "number": 33,
-  "generatedAt": "2026-12-22T03:58:59Z",
-  "fetchedAt": "2026-12-22T03:59:45Z",
+  "number": 35,
+  "generatedAt": "2026-12-22T08:19:33Z",
+  "fetchedAt": "2026-12-22T10:59:48Z",
   "listings": [
     {
       "id": "05-faithful",
@@ -33,6 +33,14 @@
           "date": "2026-12-22",
           "gameBuild": 27585569,
           "notes": "New footsteps, heat ray sounds and heat ray zaps. New lamp and heat ray colours, brighter lamp glass. Rear leg moved closer to the hip. Fix attempt for the probe vanishing when the camera is close. Still in testing.",
+          "pulled": null,
+          "notWorkingOn": []
+        },
+        {
+          "version": "0.6.85",
+          "date": "2026-12-22",
+          "gameBuild": 27585569,
+          "notes": "Fixed the mod not installing from Redline.",
           "pulled": null,
           "notWorkingOn": []
         }
@@ -90,6 +98,14 @@
           "date": "2026-12-21",
           "gameBuild": 27552997,
           "notes": "Bird's Eye View 1.5.0: Exterminator Support + Disables\n\nBEV 1.5.0 brings Exterminator mode into the fold. BEV now recognizes Exterminator's HUDs, menus and cutscenes, and every style except Eldeworld has its own Exterminator presets, with elements that make room for the Pod, the Alien and the Probe. Nearly every element and event now has its own tickbox, so you can keep a style's look and drop whatever bothers you.\n\nNOTE: First compile is now roughly 3.5 minutes, please be patient with it!\n\n- Exterminator support: HUD State Detection now knows the Pod, the Alien, the Probe, and Exterminator's menus and cutscenes\n- Exterminator HUD and Hudless Presets for 1953, 2005, Corrêa, Jeff Wayne, VHS and Vintage\n- New tickboxes for elements and events across the styles\n- VHS Interception: the Martians hijack the news\n- Cutscenes keep their film effects but lose their frames\n- And more!",
+          "pulled": null,
+          "notWorkingOn": []
+        },
+        {
+          "version": "1.5.1",
+          "date": "2026-12-22",
+          "gameBuild": 27585569,
+          "notes": "BEV 1.5.1 is a patch for menu detection. A handful of screens that slipped out of menu state, or that BEV didn't know yet, are now recognized, so frames, bars and film effects stay out of your menus.\n\nThe map no longer drops out of menu state while the Mark popup is open\nThe loot screen stays in menu state while you eat or use items\nThe Evacuated screen is recognized\nThe larger lobby Scoreboard is recognized",
           "pulled": null,
           "notWorkingOn": []
         }
