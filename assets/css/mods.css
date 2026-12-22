@@ -6,7 +6,7 @@
 .chip-kind { border-color: var(--line-strong); color: var(--text); font: 700 11px/1 var(--headline); letter-spacing: .1em; text-transform: uppercase; }
 .chip-label { font: 700 11px/1 var(--headline); letter-spacing: .08em; text-transform: uppercase; }
 .chip-label-featured { background: rgba(245, 197, 66, .16); border-color: rgba(245, 197, 66, .58); color: #f6cf5e; }
-.chip-label-testing { background: rgba(245, 158, 11, .16); border-color: rgba(245, 158, 11, .52); color: #fbbf24; }
+.chip-label-testing { background: rgba(56, 189, 248, .14); border-color: rgba(56, 189, 248, .44); color: #7dd3fc; }
 .chip-label-updated { background: rgba(16, 185, 129, .16); border-color: rgba(16, 185, 129, .52); color: #34d399; }
 
 .mod-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
