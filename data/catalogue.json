@@ -1,7 +1,7 @@
 {
-  "number": 40,
-  "generatedAt": "2026-12-22T22:05:35Z",
-  "fetchedAt": "2026-12-22T22:33:32Z",
+  "number": 43,
+  "generatedAt": "2026-12-23T05:46:59Z",
+  "fetchedAt": "2026-12-23T09:31:42Z",
   "listings": [
     {
       "id": "05-faithful",
@@ -13,9 +13,10 @@
       "license": "GPL-3.0",
       "donationLink": "https://ko-fi.com/ztmywotw",
       "pictures": [
-        "https://files.wotwmods.download/pics/05-faithful/8.webp",
-        "https://files.wotwmods.download/pics/05-faithful/9.webp",
-        "https://files.wotwmods.download/pics/05-faithful/10.webp"
+        "https://files.wotwmods.download/pics/05-faithful/11.webp",
+        "https://files.wotwmods.download/pics/05-faithful/12.webp",
+        "https://files.wotwmods.download/pics/05-faithful/13.webp",
+        "https://files.wotwmods.download/pics/05-faithful/14.webp"
       ],
       "video": null,
       "dependencies": [],
@@ -42,6 +43,14 @@
           "date": "2026-12-22",
           "gameBuild": 27585569,
           "notes": "Fixed the mod not installing from Redline.",
+          "pulled": null,
+          "notWorkingOn": []
+        },
+        {
+          "version": "0.6.99",
+          "date": "2026-12-23",
+          "gameBuild": 27615308,
+          "notes": "NEW\n- 3D tentacles: they now hang, move and grab in 3D, using my own tentacle model with suction cup ends. They still wrap around people like the 2005 film.\n- New Uberpod: new head shape, darker metal, and a membrane that goes from dark orange to light orange.\n- The Uberpod is slightly taller (5%).\n- The Uberpod has its own horns (6 of them).\n- The whole heat ray arm now aims, not just the tip.\n- Night lights: the lights along the back of the head are now cool white and deep blue, the metal under the hood and the cages shine from the lights, and the tentacle tips glow.\n- The rings around the main lamp are now lit by day too.\n\nFIXED\n- Heat ray shots were too short. They last longer now, and they are louder.\n- Heat ray arms poking through the Uberpod's head.\n- Uberpod only playing the normal tripod horns.\n- Blue glow under the body.\n- Spotlights were dull and off-centre. They glow properly now: warm white in the middle, ice blue on the sides, and the beams start right on the lights. For both the normal tripod and the Uberpod.\n- The spotlight glass now turns red with the beams when you press R.\n- Legs not lining up with the hip sockets.\n\nKNOWN\n- Uberpod horns heard from very far away (600 m or more) and its recall horn are still the normal ones.\n- Still in testing. Please report bugs in the reports section.",
           "pulled": null,
           "notWorkingOn": []
         }
