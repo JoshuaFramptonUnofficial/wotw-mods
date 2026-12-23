@@ -426,14 +426,27 @@ def normalise(payload):
     listings = payload.get("listings")
     if not isinstance(listings, list):
         raise ValueError("the catalogue has no listings")
+    all_normalised = [normalise_listing(raw) for raw in listings]
+    by_id = {listing["id"]: listing for listing in all_normalised}
+    if len(by_id) != len(all_normalised):
+        raise ValueError("two listings with the same id")
     kept = []
-    for raw in listings:
-        listing = normalise_listing(raw)
+    for listing in all_normalised:
         if listing.pop("packOnly"):
             continue
+        if listing["parts"]:
+            enriched_parts = []
+            for part in listing["parts"]:
+                target = by_id.get(part["modId"])
+                item = {"modId": part["modId"], "required": part["required"]}
+                if target:
+                    if target.get("title"):
+                        item["title"] = target["title"]
+                    if target.get("creator"):
+                        item["creator"] = target["creator"]
+                enriched_parts.append(item)
+            listing["parts"] = enriched_parts
         kept.append(listing)
-    if len({listing["id"] for listing in kept}) != len(kept):
-        raise ValueError("two listings with the same id")
     kept.sort(key=lambda listing: listing["id"])
     return {"number": payload["number"], "generatedAt": _text(payload.get("generatedAt"), "generatedAt", ""),
             "listings": kept}

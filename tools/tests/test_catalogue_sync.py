@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import build
 import catalogue_sync as sync
+import mods_pages
 
 ENVELOPE = (pathlib.Path(__file__).parent / "fixtures" / "catalogue-envelope.json").read_bytes()
 
@@ -236,6 +237,79 @@ class MergeTests(unittest.TestCase):
         clash = editorial()
         clash[0]["id"] = "acme-beta"  # the slug the generated Beta would take
         self.assertRaises(ValueError, build.merge_mods, catalogue(), clash)
+
+
+class PackPartAttributionTests(unittest.TestCase):
+    def test_normalise_enriches_pack_parts_with_title_and_creator(self):
+        payload = {
+            "number": 20,
+            "generatedAt": "2026-12-23T00:00:00Z",
+            "listings": [
+                {
+                    "id": "05-faithful",
+                    "title": "05 Faithful",
+                    "creator": "Creator A",
+                    "kind": "pack",
+                    "category": "creature",
+                    "description": "Pack.",
+                    "parts": [
+                        {"modId": "05-base", "required": True},
+                        {"modId": "05-cyan-hud", "required": False},
+                    ],
+                    "versions": [{"version": "1.0.0", "date": "2026-12-23", "gameBuild": 1, "notes": ""}],
+                },
+                {
+                    "id": "05-base",
+                    "title": "05 Base Model",
+                    "creator": "Creator A",
+                    "kind": "mod",
+                    "category": "creature",
+                    "description": "Base.",
+                    "packOnly": True,
+                    "versions": [{"version": "1.0.0", "date": "2026-12-23", "gameBuild": 1, "notes": ""}],
+                },
+                {
+                    "id": "05-cyan-hud",
+                    "title": "Cyan HUD",
+                    "creator": "ztmy",
+                    "kind": "mod",
+                    "category": "hud",
+                    "description": "HUD.",
+                    "versions": [{"version": "1.0.0", "date": "2026-12-23", "gameBuild": 1, "notes": ""}],
+                },
+            ],
+        }
+        state = sync.normalise(payload)
+        pack = next(item for item in state["listings"] if item["id"] == "05-faithful")
+        self.assertEqual(pack["parts"], [
+            {"modId": "05-base", "required": True, "title": "05 Base Model", "creator": "Creator A"},
+            {"modId": "05-cyan-hud", "required": False, "title": "Cyan HUD", "creator": "ztmy"},
+        ])
+
+    def test_pack_page_shows_cross_creator_attribution_and_skips_same_creator(self):
+        mod = {
+            "id": "05-faithful",
+            "redlineId": "05-faithful",
+            "name": "05 Faithful",
+            "creator": "Creator A",
+            "kind": "pack",
+            "generated": True,
+            "openOnly": True,
+            "summary": "Pack summary.",
+            "screenshots": [],
+            "releases": [{"version": "1.0.0", "publishedAt": "2026-12-23", "changes": ["Initial."]}],
+            "parts": [
+                {"modId": "05-base", "title": "05 Base Model", "creator": "  creator a ", "required": True},
+                {"modId": "05-cyan-hud", "title": "Cyan HUD", "creator": "ztmy & <friends>", "required": False},
+            ],
+        }
+        site = type("FakeSite", (), {"data": {"deepLink": "redline://mod/"}})()
+        _, body = mods_pages.mod_page(site, mod)
+        self.assertIn("In this pack", body)
+        self.assertIn("05 Base Model", body)
+        self.assertIn("Cyan HUD", body)
+        self.assertIn("by ztmy &amp; &lt;friends&gt;", body)
+        self.assertNotIn("by creator a", body.lower())
 
 
 if __name__ == "__main__":

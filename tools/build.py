@@ -187,14 +187,35 @@ def listing_labels(listing):
     return [lbl for lbl in LABEL_ORDER if lbl in seen]
 
 
-def generated_mod(listing):
+def resolve_pack_parts(listing, listings):
+    """Resolved pack parts for a pack listing: [{"modId", "title", "creator", "required"}]."""
+    if listing.get("kind") != "pack":
+        return []
+    out = []
+    for part in listing.get("parts") or []:
+        if not isinstance(part, dict) or not part.get("modId"):
+            continue
+        mod_id = part["modId"]
+        target = listings.get(mod_id)
+        title = part.get("title") or (target.get("title") if target else None) or mod_id
+        creator = part.get("creator") or (target.get("creator") if target else None) or ""
+        out.append({
+            "modId": mod_id,
+            "title": title,
+            "creator": creator,
+            "required": part.get("required") is True,
+        })
+    return out
+
+
+def generated_mod(listing, listings=None):
     """The mod for a catalogue listing with no editorial file: the catalogue's own words and pictures,
     installed through Redline only."""
     listing_id = listing.get("id", "")
     name = listing.get("title") or listing_id
     kind_label = {"mod": "Mod", "pack": "Pack", "overlay": "Overlay", "tool": "Tool"}.get(listing.get("kind"))
     category = readable_category(listing["category"]) if listing.get("category") else ""
-    return {
+    out = {
         "id": slug_from_id(listing_id),
         "redlineId": listing_id,
         "name": name,
@@ -210,6 +231,10 @@ def generated_mod(listing):
                         for i, url in enumerate(listing.get("pictures") or [])],
         "releases": merge_releases(listing.get("versions"), []),
     }
+    parts = resolve_pack_parts(listing, listings or {})
+    if parts:
+        out["parts"] = parts
+    return out
 
 
 def merge_mods(catalogue, editorial_mods):
@@ -235,8 +260,11 @@ def merge_mods(catalogue, editorial_mods):
             "labels": listing_labels(listing),
             "releases": merge_releases(listing.get("versions"), editorial.get("releases")),
         })
+        parts = resolve_pack_parts(listing, listings)
+        if parts:
+            mod["parts"] = parts
         mods.append(mod)
-    generated = [generated_mod(listing) for key, listing in listings.items() if key not in matched]
+    generated = [generated_mod(listing, listings) for key, listing in listings.items() if key not in matched]
     slugs = {mod["id"] for mod in mods}
     for mod in generated:
         if mod["id"] in slugs:

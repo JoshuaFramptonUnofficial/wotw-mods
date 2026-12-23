@@ -221,6 +221,32 @@ def fold(title, inner):
     return f'<details><summary>{title}{b.icon("chevron-down")}</summary><div class="answer">{inner}</div></details>'
 
 
+def pack_parts_html(mod):
+    """The parts included in a pack, with Required/Optional labels and cross-creator attribution when a part's
+    creator differs from the pack's own creator."""
+    if mod.get("kind") != "pack":
+        return ""
+    parts = mod.get("parts") or []
+    if not parts:
+        return ""
+    pack_creator = (mod.get("creator") or "").strip().lower()
+    rows = []
+    for part in parts:
+        title = t(part.get("title") or part.get("modId", ""))
+        part_creator = (part.get("creator") or "").strip()
+        by = ""
+        if part_creator and part_creator.lower() != pack_creator:
+            by = f'<span class="pack-part-creator">by {t(part_creator)}</span>'
+        role = "Required" if part.get("required") else "Optional"
+        rows.append(
+            f'<li class="pack-part">'
+            f'<span class="pack-part-main"><span class="pack-part-title">{title}</span>{by}</span>'
+            f'<span class="pack-part-role">{role}</span></li>')
+    return (
+        f'<section class="mod-block" id="parts"><h2 class="block-title">In this pack</h2>'
+        f'<ul class="pack-parts">{"".join(rows)}</ul></section>')
+
+
 # ---- the Mods list ----
 
 def card(site, mod):
@@ -326,6 +352,9 @@ def mod_page(site, mod):
            f'<p class="get-note">In Redline it installs in one click and keeps itself up to date.</p></div></div>')
 
     blocks = [f'<section class="mod-block"><h2 class="block-title">What\'s new</h2>{changes_html(rel.get("changes"), 3)}</section>']
+    parts_block = pack_parts_html(mod)
+    if parts_block:
+        blocks.append(parts_block)
     if mod.get("installation"):
         steps = "".join(f'<li>{t(s.replace("{name}", mod["name"]))}</li>' for s in mod["installation"])
         blocks.append(
