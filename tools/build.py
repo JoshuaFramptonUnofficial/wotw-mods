@@ -52,6 +52,7 @@ ICONS = {
     "chevron-left": '<path d="m15 18-6-6 6-6"/>',
     "chevron-right": '<path d="m9 18 6-6-6-6"/>',
     "play": '<polygon points="6 3 20 12 6 21 6 3"/>',
+    "code": '<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>',
     "external-link": '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
 }
 FILLED = {
@@ -231,6 +232,8 @@ def generated_mod(listing, listings=None):
                         for i, url in enumerate(listing.get("pictures") or [])],
         "releases": merge_releases(listing.get("versions"), []),
     }
+    if listing.get("sourceUrl"):
+        out["sourceUrl"] = listing["sourceUrl"]
     parts = resolve_pack_parts(listing, listings or {})
     if parts:
         out["parts"] = parts
@@ -260,6 +263,9 @@ def merge_mods(catalogue, editorial_mods):
             "labels": listing_labels(listing),
             "releases": merge_releases(listing.get("versions"), editorial.get("releases")),
         })
+        source_url = editorial.get("sourceUrl") or listing.get("sourceUrl")
+        if source_url:
+            mod["sourceUrl"] = source_url
         parts = resolve_pack_parts(listing, listings)
         if parts:
             mod["parts"] = parts

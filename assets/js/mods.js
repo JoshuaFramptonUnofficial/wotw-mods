@@ -127,4 +127,34 @@
       if (none) none.hidden = shown > 0;
     });
   }
+
+  // Privacy-friendly mod view ping: tab-session only, no cookies or persistent storage, respects Do Not Track.
+  const modHead = document.querySelector("[data-listing-id]");
+  if (modHead) {
+    const listingId = modHead.dataset.listingId || "";
+    const dnt = navigator.doNotTrack === "1" || window.doNotTrack === "1";
+    if (!dnt && /^[a-z0-9][a-z0-9._-]{0,63}$/.test(listingId)) {
+      let alreadyPinged = false;
+      const key = `redline:viewed:${listingId}`;
+      try {
+        alreadyPinged = sessionStorage.getItem(key) === "1";
+        if (!alreadyPinged) sessionStorage.setItem(key, "1");
+      } catch {
+        // Ignore storage errors (private mode / disabled storage).
+      }
+      if (!alreadyPinged && typeof fetch === "function") {
+        try {
+          fetch("https://api.wotwmods.download/metrics/ping", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ event: "mod_view", source: "web", listingId }),
+            keepalive: true,
+            mode: "cors",
+          }).catch(() => {});
+        } catch {
+          // Silently ignore network or browser errors.
+        }
+      }
+    }
+  }
 })();

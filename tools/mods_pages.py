@@ -16,6 +16,7 @@ YOUTUBE_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 PICTURE_RE = re.compile(r"^/assets/img/[a-z0-9][a-z0-9/._-]*$")
 # The only off-site pictures a page may load: the catalogue's own WebP screenshots (a generated mod's).
 REMOTE_PICTURE_RE = re.compile(r"^https://files\.wotwmods\.download/pics/\S+\.webp$")
+SOURCE_HOSTS = {"github.com", "www.github.com", "gitlab.com", "www.gitlab.com", "codeberg.org"}
 KINDS = {"mod": "Mod", "pack": "Pack", "overlay": "Overlay", "tool": "Tool"}
 LABELS = {
     "featured": ("Featured", "Featured by the Redline team"),
@@ -43,12 +44,25 @@ def check_url(url, hosts, where):
         raise ValueError(f"{where}: download address must be https: on one of {sorted(hosts)}, got {url!r}")
 
 
+def check_source_url(url, where):
+    if not isinstance(url, str) or not url or len(url) > 500 or ".." in url or any(c.isspace() or ord(c) < 32 or ord(c) == 127 or c in '\\"\'<>`' for c in url):
+        raise ValueError(f"{where}: bad source code address {url!r}")
+    parts = urllib.parse.urlsplit(url)
+    if (parts.scheme != "https" or parts.username is not None or parts.password is not None
+            or parts.port is not None or (parts.hostname or "").lower() not in SOURCE_HOSTS
+            or len(parts.path) <= 1 or ".." in parts.path):
+        raise ValueError(f"{where}: source code address must be https: on one of {sorted(SOURCE_HOSTS)}, got {url!r}")
+
+
 def check_mod(mod, hosts):
     if mod.get("generated"):
         return check_generated(mod)
     mod_id = mod.get("id")
     if not isinstance(mod_id, str) or not ID_RE.match(mod_id):
         raise ValueError(f"bad mod id {mod_id!r}")
+    redline_id = mod.get("redlineId")
+    if redline_id is not None and (not isinstance(redline_id, str) or not ID_RE.match(redline_id)):
+        raise ValueError(f"mod {mod_id}: bad redlineId {redline_id!r}")
     where = f"mod {mod_id}"
     if mod.get("kind") not in KINDS:
         raise ValueError(f"{where}: kind must be one of {sorted(KINDS)}, got {mod.get('kind')!r}")
@@ -64,6 +78,8 @@ def check_mod(mod, hosts):
     video = mod.get("youtubeVideoId")
     if video is not None and (not isinstance(video, str) or not YOUTUBE_RE.match(video)):
         raise ValueError(f"{where}: bad youtubeVideoId {video!r}")
+    if mod.get("sourceUrl"):
+        check_source_url(mod["sourceUrl"], where)
     if not mod.get("screenshots"):
         raise ValueError(f"{where}: needs at least one screenshot")
     for shot in mod["screenshots"]:
@@ -83,6 +99,8 @@ def check_generated(mod):
         src = shot.get("src")
         if not isinstance(src, str) or not REMOTE_PICTURE_RE.match(src) or ".." in src:
             raise ValueError(f"{where}: bad catalogue picture {src!r}")
+    if mod.get("sourceUrl"):
+        check_source_url(mod["sourceUrl"], where)
 
 
 def date(value, where):
@@ -191,12 +209,23 @@ def download_control(mod, rel, size=""):
             f'<div class="dl-list">{"".join(items)}</div></details>')
 
 
-def actions(site, mod, rel, open_cls, size=""):
+def source_button(mod, size=""):
+    url = mod.get("sourceUrl")
+    if not url:
+        return ""
+    sz = f" {size}" if size else ""
+    return (f'<a class="btn btn-plain{sz}" href="{t(url)}" target="_blank" rel="noopener noreferrer">'
+            f'{b.icon("code", 18)}Source code</a>')
+
+
+def actions(site, mod, rel, open_cls, size="", show_source=False):
     parts = [open_button(site, mod, open_cls + (f" {size}" if size else ""))]
     if mod["kind"] == "mod" and not mod.get("openOnly"):
         parts.append(download_control(mod, rel, size))
     else:
         parts.append('<span class="via-redline">Installs through Redline</span>')
+    if show_source and mod.get("sourceUrl"):
+        parts.append(source_button(mod, size))
     return f'<div class="mod-actions">{"".join(parts)}</div>{offer(mod)}'
 
 
@@ -335,11 +364,12 @@ def lightbox():
 def mod_page(site, mod):
     rel = mod["releases"][0]
     name = t(mod["name"])
+    listing_id = mod.get("redlineId", mod["id"])
     meta_line = [t(mod.get("creator", "")), f'Version {t(rel["version"])}', date(rel["publishedAt"], mod["id"])]
     if rel.get("platform"):
         meta_line.append(t(rel["platform"]))
     head = (
-        '<section class="mod-head"><div class="wrap">'
+        f'<section class="mod-head" data-listing-id="{t(listing_id)}"><div class="wrap">'
         f'<a class="text-link back" href="/mods/">{b.icon("arrow-left", 18)}All mods</a>'
         f'<h1 class="mod-name mod-title">{name}</h1>'
         f'<p class="mod-meta">{DOT.join(f"<span>{p}</span>" for p in meta_line if p)}</p>'
@@ -348,7 +378,7 @@ def mod_page(site, mod):
         + '</div></section>')
 
     get = (f'<div class="mod-get">'
-           f'<div class="get-box" id="download">{actions(site, mod, rel, "btn-red", "btn-lg")}'
+           f'<div class="get-box" id="download">{actions(site, mod, rel, "btn-red", "btn-lg", show_source=True)}'
            f'<p class="get-note">In Redline it installs in one click and keeps itself up to date.</p></div></div>')
 
     blocks = [f'<section class="mod-block"><h2 class="block-title">What\'s new</h2>{changes_html(rel.get("changes"), 3)}</section>']

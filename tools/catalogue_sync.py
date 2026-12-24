@@ -32,6 +32,7 @@ import pathlib
 import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 import zlib
 
@@ -46,6 +47,7 @@ ENVELOPE_PREFIX = '{"payload":'
 SIGNATURE_MARKER = ',"signature":'
 # The only place a picture or a video thumbnail of a listing comes from.
 PICTURE_PREFIX = "https://files.wotwmods.download/pics/"
+SOURCE_URL_HOSTS = ("github.com", "www.github.com", "gitlab.com", "www.gitlab.com", "codeberg.org")
 KINDS = ("mod", "pack", "tool", "overlay")
 LABEL_ORDER = ("featured", "testing", "updated")
 PULLED_REASONS = (None, "unsafe", "removed")
@@ -341,6 +343,20 @@ def catalogue_picture(url):
             and not any(c.isspace() or ord(c) < 32 or ord(c) == 127 or c in "?#\\" for c in url))
 
 
+def source_url_valid(url):
+    """True for an allowlisted https:// source repository address (GitHub, GitLab, Codeberg)."""
+    if not isinstance(url, str) or not url or len(url) > 500 or ".." in url:
+        return False
+    if any(c.isspace() or ord(c) < 32 or ord(c) == 127 or c in '\\"\'<>`' for c in url):
+        return False
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != "https" or parts.username is not None or parts.password is not None or parts.port is not None:
+        return False
+    if (parts.hostname or "").lower() not in SOURCE_URL_HOSTS:
+        return False
+    return len(parts.path) > 1 and ".." not in parts.path
+
+
 def normalise_listing(raw):
     """One listing of the payload in the stored form. ValueError when a field the site shows is missing or of the wrong kind."""
     if not isinstance(raw, dict):
@@ -400,6 +416,10 @@ def normalise_listing(raw):
             "pulled": version.get("pulled"),
             "notWorkingOn": [_whole(b, f"{vwhere}: notWorkingOn") for b in (version.get("notWorkingOn") or [])],
         })
+    source_url = _text(raw.get("sourceUrl"), f"{where}: sourceUrl")
+    if source_url is not None:
+        if not source_url_valid(source_url):
+            raise ValueError(f"{where}: sourceUrl must be an https:// URL on github.com, gitlab.com or codeberg.org")
     out = {
         "id": listing_id,
         "title": _text(raw.get("title"), f"{where}: title", ""),
@@ -416,6 +436,8 @@ def normalise_listing(raw):
         "versions": versions,
         "packOnly": pack_only is True,
     }
+    if source_url:
+        out["sourceUrl"] = source_url
     if ordered_labels:
         out["labels"] = ordered_labels
     return out

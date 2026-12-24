@@ -312,5 +312,98 @@ class PackPartAttributionTests(unittest.TestCase):
         self.assertNotIn("by creator a", body.lower())
 
 
+class SourceUrlTests(unittest.TestCase):
+    def test_normalise_passes_through_valid_source_url_and_rejects_disallowed_hosts(self):
+        payload = {
+            "number": 21,
+            "generatedAt": "2026-12-24T00:00:00Z",
+            "listings": [
+                {
+                    "id": "acme.oss",
+                    "title": "OSS Mod",
+                    "creator": "Ace",
+                    "kind": "mod",
+                    "category": "creature",
+                    "description": "Open source.",
+                    "sourceUrl": "https://github.com/acme/oss-mod",
+                    "versions": [{"version": "1.0.0", "date": "2026-12-24", "gameBuild": 1, "notes": ""}],
+                },
+            ],
+        }
+        state = sync.normalise(payload)
+        self.assertEqual(state["listings"][0]["sourceUrl"], "https://github.com/acme/oss-mod")
+
+        for bad in [
+            "http://github.com/acme/oss-mod",
+            "https://evil.example/acme/oss-mod",
+            "https://github.com/",
+        ]:
+            broken = json.loads(json.dumps(payload))
+            broken["listings"][0]["sourceUrl"] = bad
+            with self.subTest(bad):
+                self.assertRaises(ValueError, sync.normalise, broken)
+
+    def test_merge_and_mod_page_render_source_code_link_with_editorial_override(self):
+        cat = catalogue()
+        cat["listings"][0]["sourceUrl"] = "https://github.com/acme/alpha"
+        cat["listings"][1]["sourceUrl"] = "https://codeberg.org/acme/beta"
+        ed = editorial()
+        mods, _ = build.merge_mods(cat, ed)
+        by_id = {m["id"]: m for m in mods}
+        self.assertEqual(by_id["alpha"]["sourceUrl"], "https://github.com/acme/alpha")
+        self.assertEqual(by_id["acme-beta"]["sourceUrl"], "https://codeberg.org/acme/beta")
+
+        # Editorial sourceUrl overrides the catalogue value when explicitly provided.
+        ed[0]["sourceUrl"] = "https://gitlab.com/acme/alpha-mirror"
+        mods_override, _ = build.merge_mods(cat, ed)
+        by_id_override = {m["id"]: m for m in mods_override}
+        self.assertEqual(by_id_override["alpha"]["sourceUrl"], "https://gitlab.com/acme/alpha-mirror")
+
+        site = type("FakeSite", (), {"data": {"deepLink": "redline://mod/"}})()
+        _, body = mods_pages.mod_page(site, by_id_override["alpha"])
+        self.assertIn('href="https://gitlab.com/acme/alpha-mirror"', body)
+        self.assertIn('rel="noopener noreferrer"', body)
+        self.assertIn("Source code", body)
+
+        # Without sourceUrl, no Source code link is rendered.
+        no_source = dict(by_id["acme-beta"])
+        no_source.pop("sourceUrl", None)
+        _, body_none = mods_pages.mod_page(site, no_source)
+        self.assertNotIn("Source code", body_none)
+
+        # Unsafe sourceUrl fails build checks.
+        bad_mod = dict(by_id["acme-beta"], sourceUrl="https://evil.example/repo")
+        self.assertRaises(ValueError, mods_pages.check_generated, bad_mod)
+
+
+class MetricsPingTests(unittest.TestCase):
+    def test_mod_page_emits_clean_listing_id_hook_without_inline_script(self):
+        cat = catalogue()
+        ed = editorial()
+        mods, _ = build.merge_mods(cat, ed)
+        by_id = {m["id"]: m for m in mods}
+        site = type("FakeSite", (), {"data": {"deepLink": "redline://mod/"}})()
+
+        # Editorial mod uses its catalogue redlineId, not its shorter URL slug.
+        _, alpha_body = mods_pages.mod_page(site, by_id["alpha"])
+        self.assertIn('data-listing-id="acme.alpha"', alpha_body)
+        self.assertIn('<script src="/assets/js/mods.js" defer></script>', alpha_body)
+        self.assertNotIn("<script>", alpha_body)
+
+        # Generated mod uses its catalogue redlineId too.
+        _, beta_body = mods_pages.mod_page(site, by_id["acme-beta"])
+        self.assertIn('data-listing-id="acme.beta"', beta_body)
+
+        # The external script handles the privacy-friendly view ping with DNT + sessionStorage only.
+        js_text = (ROOT / "assets" / "js" / "mods.js").read_text(encoding="utf-8")
+        self.assertIn("https://api.wotwmods.download/metrics/ping", js_text)
+        self.assertIn('"mod_view"', js_text)
+        self.assertIn('"web"', js_text)
+        self.assertIn("doNotTrack", js_text)
+        self.assertIn("sessionStorage", js_text)
+        self.assertNotIn("localStorage", js_text)
+        self.assertNotIn("document.cookie", js_text)
+
+
 if __name__ == "__main__":
     unittest.main()
