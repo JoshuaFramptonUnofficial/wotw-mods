@@ -1,7 +1,7 @@
 {
-  "number": 52,
-  "generatedAt": "2026-12-24T05:04:33Z",
-  "fetchedAt": "2026-12-24T08:23:03Z",
+  "number": 53,
+  "generatedAt": "2026-12-24T15:27:21Z",
+  "fetchedAt": "2026-12-24T15:47:54Z",
   "listings": [
     {
       "id": "05-faithful",
@@ -59,6 +59,14 @@
           "date": "2026-12-23",
           "gameBuild": 27615308,
           "notes": "NEW\n- New engine sound, timed to the leg steps.\n- New horns: 10 more for the regular tripod, and new horns for the Uberpod.\n- New heat ray firing sound.\n- New Uberpod head, using Frampton's Uberpod head shape.\n- New light colours: the main light has warm yellow glass with whitish blue light, the side lights are ice blue, and the back of the head is teal and blue.\n- Soft glow lights at the back of the head.\n- The side lights now turn with their beams, on both tripods.\n- The top of the cage opens when the tentacle goes in.\n\nFIXED\n- Heat rays firing before they finished deploying.\n- Uberpod cages and blood doors in the wrong place.\n- Blood door textures.\n- Uberpod membrane has no more gaps or loose triangles.\n- Weird shiny textures on the head.\n- Tentacle coming apart when it reaches far.\n- Sick tripods moving too fast, and playing Uberpod horns.\n- Uberpod horns playing several blasts at once.\n- AI tripods using their horns too often.\n- Probe sounds too quiet.\n- Blood spray too weak.\n- Captives getting stuck when you drain them while crouched (fix attempt).\n\nKNOWN\n- Uberpod sounds are not fully fixed yet.\n- Harvesting tentacles are not fully fixed yet, but close.\n- Still in testing. Please report bugs in the reports section.",
+          "pulled": null,
+          "notWorkingOn": []
+        },
+        {
+          "version": "0.7.11",
+          "date": "2026-12-24",
+          "gameBuild": 27615308,
+          "notes": "NEW\n- New heat ray arms with a smooth curve, mounted better at the head.\n- New crystals on the heat rays, with a blue texture and new colouring.\n- New heat ray sound, now one beam sound.\n- New heat ray deploy sound.\n- Smoother probe movement.\n\nFIXED\n- Heat ray arms looking jagged and stretched out.\n\nKNOWN\n- Uberpod sounds are not fully fixed yet.\n- Harvesting tentacles are not fully fixed yet, but close.\n- Still in testing. Please report bugs in the reports section.",
           "pulled": null,
           "notWorkingOn": []
         },
