@@ -1,7 +1,7 @@
 {
-  "number": 48,
-  "generatedAt": "2026-12-23T23:44:47Z",
-  "fetchedAt": "2026-12-24T02:00:09Z",
+  "number": 52,
+  "generatedAt": "2026-12-24T05:04:33Z",
+  "fetchedAt": "2026-12-24T08:23:03Z",
   "listings": [
     {
       "id": "05-faithful",
@@ -10,7 +10,7 @@
       "kind": "mod",
       "category": "creature",
       "description": "This mod's aim is to faithfully build on 05 Revive by improving the model to be more accurate to the movie, rather than the tripods originally created in the old builds. \n\nThe 3D modelling work is done by myself, Ztmy, building on models originally created by Elde and Flipswitch, and the mod is based on 05 Revive created by Frampton.\n\nGood to know:\n- The FIRST start after installing freezes for a few minutes while the game unpacks this 2.9 GB build. Let it finish; it is not a crash.\n- The membranes and the rear headlights only come on at night. The spotlights stay on by day.\n- If something looks wrong, please send Player.log with a clip and screenshots inside the bug report on Redline.\nThings to look at: hip sockets when walking and crouching, heat-ray arm ends at the head, tentacles when raised,\ncages and blood doors, engine sound level, spotlights and their beams in fog.\n\nFYI: This mod is still in testing, so please expect bugs and glitches, which you can report in the reports section of Redline!",
-      "license": "GPL-3.0",
+      "license": "All Rights Reserved",
       "donationLink": "https://ko-fi.com/ztmywotw",
       "pictures": [
         "https://files.wotwmods.download/pics/05-faithful/11.webp",
@@ -59,6 +59,14 @@
           "date": "2026-12-23",
           "gameBuild": 27615308,
           "notes": "NEW\n- New engine sound, timed to the leg steps.\n- New horns: 10 more for the regular tripod, and new horns for the Uberpod.\n- New heat ray firing sound.\n- New Uberpod head, using Frampton's Uberpod head shape.\n- New light colours: the main light has warm yellow glass with whitish blue light, the side lights are ice blue, and the back of the head is teal and blue.\n- Soft glow lights at the back of the head.\n- The side lights now turn with their beams, on both tripods.\n- The top of the cage opens when the tentacle goes in.\n\nFIXED\n- Heat rays firing before they finished deploying.\n- Uberpod cages and blood doors in the wrong place.\n- Blood door textures.\n- Uberpod membrane has no more gaps or loose triangles.\n- Weird shiny textures on the head.\n- Tentacle coming apart when it reaches far.\n- Sick tripods moving too fast, and playing Uberpod horns.\n- Uberpod horns playing several blasts at once.\n- AI tripods using their horns too often.\n- Probe sounds too quiet.\n- Blood spray too weak.\n- Captives getting stuck when you drain them while crouched (fix attempt).\n\nKNOWN\n- Uberpod sounds are not fully fixed yet.\n- Harvesting tentacles are not fully fixed yet, but close.\n- Still in testing. Please report bugs in the reports section.",
+          "pulled": null,
+          "notWorkingOn": []
+        },
+        {
+          "version": "0.7.9",
+          "date": "2026-12-24",
+          "gameBuild": 27615308,
+          "notes": "NEW\n- New probe look, with glowing lines that flow. Its lights stay hidden under the lids when it is shut.\n- Probe powering on and shutting off sounds are now Frampton's.\n- Blood needle: the tip opens first, then the needle comes out.\n- New membrane: Frampton's membrane texture fitted to my tripod's head. It is brighter at night, and the inside glows too.\n- New Uberpod membrane colours: peach at the front, lavender at the back.\n- Cleaner hood with no dirt on it.\n- New leg and toe designs.\n- New shapes for the markings on the hood.\n- Stealth: all lights now turn off when you sneak.\n\nFIXED\n- Heat rays tilting over. They stay upright now.\n\nKNOWN\n- Uberpod sounds are not fully fixed yet.\n- Harvesting tentacles are not fully fixed yet, but close.\n- Still in testing. Please report bugs in the reports section.",
           "pulled": null,
           "notWorkingOn": []
         }
@@ -274,7 +282,7 @@
       "id": "ztmy-s.05-cyan-hud",
       "title": "05-cyan-hud",
       "creator": "Ztmy's",
-      "kind": "mod",
+      "kind": "pack",
       "category": "ui-theme",
       "description": "Turns the tripod pilot HUD cyan. Made for my 2005 Faithful Tripod Recreation, where the HUD is orange by default.\n\nGood to know:\n- Turn it on in the game's Mods menu, then restart the game.\n- Only one UI theme can be on at a time.\n- It changes the pilot HUD colours only, for every tripod you use.",
       "license": "GPL-3.0",
@@ -289,13 +297,34 @@
           "required": true
         }
       ],
-      "parts": [],
+      "parts": [
+        {
+          "modId": "ztmy-s.05-cyan-hud.core",
+          "required": true,
+          "title": "05-cyan-hud (Core)",
+          "creator": "Ztmy's"
+        },
+        {
+          "modId": "05-faithful",
+          "required": true,
+          "title": "2005 Faithful Tripod Recreation",
+          "creator": "Ztmy's"
+        }
+      ],
       "versions": [
         {
-          "version": "0.1.0",
-          "date": "2026-12-23",
+          "version": "1.0.0",
+          "date": "2026-12-24",
           "gameBuild": 27615308,
-          "notes": "",
+          "notes": "Converted to pack.",
+          "pulled": null,
+          "notWorkingOn": []
+        },
+        {
+          "version": "1.0.1",
+          "date": "2026-12-24",
+          "gameBuild": 27615308,
+          "notes": "Fixed the mod not installing from Redline.",
           "pulled": null,
           "notWorkingOn": []
         }
