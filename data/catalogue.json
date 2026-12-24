@@ -1,7 +1,7 @@
 {
-  "number": 43,
-  "generatedAt": "2026-12-23T05:46:59Z",
-  "fetchedAt": "2026-12-23T09:31:42Z",
+  "number": 48,
+  "generatedAt": "2026-12-23T23:44:47Z",
+  "fetchedAt": "2026-12-24T02:00:09Z",
   "listings": [
     {
       "id": "05-faithful",
@@ -51,6 +51,14 @@
           "date": "2026-12-23",
           "gameBuild": 27615308,
           "notes": "NEW\n- 3D tentacles: they now hang, move and grab in 3D, using my own tentacle model with suction cup ends. They still wrap around people like the 2005 film.\n- New Uberpod: new head shape, darker metal, and a membrane that goes from dark orange to light orange.\n- The Uberpod is slightly taller (5%).\n- The Uberpod has its own horns (6 of them).\n- The whole heat ray arm now aims, not just the tip.\n- Night lights: the lights along the back of the head are now cool white and deep blue, the metal under the hood and the cages shine from the lights, and the tentacle tips glow.\n- The rings around the main lamp are now lit by day too.\n\nFIXED\n- Heat ray shots were too short. They last longer now, and they are louder.\n- Heat ray arms poking through the Uberpod's head.\n- Uberpod only playing the normal tripod horns.\n- Blue glow under the body.\n- Spotlights were dull and off-centre. They glow properly now: warm white in the middle, ice blue on the sides, and the beams start right on the lights. For both the normal tripod and the Uberpod.\n- The spotlight glass now turns red with the beams when you press R.\n- Legs not lining up with the hip sockets.\n\nKNOWN\n- Uberpod horns heard from very far away (600 m or more) and its recall horn are still the normal ones.\n- Still in testing. Please report bugs in the reports section.",
+          "pulled": null,
+          "notWorkingOn": []
+        },
+        {
+          "version": "0.7.6",
+          "date": "2026-12-23",
+          "gameBuild": 27615308,
+          "notes": "NEW\n- New engine sound, timed to the leg steps.\n- New horns: 10 more for the regular tripod, and new horns for the Uberpod.\n- New heat ray firing sound.\n- New Uberpod head, using Frampton's Uberpod head shape.\n- New light colours: the main light has warm yellow glass with whitish blue light, the side lights are ice blue, and the back of the head is teal and blue.\n- Soft glow lights at the back of the head.\n- The side lights now turn with their beams, on both tripods.\n- The top of the cage opens when the tentacle goes in.\n\nFIXED\n- Heat rays firing before they finished deploying.\n- Uberpod cages and blood doors in the wrong place.\n- Blood door textures.\n- Uberpod membrane has no more gaps or loose triangles.\n- Weird shiny textures on the head.\n- Tentacle coming apart when it reaches far.\n- Sick tripods moving too fast, and playing Uberpod horns.\n- Uberpod horns playing several blasts at once.\n- AI tripods using their horns too often.\n- Probe sounds too quiet.\n- Blood spray too weak.\n- Captives getting stuck when you drain them while crouched (fix attempt).\n\nKNOWN\n- Uberpod sounds are not fully fixed yet.\n- Harvesting tentacles are not fully fixed yet, but close.\n- Still in testing. Please report bugs in the reports section.",
           "pulled": null,
           "notWorkingOn": []
         }
@@ -150,7 +158,8 @@
           "notes": "New:\nThe storm before a tripod rises is much bigger, and it builds up before the first lightning hits.\nThe ground cracks open into a deep hole and you can see the tripod coming up inside it, with dust and smoke round the edge. The hole closes up again a couple of minutes after the rise.\nThe rising music is back.\n2005 tripods can now rise out of both lakes.\nTripods don't always rise from the same spot anymore, and extra rises come with their own storm.\nThe probe can now grab people inside houses with its tentacles.\nThe probe's radar scan no longer runs on 2005 tripods.\nThe alien's lunge now does damage.\nYou can look around with Alt, and it snaps back when you let go.\nThunder carries a lot further.\nBrighter spotlights at night in first person.\nNo camera bob when playing as the alien.\nFixed:\nThe giant head that appeared on tripods after they rose, and the red cap on top of it. The frame drop after a rise is mostly gone too.\nThe game freezing or slowing to a crawl when an Uberpod dies.\nThe lag when you take control of a probe.\nTentacle number keys now pick the right tentacle.\nThe claw that lifts cars uses the correct tentacle type.\nThe wrong footprints are gone.\nUberpod: red lights gone, the lights don't look like solid cones in third person anymore, 2005 horns.\nProbe: looks smoother, right start-up sound, its hum follows it around, head sits at the right angle.\nHeat ray tubes, hip rods, cage figures and cage filling.",
           "pulled": null,
           "notWorkingOn": [
-            27459165
+            27459165,
+            27615308
           ]
         },
         {
@@ -160,7 +169,8 @@
           "notes": "Tripods that rose can move and be piloted again. They walk after the rise, and the rise horn now sounds just before they start moving.\nThe tripod's idle animation after the rise is a bit slower.",
           "pulled": null,
           "notWorkingOn": [
-            27459165
+            27459165,
+            27615308
           ]
         },
         {
@@ -169,7 +179,9 @@
           "gameBuild": 27459165,
           "notes": "Works with the latest game update again (the mod showed as unavailable).\nThe smoke at the rise is back.\nThe rubble and lava caps on the tripod's head are gone.\nThe storm looks sharp again.\nUberpods play their own horns again, not the normal tripod ones.",
           "pulled": null,
-          "notWorkingOn": []
+          "notWorkingOn": [
+            27615308
+          ]
         }
       ]
     },
@@ -259,6 +271,40 @@
       ]
     },
     {
+      "id": "ztmy-s.05-cyan-hud",
+      "title": "05-cyan-hud",
+      "creator": "Ztmy's",
+      "kind": "mod",
+      "category": "ui-theme",
+      "description": "Turns the tripod pilot HUD cyan. Made for my 2005 Faithful Tripod Recreation, where the HUD is orange by default.\n\nGood to know:\n- Turn it on in the game's Mods menu, then restart the game.\n- Only one UI theme can be on at a time.\n- It changes the pilot HUD colours only, for every tripod you use.",
+      "license": "GPL-3.0",
+      "donationLink": "https://ko-fi.com/ztmywotw",
+      "pictures": [
+        "https://files.wotwmods.download/pics/ztmy-s.05-cyan-hud/1.webp"
+      ],
+      "video": null,
+      "dependencies": [
+        {
+          "listingId": "05-faithful",
+          "required": true
+        }
+      ],
+      "parts": [],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-23",
+          "gameBuild": 27615308,
+          "notes": "",
+          "pulled": null,
+          "notWorkingOn": []
+        }
+      ],
+      "labels": [
+        "testing"
+      ]
+    },
+    {
       "id": "ztmy-s.jeffy-native",
       "title": "Jeffy",
       "creator": "Ztmy's",
@@ -312,11 +358,15 @@
       "parts": [
         {
           "modId": "ztmy-s.war-machine-1953",
-          "required": true
+          "required": true,
+          "title": "War Machine 1953 (skin)",
+          "creator": "Ztmy's"
         },
         {
           "modId": "ztmy-s.war-machine-1953-uberpod-horns",
-          "required": false
+          "required": false,
+          "title": "War Machine 1953 Uberpod Horns",
+          "creator": "Ztmy's"
         }
       ],
       "versions": [
