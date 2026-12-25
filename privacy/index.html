@@ -41,7 +41,7 @@
   <div class="wrap">
     <p class="eyebrow">Legal</p>
     <h1 class="display compact"><span class="d-line">Privacy</span><span class="d-italic">&amp; data.</span></h1>
-    <p class="sub">Last updated: 21 December 2026 &middot; Version 1</p>
+    <p class="sub">Last updated: 25 December 2026 &middot; Version 2</p>
     <nav class="legal-nav" aria-label="Legal pages">
       <a href="/terms/">Terms of use</a>
       <a href="/privacy/" aria-current="page">Privacy policy</a>
@@ -53,7 +53,7 @@
 
 <section class="section legal-section">
   <div class="wrap legal-body">
-    <p class="legal-notice">Plain-language summary: Players do not need an account to browse or download mods. We run no ads, no analytics, and we do not sell data. We collect only the minimum needed to run the catalogue, keep spam and malware out, and let creators sign in.</p>
+    <p class="legal-notice">Plain-language summary: You don't need an account to browse or download mods. Signing in with Discord in Redline is optional. We run no ads and no third-party analytics, and we don't sell data. We keep our own simple counts of launcher opens and mod page views, plus what's needed to run the catalogue, stop spam and malware, and let people sign in.</p>
 
     <h2>1. Who is responsible</h2>
     <p>The data controller for Redline and <code>wotwmods.download</code> is <strong>WotW Mods</strong>, a community project operated by @framptonbtw. You can reach us through the <strong>Support</strong> form inside Redline or the Creator Portal, on Discord (<code>@framptonbtw</code>) for urgent matters, or at <a href="mailto:dmca@wotwmods.download">dmca@wotwmods.download</a> for copyright notices.</p>
@@ -148,15 +148,46 @@
             <td>Up to 30 days</td>
             <td>Admin only (encrypted)</td>
           </tr>
+          <tr>
+            <td><strong>Optional player account</strong> (Discord ID, display name, avatar link)</td>
+            <td>Signing in to Redline if you choose to. We only ask Discord for your basic profile, not your email.</td>
+            <td>Until you ask us to delete it</td>
+            <td>Admin</td>
+          </tr>
+          <tr>
+            <td><strong>Player sign-in sessions</strong></td>
+            <td>Keeping you signed in.</td>
+            <td>Stops working after 90 days without use, or when you sign out</td>
+            <td>Server only (stored hashed)</td>
+          </tr>
+          <tr>
+            <td><strong>Synced favourites, loadouts and settings</strong> (mod lists, theme, start page, text size, update choices)</td>
+            <td>Bringing them to another PC when you're signed in.</td>
+            <td>With the account</td>
+            <td>You; stored on our server</td>
+          </tr>
+          <tr>
+            <td><strong>Link between your account and your reports and support messages</strong></td>
+            <td>So you can see replies, and edit or withdraw your reports.</td>
+            <td>With the report or request</td>
+            <td>Admin. Your name shows publicly on a report only if you tick the box</td>
+          </tr>
+          <tr>
+            <td><strong>Usage counts</strong> (launcher opens, mod page views)</td>
+            <td>Seeing how much Redline and each mod are used.</td>
+            <td>Totals indefinitely; the daily random code (hashed) for a few days</td>
+            <td>Admin; creators may see view counts for their mods</td>
+          </tr>
         </tbody>
       </table>
     </div>
-    <p>Where UK/EU data protection law applies, our legal bases are: <em>contract</em> (providing portal accounts and requested updates), <em>legitimate interests</em> (security, rate limits, VPN checks, fraud and abuse prevention), <em>consent</em> (bug reports, optional contact details, optional crash reports), and <em>legal obligation</em> (copyright and takedown records).</p>
+    <p>About usage counts: once a day Redline makes a new random code, so we can count how many launchers opened that day. It changes every day and isn't linked to you, your PC or your Discord account. When you open a mod's page, Redline or the website sends only that mod's ID. These counts don't store your IP address. The website skips its count if your browser sends Do Not Track.</p>
+    <p>Where UK/EU data protection law applies, our legal bases are: <em>contract</em> (providing portal accounts and requested updates), <em>legitimate interests</em> (security, rate limits, VPN checks, fraud and abuse prevention, usage counts), <em>consent</em> (bug reports, optional contact details, optional crash reports, the optional player account and sync), and <em>legal obligation</em> (copyright and takedown records).</p>
 
     <h2>3. What we do <em>not</em> collect</h2>
     <ul>
-      <li>No player accounts, emails, or passwords in the launcher.</li>
-      <li>No tracking pixels, advertising networks, or third-party analytics.</li>
+      <li>No emails or passwords. No account is needed to use Redline.</li>
+      <li>No tracking pixels, advertising networks, or third-party analytics. Our usage counts are our own.</li>
       <li>No selling, renting, or trading of personal data.</li>
       <li>No scanning of your personal files outside the game/mod paths you choose.</li>
     </ul>
@@ -165,7 +196,7 @@
     <p>To run Redline safely and keep costs down, some requests pass through these providers:</p>
     <ul>
       <li><strong>Cloudflare:</strong> DNS, DDoS/traffic protection, and <strong>Cloudflare Turnstile</strong> on anonymous report and support forms (loaded through <code>wotwmods.download/verify/</code>, the only page on this site that loads scripts from another host). Cloudflare R2 also stores our nightly encrypted database backups.</li>
-      <li><strong>Discord:</strong> Handles OAuth2 sign-in for the creator and admin portals (we do not receive your Discord password), and receives private admin notifications via webhook.</li>
+      <li><strong>Discord:</strong> Handles sign-in for the optional player account and for the creator and admin portals (we never see your Discord password), and receives private admin notifications via webhook. Avatar pictures load from Discord's servers.</li>
       <li><strong>proxycheck.io:</strong> Checks whether an IP address is a VPN or proxy during creator sign-up and uploads, to reduce spam and ban evasion.</li>
       <li><strong>GitHub:</strong> Hosts the open-source launcher code, fallback release downloads, and this static website (GitHub Pages).</li>
       <li><strong>YouTube:</strong> Only if a mod page includes a video and you choose to interact with the embed (we use privacy-enhanced embeds where possible).</li>
@@ -174,7 +205,7 @@
 
     <h2>5. Cookies and local storage</h2>
     <p>This main website (<code>wotwmods.download</code>) does not set tracking cookies. The creator and admin portals use strictly necessary session and CSRF cookies (<code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Lax</code>) only so sign-in works.</p>
-    <p>Inside the desktop launcher, Redline stores your preferences, cached catalogue, and temporary downloads locally on your PC.</p>
+    <p>Inside the desktop launcher, Redline stores your preferences, cached catalogue, temporary downloads and, if you sign in, your sign-in key on your PC. The website remembers in your browser tab which mod pages it has already counted.</p>
 
     <h2>6. Future peer-to-peer downloads</h2>
     <p>Redline does not currently use peer-to-peer (P2P) downloads. If P2P downloads are added in a future version, this policy will be updated before it ships, and you will be able to opt out at any time in Settings.</p>
@@ -185,6 +216,7 @@
     <h2>8. Your rights (access, export, and deletion)</h2>
     <p>Depending on where you live (including the UK and EU), you may have the right to ask what personal data we hold about you, correct inaccurate details, export a copy, object to certain processing, or ask us to delete it.</p>
     <p>To make a request, use the <strong>Support</strong> form inside Redline or the Creator Portal. We may ask to verify that you own the account or report. Note that anonymous bug report text posted publicly (without personal contact info) and certain security, audit, or legal takedown records may need to be kept.</p>
+    <p>To delete your player account, send a request through <strong>Support</strong> while signed in. We delete the account, its sign-ins and synced data. Reports and support messages you sent stay, no longer linked to an account. Ask and we'll take your name off them too. Signing out in Redline does not delete anything on our server.</p>
 
     <h2>9. Security and data breaches</h2>
     <p>Connections use HTTPS. Passwords are not stored by us; Discord handles sign-in. Tokens and authenticator secrets are encrypted on the server, the catalogue is Ed25519-signed, and backups are encrypted before leaving the server. If a personal data breach happens that is required to be reported, we aim to notify affected users and the relevant authority within 72 hours.</p>
