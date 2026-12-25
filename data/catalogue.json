@@ -1,7 +1,7 @@
 {
-  "number": 57,
-  "generatedAt": "2026-12-25T02:49:09Z",
-  "fetchedAt": "2026-12-25T07:13:32Z",
+  "number": 59,
+  "generatedAt": "2026-12-25T19:12:05Z",
+  "fetchedAt": "2026-12-25T20:21:04Z",
   "listings": [
     {
       "id": "kybercrow.birds-eye-view",
@@ -116,7 +116,8 @@
           "notes": "Works with the latest game update again (the mod showed as unavailable).\nThe smoke at the rise is back.\nThe rubble and lava caps on the tripod's head are gone.\nThe storm looks sharp again.\nUberpods play their own horns again, not the normal tripod ones.",
           "pulled": null,
           "notWorkingOn": [
-            27615308
+            27615308,
+            27655002
           ]
         }
       ]
@@ -202,7 +203,9 @@
           "gameBuild": 27459165,
           "notes": "Working on game version 0.9.4M",
           "pulled": null,
-          "notWorkingOn": []
+          "notWorkingOn": [
+            27655002
+          ]
         }
       ]
     },
