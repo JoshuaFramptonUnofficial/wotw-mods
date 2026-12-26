@@ -1,7 +1,7 @@
 {
-  "number": 59,
-  "generatedAt": "2026-12-25T19:12:05Z",
-  "fetchedAt": "2026-12-25T20:21:04Z",
+  "number": 62,
+  "generatedAt": "2026-12-25T23:38:28Z",
+  "fetchedAt": "2026-12-26T00:18:45Z",
   "listings": [
     {
       "id": "kybercrow.birds-eye-view",
@@ -71,7 +71,7 @@
     {
       "id": "legacy05.module3-active-26369083",
       "title": "Project 05 Revive",
-      "creator": "Joshua Frampton",
+      "creator": "Frampton!",
       "kind": "mod",
       "category": "creature",
       "description": "A mod for bringing back the original 2005 tripods from previous versions, completely overhauled to include all the features requested and more!\n\nModel credit: EldeBH and Flipswitch Games from a previous game build. Screenshots by @tripodzzzz.\n\nRequires Windows x64 and game build 26748874 or newer, tested on build 27174492. This mod is not officially endorsed by the game or Paramount.",
@@ -119,13 +119,21 @@
             27615308,
             27655002
           ]
+        },
+        {
+          "version": "2.2.3",
+          "date": "2026-12-25",
+          "gameBuild": 27655002,
+          "notes": "New:\nUberpods have their own horns: the 2005 ones, but deeper.\nThe rise horn is louder, and the rising music starts right as the rise begins.\nThe ground caves in from the middle during a rise, and the hole is smaller.\nFixed:\nThe Recall and Battle horns sound close up instead of far away.\nTripod and Uberpod engine sounds don't cut out anymore.\nThe rising music plays when it's your own tripod rising.\nHeat rays come out before the tripod starts walking, and you can move about half a minute sooner after a rise.\nTentacles can't grab people from too far away, and you don't see where they start in first person anymore.\nProbe: it doesn't vanish when the camera gets close, no more blue light in the middle of the screen, and the camera stays out of its head when reversing.\nKnown issue: lights turn red in infrared vision.",
+          "pulled": null,
+          "notWorkingOn": []
         }
       ]
     },
     {
       "id": "reshade",
       "title": "ReShade",
-      "creator": "Joshua Frampton",
+      "creator": "Frampton!",
       "kind": "overlay",
       "category": "overlay",
       "description": "ReShade is a free, open-source tool that adds visual effects (shaders) on top of a game's picture. This is the official, unmodified ReShade 6.9.0 add-on build for 64-bit games, taken from the official installer from reshade.me. ReShade is made by crosire (Patrick Mours); this listing only packages it so that other mods, like Bird's Eye View, can use it. It is not made or endorsed by the ReShade team.\n\nBird's Eye View needs it, and Redline offers it when you turn that mod on.\n\nWhat goes into your game folder: dxgi.dll (ReShade itself) and ReShade.ini (the settings file; here it tells ReShade to look for shaders in reshade-shaders\\Shaders and for textures in reshade-shaders\\Textures, the same folders ReShade's own installer sets up). If you already have a ReShade.ini or dxgi.dll there, Redline keeps your copy safe and puts it back when you turn this overlay off. Settings you change inside ReShade are saved in ReShade.ini, so they are reset when this overlay is updated or turned off. Your presets (ReShadePreset.ini) and screenshots are never touched.\n\nHow to use it: start the game and press Home to open the ReShade overlay (the first time it offers a short tutorial). You can change the key in ReShade's Settings tab; Bird's Eye View's readme suggests Insert. Shaders go into <game folder>\\reshade-shaders\\Shaders.\n\nAntivirus: Windows Defender or another antivirus may flag dxgi.dll as a threat. This is a false positive: ReShade works by sitting between the game and your graphics driver, which scanners often mistake for malware. If it is blocked, open Windows Security, then Virus & threat protection, then Protection history, and choose Allow on device. To stop it happening again, add the game's folder under Exclusions.\n\nCredits: ReShade, copyright 2014 Patrick Mours, from https://reshade.me. Packaged for Redline by Joshua Frampton.\n\nLicense\n\nReShade is distributed under the BSD 3-Clause \"New\" or \"Revised\" License:\n\nCopyright 2014 Patrick Mours. All rights reserved.\n\nRedistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:\n\n  * Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.\n  * Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.\n  * Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
