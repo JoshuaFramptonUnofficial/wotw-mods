@@ -224,6 +224,14 @@ p a:hover, .footer-note a:hover { text-decoration-color: var(--text); }
 .steps-big li::before { content: counter(step); display: block; margin-bottom: 18px; font: 700 44px/1 var(--headline); color: var(--second); }
 .steps-big h3 { margin: 0 0 8px; font: 700 20px/1.1 var(--headline); text-transform: uppercase; }
 .steps-big p { margin: 0; color: var(--second); }
+.heads-up { max-width: 640px; margin: 28px 0 0; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--amber); color: var(--second); }
+.heads-up strong { color: var(--text); }
+.heads-up a, .blocked-list a, .steps-big a, .next-steps li a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.blocked-list { max-width: 860px; margin: 24px 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.blocked-list li { padding: 22px 0; border-bottom: 1px solid var(--line); }
+.blocked-list h3 { margin: 0 0 8px; font: 700 20px/1.1 var(--headline); }
+.blocked-list p { margin: 0; color: var(--second); }
+.blocked-list strong { color: var(--text); }
 .facts-table { display: grid; grid-template-columns: 200px 1fr; gap: 0; margin: 0; border-top: 1px solid var(--line); max-width: 860px; }
 .facts-table dt, .facts-table dd { margin: 0; padding: 20px 0; border-bottom: 1px solid var(--line); }
 .facts-table dt { font: 700 15px/1.4 var(--headline); letter-spacing: .06em; text-transform: uppercase; }

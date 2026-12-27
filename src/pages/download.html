@@ -11,17 +11,31 @@ class: page-download
     <p class="sub">{{block:download_sub}}</p>
     <div class="hero-actions">{{block:download_button}}{{block:github_button}}</div>
     {{block:release_facts}}
+    <p class="heads-up"><strong>Heads up:</strong> Redline is new and not signed yet, so your browser or Windows may warn you or block it. <a href="#blocked">What to do</a></p>
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="next-steps">
   <div class="wrap">
     <h2 class="section-title">After it downloads</h2>
     <ol class="steps-big">
       <li><h3>Open the file</h3><p>Run the setup file you downloaded.</p></li>
-      <li><h3>Get past SmartScreen</h3><p>Windows SmartScreen will warn you because the app is new. Choose More info, then Run anyway.</p></li>
+      <li><h3>If Windows warns you</h3><p>On the blue window, choose More info, then Run anyway. Blocked before that? <a href="#blocked">See below</a>.</p></li>
       <li><h3>Pick your game</h3><p>Show Redline your Red Horizon folder. It checks it's the right one, and you're done.</p></li>
     </ol>
+  </div>
+</section>
+
+<section class="section" id="blocked">
+  <div class="wrap">
+    <h2 class="section-title">If it gets blocked</h2>
+    <p class="section-lede">Windows trusts a file once enough people have used it. Every new version of Redline starts from zero.</p>
+    <ul class="blocked-list">
+      <li><h3>Your browser holds it back</h3><p>It may say the file "isn't commonly downloaded". <strong>Edge:</strong> in the downloads list, open the … menu beside the file, choose Keep, then Show more and Keep anyway. <strong>Chrome:</strong> open the downloads list and choose Keep.</p></li>
+      <li><h3>"Windows protected your PC"</h3><p>That's SmartScreen, the blue window. Choose More info, then Run anyway.</p></li>
+      <li><h3>Defender removes it</h3><p>Leave your protection on. Open Windows Security, Virus &amp; threat protection, Protection history. If the entry is the Redline file you just got from this page, you can choose Actions, then Restore. Not sure? Leave it, and <a href="{{site:repoUrl}}/issues" rel="noopener">tell us</a> the name it shows, so we can report it to Microsoft.</p></li>
+    </ul>
+    <p class="section-lede">Only download Redline from this site or its GitHub page.</p>
   </div>
 </section>
 
