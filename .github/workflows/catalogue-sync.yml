@@ -48,3 +48,7 @@ jobs:
             git commit -m "Catalogue $number" -m "$(date -u '+%Y-%m-%d %H:%M UTC')"
             git push
           fi
+
+      # Last, so that everything else is out already: a red run here means an SDK was forgotten.
+      - name: See that OpenRH's SDK keeps up with OpenRH
+        run: python -I tools/openrh_sync.py --keeps-up

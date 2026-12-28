@@ -58,6 +58,28 @@ class Sync(unittest.TestCase):
             with self.assertRaises(ValueError):
                 openrh_sync.read_package(name, None, data)
 
+    def test_picks_the_highest_public_sdk_among_other_releases(self):
+        def release(tag, *names, draft=False, prerelease=False):
+            return {"tag_name": tag, "draft": draft, "prerelease": prerelease, "assets": [{"name": n} for n in names]}
+        releases = [
+            release("v0.5.0", "Redline_0.5.0_x64-setup.exe"),
+            release("openrh-v0.9.0", "OpenRH-SDK-0.9.0.zip"),
+            release("openrh-v0.10.0", "OpenRH-v0.10.0-win-x64.zip", "OpenRH-SDK-0.10.0.zip"),
+            release("openrh-v0.11.0", "OpenRH-SDK-0.11.0.zip", draft=True),
+            release("openrh-v0.12.0", "OpenRH-SDK-0.12.0.zip", prerelease=True),
+        ]
+        self.assertEqual("OpenRH-SDK-0.10.0.zip", openrh_sync.pick(releases)["name"])
+        with self.assertRaises(ValueError):
+            openrh_sync.pick(releases[:1])
+
+    def test_notices_a_forgotten_sdk(self):
+        def offered(*versions):
+            return {"listings": [{"id": "openrh", "versions": [{"version": v} for v in versions]}]}
+        self.assertIsNone(openrh_sync.behind({"listings": []}, {}))
+        self.assertIsNone(openrh_sync.behind(offered("0.9.0", "0.10.0"), {"version": "0.10.0"}))
+        self.assertIn("0.10.0", openrh_sync.behind(offered("0.10.0", "0.9.0"), {"version": "0.9.0"}))
+        self.assertIn("missing", openrh_sync.behind(offered("0.9.0"), {}))
+
     def test_save_removes_what_is_gone(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "openrh"

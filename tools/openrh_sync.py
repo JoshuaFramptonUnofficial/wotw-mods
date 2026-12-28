@@ -2,10 +2,11 @@
 """Bring the OpenRH guides on the site in step with OpenRH's newest release.
 
     python -I tools/openrh_sync.py                 # the newest release on GitHub ("openrhRepo" in data/site.json)
+    python -I tools/openrh_sync.py --keeps-up      # fail when players get a newer OpenRH than the guides are for
     python -I tools/openrh_sync.py --file SDK.zip  # an SDK package on this PC, to look at the pages before a release
 
 The guides come out of OpenRH-SDK-<version>.zip, so the site, the package and the released code always
-belong together. While "openrhRepo" is null, nothing is fetched. A failed check writes nothing and exits 1.
+belong together. The repository may have releases of other programs too. While "openrhRepo" is null, nothing is fetched. A failed check writes nothing and exits 1.
 """
 import argparse
 import hashlib
@@ -34,11 +35,21 @@ def fetch(url, limit):
     return data
 
 
+def number(version):
+    return tuple(map(int, version.split(".")))
+
+
+def pick(releases):
+    """The SDK package with the highest version among the public releases."""
+    found = [(number(NAME.fullmatch(a["name"])[1]), a) for r in releases if not r["draft"] and not r["prerelease"]
+             for a in r["assets"] if NAME.fullmatch(a["name"])]
+    if not found:
+        raise ValueError("no release has an SDK package")
+    return max(found, key=lambda f: f[0])[1]
+
+
 def newest(repo):
-    release = json.loads(fetch(f"https://api.github.com/repos/{repo}/releases/latest", 2_000_000))
-    asset = next((a for a in release["assets"] if NAME.fullmatch(a["name"])), None)
-    if not asset:
-        raise ValueError(f"the release {release['tag_name']} has no SDK package")
+    asset = pick(json.loads(fetch(f"https://api.github.com/repos/{repo}/releases?per_page=100", 20_000_000)))
     url = asset["browser_download_url"]
     if not url.startswith(f"https://github.com/{repo}/releases/download/"):
         raise ValueError(f"unexpected download address {url}")
@@ -66,6 +77,18 @@ def read_package(name, url, data):
     return files
 
 
+def behind(catalogue, facts):
+    """What is wrong when Redline offers players a newer OpenRH than the site has guides for, or None."""
+    listing = next((x for x in catalogue.get("listings", []) if x["id"] == "openrh"), None)
+    versions = [v["version"] for v in (listing or {}).get("versions", []) if not v.get("pulled") and re.fullmatch(r"\d+\.\d+\.\d+", v["version"])]
+    if not versions:
+        return None
+    offered, known = max(versions, key=number), facts.get("version")
+    if known and number(known) >= number(offered):
+        return None
+    return f"Redline offers OpenRH {offered}, but the newest SDK is {known or 'missing'}. Publish the SDK of {offered}."
+
+
 def save(files, target=TARGET):
     """Writes what changed and takes away guides that are gone. True when anything changed."""
     old = {p.name: p.read_text(encoding="utf-8") for p in target.glob("*")} if target.is_dir() else {}
@@ -82,7 +105,14 @@ def save(files, target=TARGET):
 def main():
     parser = argparse.ArgumentParser(description="Update the OpenRH guides.")
     parser.add_argument("--file", type=Path, help="an SDK package on this PC")
+    parser.add_argument("--keeps-up", action="store_true", help="only compare with the catalogue")
     args = parser.parse_args()
+    if args.keeps_up:
+        facts = TARGET / "release.json"
+        problem = behind(json.loads((ROOT / "data" / "catalogue.json").read_text(encoding="utf-8")),
+                         json.loads(facts.read_text(encoding="utf-8")) if facts.is_file() else {})
+        print(problem or "The OpenRH guides keep up with OpenRH.")
+        return 1 if problem else 0
     try:
         if args.file:
             package = args.file.name, None, args.file.read_bytes()
