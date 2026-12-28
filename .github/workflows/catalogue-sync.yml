@@ -28,6 +28,11 @@ jobs:
       - name: Fetch and check the catalogue
         run: python -I tools/catalogue_sync.py
 
+      # A problem here must not hold up the catalogue: the guides then stay as they are.
+      - name: Fetch the OpenRH guides
+        continue-on-error: true
+        run: python -I tools/openrh_sync.py
+
       - name: Rebuild and check the site
         run: python -I tools/build.py --check
 

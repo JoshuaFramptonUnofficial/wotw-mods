@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 # own picture host, where the sync's listings keep their WebP screenshots (a generated mod's pictures).
 LINK_HOSTS = {"github.com", "www.github.com", "gitlab.com", "www.gitlab.com", "codeberg.org",
               "www.youtube.com", "youtube.com", "wotwmods.download", "creators.wotwmods.download",
-              "files.wotwmods.download"}
+              "files.wotwmods.download", "dotnet.microsoft.com"}
 LOAD_HOSTS = {"img": {"files.wotwmods.download"}, "source": {"files.wotwmods.download"}}
 TEXT_SUFFIXES = {".html", ".css", ".js", ".json", ".py", ".txt", ".md", ".xml", ".svg", ".yml"}
 SKIP_DIRS = {".git", "release"}

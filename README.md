@@ -13,6 +13,9 @@ The pages are plain HTML built by a small Python script (standard library only):
 - `assets/img/shots/` holds the pictures of the launcher and the creator portal (`home`, `install`, `updates`, `reports`, `versions`, `portal`, and `game-versions` once that feature exists), each as `<name>-1600.jpg` and `<name>-800.jpg`. A missing one shows an amber placeholder and `--check` fails; the front page's glow comes from `home-800.jpg`. `assets/img/mods/<mod>/shot-N-1600.jpg` (and `-800`) are the mods' own pictures, 16:9.
 - `tools/build.py` writes the finished pages into this folder, which is what GitHub Pages serves.
 
+## The OpenRH guides
+`/openrh/` is made from `data/openrh/`, which `tools/openrh_sync.py` takes out of the SDK package of OpenRH's newest release (`openrhRepo` in `data/site.json`; `null` until OpenRH is published). The guides are written in OpenRH's own repository, so change them there. To look at them before a release: `python -I tools/openrh_sync.py --file OpenRH-SDK-<version>.zip`, then build. Without `data/openrh/` the site has no such pages.
+
 ## The catalogue sync
 `tools/catalogue_sync.py` fetches https://api.wotwmods.download/catalogue, checks the signature and the catalogue number exactly as the launcher does, and rewrites `data/catalogue.json` (or reads a saved envelope with `--file <path>`). A failed check writes nothing and exits 1; an unchanged catalogue leaves the file alone and exits 0. `.github/workflows/catalogue-sync.yml` runs it every 30 minutes, rebuilds the site, and commits (`Catalogue <number>`) and pushes only when something changed. `data/mods/` and the built pages are then updated by hand or in the same commit.
 

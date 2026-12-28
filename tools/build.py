@@ -324,6 +324,13 @@ class Site:
     WINDOWS_WARNING = ("Windows may warn about this installer because it's new and not signed yet. "
                        "It's a false alarm, and the code is open source on GitHub.")
 
+    def block_openrh_question(self):
+        """On the creators page, once the guides are on the site."""
+        if not (DATA / "openrh" / "README.md").is_file():
+            return ""
+        return ('<details><summary>Can I make a code mod?' + icon("chevron-down") + '</summary><div class="answer"><p>Yes, with OpenRH. '
+                'The <a href="/openrh/">guides for modders</a> take you from an empty folder to a mod with its own page in the game.</p></div></details>')
+
     def info_mark(self, hidden=False):
         flag = " hidden" if hidden else ""
         return (f'<span class="dlx-info" role="img" tabindex="0" aria-label="{esc(self.WINDOWS_WARNING)}" '
@@ -626,6 +633,14 @@ def build(launch_preview=False):
             target = out_file(meta["path"])
             write(target, show_placeholders(html_text))
             written.append((target, html_text))
+    import openrh_pages
+    if (ROOT / "openrh").is_dir():
+        shutil.rmtree(ROOT / "openrh")
+    for meta, body in openrh_pages.render(site):
+        html_text = site.wrap(meta, body)
+        target = out_file(meta["path"])
+        write(target, html_text)
+        written.append((target, html_text))
     # A mod that has left the site (dropped as dead, or hidden) takes its stale page folder with it.
     keep = {m["id"] for m in site.mods}
     if (ROOT / "mods").is_dir():
