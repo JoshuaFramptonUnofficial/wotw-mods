@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index, follow">
+<title>Asking and changing the game | OpenRH</title>
+<meta name="description" content="The toolbox lets an OpenRH mod ask about the game and change it. You do not need to know the game&amp;#x27;s classes. You find it on the context that your mod gets.">
+<meta name="theme-color" content="#0B0C0E">
+<link rel="canonical" href="https://wotwmods.download/openrh/toolbox/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Redline">
+<meta property="og:title" content="Asking and changing the game | OpenRH">
+<meta property="og:description" content="The toolbox lets an OpenRH mod ask about the game and change it. You do not need to know the game&amp;#x27;s classes. You find it on the context that your mod gets.">
+<meta property="og:url" content="https://wotwmods.download/openrh/toolbox/">
+<meta property="og:image" content="https://wotwmods.download/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Redline, the mod launcher for Red Horizon">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Asking and changing the game | OpenRH">
+<meta name="twitter:description" content="The toolbox lets an OpenRH mod ask about the game and change it. You do not need to know the game&amp;#x27;s classes. You find it on the context that your mod gets.">
+<meta name="twitter:image" content="https://wotwmods.download/assets/img/og.jpg">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/mods.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body class="page-guide">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="wordmark" href="/" aria-label="Redline home">REDLINE</a>
+    <nav class="nav" aria-label="Main"><a href="/mods/">Mods</a><a href="/creators/">Creators</a><a href="/#faq">FAQ</a></nav>
+    <div class="header-actions"><a class="icon-btn" href="https://github.com/JoshuaFramptonUnofficial/redline" rel="noopener" aria-label="Redline on GitHub" title="Redline on GitHub"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .32.21.7.82.57A12 12 0 0 0 12 .3"/></svg></a><a class="btn btn-plain btn-sm" href="/download/"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download</a></div>
+  </div>
+</header>
+<main id="main">
+<section class="page-head guide-head">
+  <div class="wrap">
+    <p class="eyebrow">OpenRH for modders</p>
+    <h1 class="mod-name">Asking and changing the game</h1>
+    
+  </div>
+</section>
+<section class="section legal-section">
+  <div class="wrap guide-grid">
+    <nav class="guide-nav" aria-label="Guides"><ul><li><a href="/openrh/">Overview</a></li><li><a href="/openrh/first-mod/">Your first mod</a></li><li><a href="/openrh/settings-and-pages/">Settings and overlay pages</a></li><li><a href="/openrh/changing-the-game/">Changing the game</a></li><li><a href="/openrh/toolbox/" aria-current="page">Asking and changing the game</a></li><li><a href="/openrh/events/">Events</a></li><li><a href="/openrh/cookbook/">Cookbook</a></li><li><a href="/openrh/sounds-and-pictures/">Sounds, pictures and files</a></li><li><a href="/openrh/when-it-goes-wrong/">When it goes wrong</a></li><li><a href="/openrh/after-a-game-update/">After a game update</a></li><li><a href="/openrh/multiplayer-and-safety/">Multiplayer and safety</a></li><li><a href="/openrh/publishing/">Publishing on Redline</a></li><li><a href="/openrh/api-reference/">API reference</a></li><li><a href="/openrh/whats-new/">What&#x27;s new</a></li><li><a href="/openrh/ask-for-a-feature/">Ask for a feature</a></li></ul><p>For OpenRH 0.4.0</p></nav>
+    <article class="legal-body guide-body">
+<p>The toolbox lets an OpenRH mod ask about the game and change it. You do not need to know the game&#x27;s classes. You find it on the <code>context</code> that your mod gets.</p>
+<div class="legal-table-wrap" tabindex="0"><table class="legal-table"><thead><tr><th scope="col">Group</th><th scope="col">What it can do</th><th scope="col">Who can use it</th></tr></thead><tbody><tr><td><code>context.Session</code> (<code>IRhSession</code>)</td><td>What kind of game runs: <code>IsInMainMenu</code>, <code>IsWorldReady</code>, <code>IsHost</code>, <code>IsGuest</code>, <code>IsAlone</code>, <code>IsPaused</code>, <code>IsPauseMenuOpen</code></td><td>Everybody</td></tr><tr><td><code>context.Players</code> (<code>IRhPlayers</code>)</td><td>The people who play: <code>Local</code>, <code>All</code>, <code>View</code></td><td>Everybody</td></tr><tr><td><code>context.Tripods</code> (<code>IRhTripods</code>)</td><td>The tripods: <code>All</code>, <code>Alive</code>, <code>Nearest</code></td><td>Everybody, but a guest does not know a tripod&#x27;s <code>Task</code></td></tr><tr><td><code>context.Aliens</code> (<code>IRhAliens</code>)</td><td>The aliens outside of their tripods: <code>All</code>, <code>Alive</code>, <code>Nearest</code></td><td>Everybody</td></tr><tr><td><code>context.World</code> (<code>IRhWorld</code>)</td><td>Time, weather and ground: <code>Hour</code>, <code>DayPart</code>, <code>IsNight</code>, <code>DaysSurvived</code>, <code>Weather</code>, and places</td><td>Everybody</td></tr><tr><td><code>context.Change</code> (<code>IRhChange</code>)</td><td>Set the time and the weather, put things into the world</td><td>Only the host</td></tr><tr><td><code>context.Say</code> (<code>IRhSay</code>)</td><td>Write in the chat: <code>ToMe</code>, <code>ToEveryone</code></td><td><code>ToMe</code>: everybody. <code>ToEveryone</code>: only the host</td></tr><tr><td><code>context.Sound</code> (<code>IRhSound</code>)</td><td>Play sound files: <code>Prepare</code>, <code>Play</code>, <code>PlayAt</code>, <code>PlayOn</code></td><td>Everybody</td></tr><tr><td><code>context.Timers</code> (<code>IRhTimers</code>)</td><td>Run something later: <code>In</code>, <code>Every</code>, <code>NextFrame</code></td><td>Everybody</td></tr></tbody></table></div>
+<p>A player who plays alone is also the host. To hear when something happens, use <a href="/openrh/events/">events</a>.</p>
+<h2 id="asking">Asking</h2>
+<pre tabindex="0"><code>RhPlayer? me = _context.Players.Local;
+if (me is null)
+{
+    return; // The player is not in a world.
+}
+
+RhTripod? tripod = _context.Tripods.Nearest(me.Position, within: 500f);
+_context.Say.ToMe(tripod is null
+    ? &quot;No living tripod within 500 metres.&quot;
+    : $&quot;The nearest tripod is {tripod.DistanceTo(me.Position):0} metres away.&quot;);</code></pre>
+<p>An answer shows the game as it was when you asked. It does not change later. This is true for <code>RhPlayer</code>, <code>RhTripod</code>, <code>RhAlien</code>, <code>RhView</code> and <code>RhWeather</code>. Do not keep them. Ask again.</p>
+<p>Players, tripods and aliens are all an <code>RhThing</code>: they have an <code>Id</code>, a <code>Position</code>, a <code>Component</code> and <code>DistanceTo</code>.</p>
+<ul><li><code>RhPlayer</code> also tells you <code>IsInVehicle</code> and <code>IsPilotingTripod</code>.</li><li><code>RhTripod</code> also tells you <code>IsUberpod</code>, <code>Is2005</code> (a tripod of the 2005 film), <code>Pilot</code> (the name of the player who controls it) and <code>Task</code> (an <code>RhTripodTask</code>). For guests, <code>Task</code> is always <code>Unknown</code>, because only the host&#x27;s game knows it.</li><li><code>RhWeather</code> has the clouds (<code>RhSky</code>), what falls (<code>RhPrecipitation</code>), <code>IsRaining</code> and <code>IsSnowing</code>.</li><li><code>DayPart</code> is an <code>RhDayPart</code>: morning, afternoon, evening or night.</li></ul>
+<p>When something is not known, the answer is null, false or an empty list. Check for null before you use an answer.</p>
+<h2 id="places">Places</h2>
+<p>A place is a <code>System.Numerics.Vector3</code>, in metres. <code>Y</code> is up. Unity has its own <code>Vector3</code>. <code>ToUnity()</code> and <code>ToNumerics()</code> turn one into the other. Do not write <code>using System.Numerics;</code> and <code>using UnityEngine;</code> in the same file. Use <code>var</code>.</p>
+<pre tabindex="0"><code>RhView? view = _context.Players.View;
+var spot = view is null ? null : _context.World.FreeSpot(view.Ahead(20f), size: 5f);
+if (spot is null)
+{
+    return; // No picture, or no free spot there.
+}
+
+var unityPlace = spot.Value.ToUnity() + Vector3.up; // for Unity
+var place = unityPlace.ToNumerics();                // for the toolbox
+_context.Say.ToMe($&quot;One metre above the free spot: {place}&quot;);</code></pre>
+<ul><li><code>FreeSpot</code>: use it before you put something into the world. It finds a free and level spot. It is slow, so do not call it every frame.</li><li><code>Ground</code>: the first solid thing under a place. This can be land, a road, a floor or a roof.</li><li><code>LandHeight</code>: only the height of the land, without roads and buildings.</li><li><code>Waypoint</code>: the mark that the player at this computer put on the map.</li></ul>
+<p>Each of them can be null, for example when that part of the map is not loaded or there is no mark.</p>
+<h2 id="changing">Changing</h2>
+<pre tabindex="0"><code>RhResult result = _context.Change.SetHour(21f);
+if (!result.Ok)
+{
+    _context.Say.ToMe($&quot;The time did not change: {result.Problem}&quot;);
+}</code></pre>
+<p>A change gives back an <code>RhResult</code>. <code>Ok</code> is true when it worked. If not, <code>Problem</code> says why, in words for the player. A change never throws an error, so look at <code>Ok</code>.</p>
+<p><code>SetSky</code> and <code>SetPrecipitation</code> stay until you call <code>SetWeatherAutomatic</code>. Rain and snow also make the sky overcast. A mod cannot set <code>Blizzard</code>.</p>
+<pre tabindex="0"><code>RhPlayer? me = _context.Players.Local;
+var spot = me is null ? null : _context.World.FreeSpot(me.Position, size: 6f);
+if (spot is null)
+{
+    return; // No world, or no free spot.
+}
+
+RhResult&lt;object&gt; car = _context.Change.SpawnVehicle(&quot;car&quot;, spot.Value);
+_context.Say.ToMe(car.Value is GameObject body
+    ? $&quot;{body.name} is here.&quot;
+    : $&quot;No car: {car.Problem}&quot;);</code></pre>
+<ul><li><code>SpawnVehicle</code> takes a name from <code>VehicleKinds</code>. <code>car</code> is any civilian car, <code>car:1</code> or <code>car:2</code> is a certain one. It gives back a <code>GameObject</code>.</li><li><code>SpawnCreature</code> takes a name from <code>CreatureKinds</code>, the creature mods that are on. It also gives back a <code>GameObject</code>.</li><li><code>SpawnTripod</code> and <code>SpawnSoldier</code> need only a place. <code>DropItem</code> takes a name from <code>ItemNames</code>.</li><li><code>RunAdminTool</code> does everything else that <code>game.admin</code> can do in the game&#x27;s Lua scripts, such as <code>heal_players</code>. The names are in the guide &quot;Lua scripts&quot; of the game&#x27;s Mod SDK.</li></ul>
+<p>The game keeps its limit of tripods. Wait two seconds before you spawn the same kind again.</p>
+<p>Going by the game&#x27;s code, these changes do not end the achievements of the world. The developer menu does. Any <code>.wotwmod</code> that is switched on does too.</p>
+<h2 id="messages">Messages</h2>
+<p><code>Say.ToMe</code> writes a line that only the player at this computer sees. <code>Say.ToEveryone</code> writes to all players, also to those without OpenRH. It takes at most 200 characters. Both give back an <code>RhResult</code>.</p>
+<h2 id="sounds">Sounds</h2>
+<p>Put a WAV, OGG or MP3 file into the <code>Assets</code> folder of your mod. <code>ResolveModuleAssetPath</code> gives you its full path.</p>
+<pre tabindex="0"><code>var file = _context.Assets.ResolveModuleAssetPath(ModInfo.Id, &quot;siren.ogg&quot;);
+RhTripod? tripod = _context.Tripods.Alive.FirstOrDefault();
+if (tripod is null)
+{
+    return;
+}
+
+RhResult&lt;IRhPlayingSound&gt; sound = _context.Sound.PlayOn(file, tripod, reach: 200f, loop: true);
+if (sound.Ok)
+{
+    IRhPlayingSound playing = sound.Value;
+    _context.Timers.In(10, () =&gt; playing.Stop());
+}</code></pre>
+<p><code>Play</code> is heard everywhere, <code>PlayAt</code> at a place, and <code>PlayOn</code> moves with a thing. From <code>reach</code> metres away the sound cannot be heard. The first time, a file starts a moment late. Call <code>Prepare</code> earlier to avoid this. When the player leaves the world, <code>PlayAt</code> and <code>PlayOn</code> end by themselves; <code>Play</code> goes on. <code>IRhPlayingSound</code> has <code>Volume</code> (0 to 1), <code>IsPlaying</code> and <code>Stop</code>.</p>
+<h2 id="timers">Timers</h2>
+<pre tabindex="0"><code>IDisposable reminder = _context.Timers.Every(60, () =&gt; _context.Say.ToMe(&quot;One more minute.&quot;), untilWorldLeft: true);
+_context.Timers.In(600, () =&gt; reminder.Dispose(), untilWorldLeft: true);</code></pre>
+<p><code>In</code> runs once, <code>Every</code> again and again. Time does not count while the game is paused. With <code>untilWorldLeft: true</code> the timer ends when the player leaves the world. Call <code>Dispose</code> to end it yourself. <code>NextFrame</code> runs in the next frame, also in a pause. Use the toolbox only on Unity&#x27;s main thread. From another thread, <code>NextFrame</code> brings you back:</p>
+<pre tabindex="0"><code>Task.Run(() =&gt;
+{
+    long sum = Enumerable.Range(1, 1_000_000).Sum(n =&gt; (long)n); // slow work, without the game
+    _context.Timers.NextFrame(() =&gt; _context.Say.ToMe($&quot;The sum is {sum}.&quot;));
+});</code></pre>
+<h2 id="when-a-group-is-not-there">When a group is not there</h2>
+<p>Every group is an <code>IRhToolGroup</code> and has a <code>Problem</code>. It is null when you can use the group. If not, it says why. You can use the text as the <code>disabledReason</code> of a button.</p>
+<pre tabindex="0"><code>IRhToolGroup group = _context.Change;
+string? disabledReason = group.Problem;
+if (disabledReason is not null)
+{
+    _context.Say.ToMe(disabledReason);
+}</code></pre>
+<p>A game update can break one question while the others still work. The log says which one is broken.</p>
+<h2 id="your-own-objects-of-the-game">Your own objects of the game</h2>
+<p><code>Component</code> is the game&#x27;s own object, for what the toolbox does not offer. It may be gone a moment later, so do not keep it.</p>
+<pre tabindex="0"><code>foreach (RhTripod tripod in _context.Tripods.Alive)
+{
+    if (tripod.Component is TripodAIController controller &amp;&amp; controller != null)
+    {
+        _context.Say.ToMe(controller.gameObject.name);
+    }
+}</code></pre>
+<p class="guide-next">Next: <a href="/openrh/events/">Events</a></p>
+    </article>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="wordmark" href="/">REDLINE</a>
+      <p class="footer-note">A community project made by @framptonbtw. Not made by or linked to FlipSwitch Games or Paramount. Game names belong to their owners.</p>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/mods/">Mods</a>
+      <a href="/creators/">Creators</a>
+      <a href="/download/">Download</a>
+      <a href="https://github.com/JoshuaFramptonUnofficial/redline" rel="noopener">GitHub</a>
+    </nav>
+    <nav class="footer-links" aria-label="Legal">
+      <a href="/terms/">Terms of use</a>
+      <a href="/privacy/">Privacy policy</a>
+      <a href="/creators/terms/">Creator terms</a>
+      <a href="/dmca/">Copyright &amp; DMCA</a>
+    </nav>
+    <div class="footer-contact">
+      <p>Copyright and takedowns: <a href="mailto:dmca@wotwmods.download">dmca@wotwmods.download</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

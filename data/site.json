@@ -4,7 +4,7 @@
   "dmcaEmail": "dmca@wotwmods.download",
   "noindex": false,
   "repoUrl": "https://github.com/JoshuaFramptonUnofficial/redline",
-  "openrhRepo": null,
+  "openrhRepo": "JoshuaFramptonUnofficial/openrh",
   "portalUrl": "https://creators.wotwmods.download",
   "release": {
     "url": "https://github.com/JoshuaFramptonUnofficial/redline/releases/download/v0.4.0/Redline_0.4.0_x64-setup.exe",

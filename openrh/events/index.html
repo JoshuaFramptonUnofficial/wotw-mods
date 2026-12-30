@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index, follow">
+<title>Events | OpenRH</title>
+<meta name="description" content="An event tells your mod that something happened, so you do not have to look every frame or patch the game yourself.">
+<meta name="theme-color" content="#0B0C0E">
+<link rel="canonical" href="https://wotwmods.download/openrh/events/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Redline">
+<meta property="og:title" content="Events | OpenRH">
+<meta property="og:description" content="An event tells your mod that something happened, so you do not have to look every frame or patch the game yourself.">
+<meta property="og:url" content="https://wotwmods.download/openrh/events/">
+<meta property="og:image" content="https://wotwmods.download/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Redline, the mod launcher for Red Horizon">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Events | OpenRH">
+<meta name="twitter:description" content="An event tells your mod that something happened, so you do not have to look every frame or patch the game yourself.">
+<meta name="twitter:image" content="https://wotwmods.download/assets/img/og.jpg">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/mods.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body class="page-guide">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="wordmark" href="/" aria-label="Redline home">REDLINE</a>
+    <nav class="nav" aria-label="Main"><a href="/mods/">Mods</a><a href="/creators/">Creators</a><a href="/#faq">FAQ</a></nav>
+    <div class="header-actions"><a class="icon-btn" href="https://github.com/JoshuaFramptonUnofficial/redline" rel="noopener" aria-label="Redline on GitHub" title="Redline on GitHub"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .32.21.7.82.57A12 12 0 0 0 12 .3"/></svg></a><a class="btn btn-plain btn-sm" href="/download/"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download</a></div>
+  </div>
+</header>
+<main id="main">
+<section class="page-head guide-head">
+  <div class="wrap">
+    <p class="eyebrow">OpenRH for modders</p>
+    <h1 class="mod-name">Events</h1>
+    
+  </div>
+</section>
+<section class="section legal-section">
+  <div class="wrap guide-grid">
+    <nav class="guide-nav" aria-label="Guides"><ul><li><a href="/openrh/">Overview</a></li><li><a href="/openrh/first-mod/">Your first mod</a></li><li><a href="/openrh/settings-and-pages/">Settings and overlay pages</a></li><li><a href="/openrh/changing-the-game/">Changing the game</a></li><li><a href="/openrh/toolbox/">Asking and changing the game</a></li><li><a href="/openrh/events/" aria-current="page">Events</a></li><li><a href="/openrh/cookbook/">Cookbook</a></li><li><a href="/openrh/sounds-and-pictures/">Sounds, pictures and files</a></li><li><a href="/openrh/when-it-goes-wrong/">When it goes wrong</a></li><li><a href="/openrh/after-a-game-update/">After a game update</a></li><li><a href="/openrh/multiplayer-and-safety/">Multiplayer and safety</a></li><li><a href="/openrh/publishing/">Publishing on Redline</a></li><li><a href="/openrh/api-reference/">API reference</a></li><li><a href="/openrh/whats-new/">What&#x27;s new</a></li><li><a href="/openrh/ask-for-a-feature/">Ask for a feature</a></li></ul><p>For OpenRH 0.4.0</p></nav>
+    <article class="legal-body guide-body">
+<p>An event tells your mod that something happened, so you do not have to look every frame or patch the game yourself.</p>
+<pre tabindex="0"><code>context.Events.Subscribe&lt;UberpodConvertedEvent&gt;(_ =&gt;
+{
+    _uberpods++;
+    _log.Info($&quot;Uberpod number {_uberpods}.&quot;);
+});
+
+// A new level starts the count again.
+context.Events.Subscribe&lt;SceneLoadedEvent&gt;(_ =&gt; _uberpods = 0);</code></pre>
+<p>To ask about the game at any time, or to change it, see <a href="/openrh/toolbox/">Asking and changing the game</a>.</p>
+<h2 id="openrh-and-scenes">OpenRH and scenes</h2>
+<div class="legal-table-wrap" tabindex="0"><table class="legal-table"><thead><tr><th scope="col">Event</th><th scope="col">When</th><th scope="col">Brings</th><th scope="col">Who gets it</th></tr></thead><tbody><tr><td><code>GameReadyEvent</code></td><td>OpenRH has started all mods</td><td>The Steam build and the Unity version</td><td>Everybody</td></tr><tr><td><code>SceneLoadedEvent</code></td><td>A scene has loaded</td><td>Its number and name</td><td>Everybody</td></tr><tr><td><code>SceneUnloadedEvent</code></td><td>A scene was removed</td><td>Its number and name</td><td>Everybody</td></tr></tbody></table></div>
+<p>The first scene is <code>MainMenu</code>.</p>
+<h2 id="the-world">The world</h2>
+<div class="legal-table-wrap" tabindex="0"><table class="legal-table"><thead><tr><th scope="col">Event</th><th scope="col">When</th><th scope="col">Brings</th><th scope="col">Who gets it</th></tr></thead><tbody><tr><td><code>WorldReadyEvent</code></td><td>The world is loaded and the player is in it</td><td><code>IsHost</code></td><td>Everybody</td></tr><tr><td><code>WorldLeftEvent</code></td><td>The player left the world</td><td>Nothing</td><td>Everybody</td></tr><tr><td><code>HourChangedEvent</code></td><td>A new hour began</td><td><code>Hour</code>, from 0 to 23</td><td>Everybody</td></tr><tr><td><code>DayPartChangedEvent</code></td><td>Morning, afternoon, evening or night began</td><td><code>Before</code> and <code>Now</code></td><td>Everybody</td></tr><tr><td><code>NewDayEvent</code></td><td>The players survived another day</td><td><code>DaysSurvived</code></td><td>Everybody</td></tr><tr><td><code>WeatherChangedEvent</code></td><td>The clouds, the rain or the snow changed</td><td><code>Before</code> and <code>Now</code></td><td>Everybody</td></tr><tr><td><code>PauseMenuEvent</code></td><td>The pause menu was opened or closed</td><td><code>IsOpen</code></td><td>The player who opens it</td></tr><tr><td><code>GameSavedEvent</code></td><td>The game was saved</td><td><code>Slot</code>, the number of the save</td><td>Only the host</td></tr><tr><td><code>GameLoadedEvent</code></td><td>A save was loaded and everything in it is back</td><td><code>IsComplete</code>, false when a part could not be brought back</td><td>Only the host</td></tr></tbody></table></div>
+<h2 id="tripods">Tripods</h2>
+<div class="legal-table-wrap" tabindex="0"><table class="legal-table"><thead><tr><th scope="col">Event</th><th scope="col">When</th><th scope="col">Brings</th><th scope="col">Who gets it</th></tr></thead><tbody><tr><td><code>TripodArrivalEvent</code></td><td>The arrival of a tripod reached its next stage</td><td><code>Stage</code> (<code>RhArrivalStage</code>), <code>Place</code>, <code>IsStorm</code>, <code>Sequence</code></td><td>Everybody</td></tr><tr><td><code>TripodAppearedEvent</code></td><td>A tripod is in the world: it rose, was spawned or came with a save</td><td><code>Tripod</code>, <code>IsRising</code></td><td>Everybody</td></tr><tr><td><code>TripodRiseFinishedEvent</code></td><td>A tripod is out of the ground</td><td><code>RiseManager</code></td><td>Not known yet for guests</td></tr><tr><td><code>TripodDiedEvent</code></td><td>A tripod died</td><td><code>Tripod</code></td><td>Everybody</td></tr><tr><td><code>HeatRayEvent</code></td><td>A tripod began to fire a heat ray, or stopped</td><td><code>Tripod</code>, <code>IsFiring</code>, <code>IsLeft</code></td><td>Everybody</td></tr><tr><td><code>TripodPilotEvent</code></td><td>A player took the controls of a tripod, or left them</td><td><code>Tripod</code>, <code>Pilot</code> (null when nobody controls it)</td><td>Everybody</td></tr><tr><td><code>UberpodConvertedEvent</code></td><td>A tripod turns into an Uberpod</td><td><code>Switcher</code></td><td>Everybody</td></tr><tr><td><code>ProbeBuiltEvent</code></td><td>A probe&#x27;s body was built</td><td><code>ProbeLogic</code></td><td>Not known yet for guests</td></tr></tbody></table></div>
+<p><code>ProbeBuiltEvent.RigBinder</code> is always null. Use <code>ProbeLogic</code>.</p>
+<h2 id="people-and-aliens">People and aliens</h2>
+<div class="legal-table-wrap" tabindex="0"><table class="legal-table"><thead><tr><th scope="col">Event</th><th scope="col">When</th><th scope="col">Brings</th><th scope="col">Who gets it</th></tr></thead><tbody><tr><td><code>PlayerSpawnedEvent</code></td><td>The player is in the world, for the first time or after dying</td><td><code>IsRespawn</code></td><td>The player it happens to</td></tr><tr><td><code>PlayerHurtEvent</code></td><td>The player was hurt</td><td><code>Amount</code>, and <code>Health</code> that is left, usually 100 at most</td><td>The player it happens to</td></tr><tr><td><code>PlayerDiedEvent</code></td><td>The player died</td><td>Nothing</td><td>The player it happens to</td></tr><tr><td><code>PlayerJoinedEvent</code></td><td>Somebody else is in the game now</td><td><code>Player</code></td><td>Everybody</td></tr><tr><td><code>PlayerLeftEvent</code></td><td>Somebody else left the game</td><td><code>Name</code>, <code>Id</code></td><td>Everybody</td></tr><tr><td><code>PlayerVehicleEvent</code></td><td>A player got into a vehicle, or out of it</td><td><code>Player</code>, <code>IsInside</code>, <code>Vehicle</code> (can be null)</td><td>Everybody</td></tr><tr><td><code>AlienDiedEvent</code></td><td>An alien died</td><td><code>Id</code>, <code>Place</code>, <code>WasPlayer</code>, <code>Component</code></td><td>Everybody</td></tr></tbody></table></div>
+<h2 id="news">News</h2>
+<div class="legal-table-wrap" tabindex="0"><table class="legal-table"><thead><tr><th scope="col">Event</th><th scope="col">When</th><th scope="col">Brings</th><th scope="col">Who gets it</th></tr></thead><tbody><tr><td><code>WorldNewsEvent</code></td><td>The game reports something on the map, or a report has grown</td><td><code>Id</code>, <code>Kind</code> (<code>RhNewsKind</code>), <code>Place</code>, <code>PlaceName</code>, <code>Count</code>, <code>IsUpdate</code></td><td>Everybody</td></tr></tbody></table></div>
+<p>The game puts things that are close together into one report. When the report grows, it comes again with <code>IsUpdate</code> true.</p>
+<h2 id="the-game-s-own-objects">The game&#x27;s own objects</h2>
+<p>Some events bring objects of the game, such as <code>Switcher</code>. Turn them into their class to use them:</p>
+<pre tabindex="0"><code>context.Events.Subscribe&lt;UberpodConvertedEvent&gt;(e =&gt;
+{
+    if (e.Switcher is UberPodSwitcher switcher)
+    {
+        _log.Info($&quot;{switcher.gameObject.name} is an Uberpod now.&quot;);
+    }
+});</code></pre>
+<p>They may be gone a moment later. Compare them with null before you use one that you kept.</p>
+<h2 id="good-to-know">Good to know</h2>
+<ul><li><strong>Events can come a little late.</strong> OpenRH looks several times a second. An event can come up to a quarter of a second late. A new hour or new weather can come up to a second late.</li><li><strong>The order in a new world.</strong> <code>WorldReadyEvent</code> comes first. Then come <code>GameLoadedEvent</code> and <code>PlayerSpawnedEvent</code>.</li><li><strong>Tripods that are there at the start.</strong> <code>TripodAppearedEvent</code> also comes for them, so you do not need to look for them yourself. A wreck from a save comes with <code>Tripod.IsAlive</code> false. It gives no <code>TripodDiedEvent</code>.</li><li><strong>Players who are there before you.</strong> When you join a game, they do not send <code>PlayerJoinedEvent</code>. Use <code>context.Players.All</code> to find them.</li><li><strong>Errors in your code.</strong> If your code for an event fails five times in a row, OpenRH switches it off until the restart. The log has a line about it. Fix the error and start the game again.</li><li><strong>When your mod is unloaded.</strong> <code>Subscribe</code> gives you an <code>IDisposable</code>. Keep it, and call <code>Dispose</code> on it when your mod is unloaded.</li></ul>
+<h2 id="your-own-events">Your own events</h2>
+<p>Mods can tell each other things through <code>context.Events</code> (<code>IRhEventBus</code>). An event is any class of yours. Whoever listens needs a reference to the DLL that has it.</p>
+<pre tabindex="0"><code>// In the mod that has something to tell:
+context.Events.Publish(new StormStarted(0.8f));
+
+// In the mod that wants to know:
+IDisposable listening = context.Events.Subscribe&lt;StormStarted&gt;(storm =&gt; _log.Info($&quot;A storm of {storm.Strength:P0}.&quot;));
+listening.Dispose(); // stops listening</code></pre>
+<p>Is it a lot of work to build your event? Ask <code>HasSubscribers</code> first. If nobody listens, you can skip the work.</p>
+<p>An error in one listener does not stop the others. Events come at once, on the thread that sent them. For everything OpenRH sends, that is Unity&#x27;s main thread.</p>
+<p>Missing an event many mods would need? <a href="/openrh/ask-for-a-feature/">Ask for it</a>.</p>
+<p class="guide-next">Next: <a href="/openrh/cookbook/">Cookbook</a></p>
+    </article>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="wordmark" href="/">REDLINE</a>
+      <p class="footer-note">A community project made by @framptonbtw. Not made by or linked to FlipSwitch Games or Paramount. Game names belong to their owners.</p>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/mods/">Mods</a>
+      <a href="/creators/">Creators</a>
+      <a href="/download/">Download</a>
+      <a href="https://github.com/JoshuaFramptonUnofficial/redline" rel="noopener">GitHub</a>
+    </nav>
+    <nav class="footer-links" aria-label="Legal">
+      <a href="/terms/">Terms of use</a>
+      <a href="/privacy/">Privacy policy</a>
+      <a href="/creators/terms/">Creator terms</a>
+      <a href="/dmca/">Copyright &amp; DMCA</a>
+    </nav>
+    <div class="footer-contact">
+      <p>Copyright and takedowns: <a href="mailto:dmca@wotwmods.download">dmca@wotwmods.download</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

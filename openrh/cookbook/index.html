@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index, follow">
+<title>Cookbook | OpenRH</title>
+<meta name="description" content="Each recipe goes into OnInitialize of your mod unless it says otherwise, and _game is the context you get there. Everything the recipes use is explained in Asking and changing the game and Events.">
+<meta name="theme-color" content="#0B0C0E">
+<link rel="canonical" href="https://wotwmods.download/openrh/cookbook/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Redline">
+<meta property="og:title" content="Cookbook | OpenRH">
+<meta property="og:description" content="Each recipe goes into OnInitialize of your mod unless it says otherwise, and _game is the context you get there. Everything the recipes use is explained in Asking and changing the game and Events.">
+<meta property="og:url" content="https://wotwmods.download/openrh/cookbook/">
+<meta property="og:image" content="https://wotwmods.download/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Redline, the mod launcher for Red Horizon">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cookbook | OpenRH">
+<meta name="twitter:description" content="Each recipe goes into OnInitialize of your mod unless it says otherwise, and _game is the context you get there. Everything the recipes use is explained in Asking and changing the game and Events.">
+<meta name="twitter:image" content="https://wotwmods.download/assets/img/og.jpg">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/mods.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body class="page-guide">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="wordmark" href="/" aria-label="Redline home">REDLINE</a>
+    <nav class="nav" aria-label="Main"><a href="/mods/">Mods</a><a href="/creators/">Creators</a><a href="/#faq">FAQ</a></nav>
+    <div class="header-actions"><a class="icon-btn" href="https://github.com/JoshuaFramptonUnofficial/redline" rel="noopener" aria-label="Redline on GitHub" title="Redline on GitHub"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .32.21.7.82.57A12 12 0 0 0 12 .3"/></svg></a><a class="btn btn-plain btn-sm" href="/download/"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download</a></div>
+  </div>
+</header>
+<main id="main">
+<section class="page-head guide-head">
+  <div class="wrap">
+    <p class="eyebrow">OpenRH for modders</p>
+    <h1 class="mod-name">Cookbook</h1>
+    
+  </div>
+</section>
+<section class="section legal-section">
+  <div class="wrap guide-grid">
+    <nav class="guide-nav" aria-label="Guides"><ul><li><a href="/openrh/">Overview</a></li><li><a href="/openrh/first-mod/">Your first mod</a></li><li><a href="/openrh/settings-and-pages/">Settings and overlay pages</a></li><li><a href="/openrh/changing-the-game/">Changing the game</a></li><li><a href="/openrh/toolbox/">Asking and changing the game</a></li><li><a href="/openrh/events/">Events</a></li><li><a href="/openrh/cookbook/" aria-current="page">Cookbook</a></li><li><a href="/openrh/sounds-and-pictures/">Sounds, pictures and files</a></li><li><a href="/openrh/when-it-goes-wrong/">When it goes wrong</a></li><li><a href="/openrh/after-a-game-update/">After a game update</a></li><li><a href="/openrh/multiplayer-and-safety/">Multiplayer and safety</a></li><li><a href="/openrh/publishing/">Publishing on Redline</a></li><li><a href="/openrh/api-reference/">API reference</a></li><li><a href="/openrh/whats-new/">What&#x27;s new</a></li><li><a href="/openrh/ask-for-a-feature/">Ask for a feature</a></li></ul><p>For OpenRH 0.4.0</p></nav>
+    <article class="legal-body guide-body">
+<p>Each recipe goes into <code>OnInitialize</code> of your mod unless it says otherwise, and <code>_game</code> is the context you get there. Everything the recipes use is explained in <a href="/openrh/toolbox/">Asking and changing the game</a> and <a href="/openrh/events/">Events</a>.</p>
+<h2 id="i-want-to-do-something-when-night-falls">I want to do something when night falls</h2>
+<p>The game sends an event when a new part of the day begins. This recipe shows a message when that part is the night.</p>
+<pre tabindex="0"><code>_game.Events.Subscribe&lt;DayPartChangedEvent&gt;(e =&gt;
+{
+    if (e.Now == RhDayPart.Night)
+    {
+        _game.Overlay.Toast(&quot;Night falls. Find a place to hide.&quot;);
+    }
+});</code></pre>
+<p>Only the player at this computer sees the message. To know if it is already night when the world is ready, ask <code>_game.World.IsNight</code> in a <code>WorldReadyEvent</code>.</p>
+<h2 id="i-want-to-drop-supplies-every-ten-minutes">I want to drop supplies every ten minutes</h2>
+<p>This recipe puts three bandages near a random living player every 600 seconds. The timer starts when the world is ready and ends when the player leaves it.</p>
+<pre tabindex="0"><code>_game.Events.Subscribe&lt;WorldReadyEvent&gt;(e =&gt;
+{
+    if (!e.IsHost) return;
+
+    _game.Timers.Every(600, () =&gt;
+    {
+        var living = _game.Players.All.Where(player =&gt; player.IsAlive).ToList();
+        if (living.Count == 0) return;
+
+        var chosen = living[System.Random.Shared.Next(living.Count)];
+        if (_game.World.FreeSpot(chosen.Position) is { } spot)
+        {
+            _game.Change.DropItem(&quot;Bandages&quot;, spot, 3);
+        }
+    }, untilWorldLeft: true);
+});</code></pre>
+<p>Only the host can drop items, so the recipe does nothing for guests. If there is no free spot near the player, nothing is dropped until the next time.</p>
+<h2 id="i-want-to-warn-the-player-when-a-tripod-comes-near">I want to warn the player when a tripod comes near</h2>
+<p>This recipe looks once a second for a living tripod within 200 metres. It warns once, and again only after no tripod was near.</p>
+<pre tabindex="0"><code>var wasNear = false;
+_game.Timers.Every(1, () =&gt;
+{
+    var me = _game.Players.Local;
+    var isNear = me is not null &amp;&amp; _game.Tripods.Nearest(me.Position, within: 200f) is not null;
+    if (isNear &amp;&amp; !wasNear)
+    {
+        _game.Overlay.Toast(&quot;A tripod is near.&quot;);
+    }
+
+    wasNear = isNear;
+});</code></pre>
+<p>Each player needs the mod to see the warning. Once a second is enough here, so do not do this in every frame.</p>
+<h2 id="i-want-to-sound-a-siren-where-a-tripod-arrives">I want to sound a siren where a tripod arrives</h2>
+<p>The siren starts when the storm gathers and stops when the tripod stands. <code>siren.ogg</code> is in the <code>Assets</code> folder of your mod.</p>
+<pre tabindex="0"><code>var file = _game.Assets.ResolveModuleAssetPath(ModInfo.Id, &quot;siren.ogg&quot;);
+IRhPlayingSound? siren = null;
+_game.Events.Subscribe&lt;TripodArrivalEvent&gt;(e =&gt;
+{
+    if (e.Stage is RhArrivalStage.Storm or RhArrivalStage.Risen)
+    {
+        siren?.Stop();
+        siren = null;
+    }
+
+    if (e.Stage == RhArrivalStage.Storm)
+    {
+        siren = _game.Sound.PlayAt(file, e.Place, reach: 400f, loop: true).Value;
+    }
+});</code></pre>
+<p>There is only one siren at a time: with several arrivals it moves to the newest one, and it stops when any of them has risen.</p>
+<h2 id="i-want-to-count-the-tripods-that-died">I want to count the tripods that died</h2>
+<p>The number is a setting, so it is still there after the game was closed. <code>_deadTripods</code> is a field of the type <code>RhSetting&lt;int&gt;</code>, which you make first, as shown in <a href="/openrh/settings-and-pages/">Settings and pages</a>.</p>
+<pre tabindex="0"><code>_game.Events.Subscribe&lt;TripodDiedEvent&gt;(_ =&gt; _deadTripods.Value++);
+
+_game.Overlay.AddPage(ModInfo.Id, &quot;Tripods&quot;)
+    .Section(&quot;Tripods&quot;)
+    .Text(() =&gt; $&quot;Tripods that died: {_deadTripods.Value}&quot;);</code></pre>
+<p>It counts every tripod that died, no matter who or what destroyed it. Each computer with the mod keeps its own number.</p>
+<h2 id="i-want-to-call-a-vehicle-with-a-key">I want to call a vehicle with a key</h2>
+<p>This recipe goes into <code>OnUpdate</code>, not into <code>OnInitialize</code>. The setting <code>_key</code> and the method <code>WasPressed</code> are explained in <a href="/openrh/settings-and-pages/">Settings and pages</a>.</p>
+<pre tabindex="0"><code>if (!_game.Overlay.IsOpen &amp;&amp; WasPressed(_key.Value) &amp;&amp; _game.Players.View is { } view)
+{
+    if (_game.World.FreeSpot(view.Ahead(15f), size: 6f) is not { } spot)
+    {
+        _game.Overlay.Toast(&quot;There is no room for a car here.&quot;);
+    }
+    else if (_game.Change.SpawnVehicle(&quot;car&quot;, spot).Problem is { } problem)
+    {
+        _game.Overlay.Toast(problem);
+    }
+}</code></pre>
+<p>Only the host can call a vehicle; if it does not work, the player sees a message that says why. <code>FreeSpot</code> is slow, so ask for it only after the key was pressed.</p>
+<h2 id="i-want-to-let-a-storm-come-up-before-each-arrival">I want to let a storm come up before each arrival</h2>
+<p>Heavy rain starts when the arrival begins. When the tripod stands, the game decides about the weather again.</p>
+<pre tabindex="0"><code>_game.Events.Subscribe&lt;TripodArrivalEvent&gt;(e =&gt;
+{
+    if (!_game.Session.IsHost) return;
+
+    if (e.Stage == RhArrivalStage.Storm)
+    {
+        _game.Change.SetPrecipitation(RhPrecipitation.HeavyRain);
+    }
+    else if (e.Stage == RhArrivalStage.Risen)
+    {
+        _game.Change.SetWeatherAutomatic();
+    }
+});</code></pre>
+<p>Only the host can change the weather, and it changes for everybody. With several arrivals at once, the weather is automatic again as soon as the first tripod stands.</p>
+<h2 id="i-want-to-welcome-everybody-who-joins">I want to welcome everybody who joins</h2>
+<p>This recipe writes a line in the chat when somebody joins. The event comes when the name of the player is known.</p>
+<pre tabindex="0"><code>_game.Events.Subscribe&lt;PlayerJoinedEvent&gt;(e =&gt;
+{
+    if (_game.Session.IsHost)
+    {
+        _game.Say.ToEveryone($&quot;Welcome, {e.Player.Name}!&quot;);
+    }
+});</code></pre>
+<p>Only the host can write to everybody, and players without OpenRH see the line too. A line can have at most 200 characters.</p>
+<h2 id="i-want-to-play-a-heartbeat-while-the-player-is-badly-hurt">I want to play a heartbeat while the player is badly hurt</h2>
+<p>The sound starts when the player is hurt and has less than 25 health left. It stops when the player is above 40 percent again, dies or leaves the world.</p>
+<pre tabindex="0"><code>var file = _game.Assets.ResolveModuleAssetPath(ModInfo.Id, &quot;heartbeat.ogg&quot;);
+IRhPlayingSound? heartbeat = null;
+void StopHeartbeat()
+{
+    heartbeat?.Stop();
+    heartbeat = null;
+}
+
+_game.Events.Subscribe&lt;PlayerHurtEvent&gt;(e =&gt;
+{
+    if (e.Health is &gt; 0f and &lt; 25f &amp;&amp; heartbeat is null)
+        heartbeat = _game.Sound.Play(file, 0.7f, loop: true).Value;
+});
+_game.Events.Subscribe&lt;PlayerDiedEvent&gt;(_ =&gt; StopHeartbeat());
+_game.Events.Subscribe&lt;WorldLeftEvent&gt;(_ =&gt; StopHeartbeat());
+_game.Timers.Every(1, () =&gt;
+{
+    if (_game.Players.Local?.Health &gt; 0.4f) StopHeartbeat();
+});</code></pre>
+<p>The health in the event usually goes up to 100, but <code>Players.Local.Health</code> goes from 0 to 1. Only the player at this computer hears the sound.</p>
+<h2 id="i-want-to-offer-a-button-that-only-works-for-the-host">I want to offer a button that only works for the host</h2>
+<p>This recipe adds a page with a button that sets the time to noon. When the player cannot change the world, the button is off and the page says why.</p>
+<pre tabindex="0"><code>_game.Overlay.AddPage(ModInfo.Id, &quot;Time&quot;)
+    .Section(&quot;Time&quot;)
+    .Button(&quot;Make it noon&quot;, () =&gt;
+    {
+        if (_game.Change.SetHour(12f).Problem is { } problem)
+        {
+            _game.Overlay.Toast(problem);
+        }
+    }, disabledReason: () =&gt; _game.Change.Problem);</code></pre>
+<p><code>_game.Change.Problem</code> is null when the player can change the world, and then the button works. The new time counts for everybody, also for guests.</p>
+<h2 id="i-want-to-do-something-with-the-game-s-own-object-of-a-tripod">I want to do something with the game&#x27;s own object of a tripod</h2>
+<p><code>Component</code> is the game&#x27;s own object, for things that the toolbox does not offer. This recipe makes all lights of a tripod red; it needs <code>using Il2Cpp;</code> at the top of the file.</p>
+<pre tabindex="0"><code>_game.Events.Subscribe&lt;TripodAppearedEvent&gt;(e =&gt;
+{
+    if (e.Tripod.Component is TripodAIController controller &amp;&amp; controller != null)
+    {
+        foreach (var light in controller.GetComponentsInChildren&lt;UnityEngine.Light&gt;(true))
+        {
+            light.color = UnityEngine.Color.red;
+        }
+    }
+});</code></pre>
+<p>This only changes how the tripod looks, and each player only sees it with the mod. Check the game&#x27;s objects with <code>!= null</code>, because they may be gone a moment later, and the game may set the color again.</p>
+<h2 id="i-want-to-do-slow-work-without-a-hitch">I want to do slow work without a hitch</h2>
+<p><code>Task.Run</code> does the work beside the game, so the game does not stop while a big file is read. <code>path</code> is the full path of your file, and <code>_log</code> is the logger of your mod.</p>
+<pre tabindex="0"><code>Task.Run(() =&gt;
+{
+    try
+    {
+        var lines = File.ReadAllLines(path);
+        _game.Timers.NextFrame(() =&gt; _game.Overlay.Toast($&quot;The file has {lines.Length} lines.&quot;));
+    }
+    catch (Exception error)
+    {
+        _game.Timers.NextFrame(() =&gt; _log.Error($&quot;The file could not be read: {error}&quot;));
+    }
+});</code></pre>
+<p>Inside <code>Task.Run</code>, do not use the game or the toolbox, except <code>Timers.NextFrame</code>, which brings you back to the game. Keep the <code>try</code> and <code>catch</code>, because without them an error in the task is not shown anywhere.</p>
+<p class="guide-next">Next: <a href="/openrh/sounds-and-pictures/">Sounds, pictures and files</a></p>
+    </article>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="wordmark" href="/">REDLINE</a>
+      <p class="footer-note">A community project made by @framptonbtw. Not made by or linked to FlipSwitch Games or Paramount. Game names belong to their owners.</p>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/mods/">Mods</a>
+      <a href="/creators/">Creators</a>
+      <a href="/download/">Download</a>
+      <a href="https://github.com/JoshuaFramptonUnofficial/redline" rel="noopener">GitHub</a>
+    </nav>
+    <nav class="footer-links" aria-label="Legal">
+      <a href="/terms/">Terms of use</a>
+      <a href="/privacy/">Privacy policy</a>
+      <a href="/creators/terms/">Creator terms</a>
+      <a href="/dmca/">Copyright &amp; DMCA</a>
+    </nav>
+    <div class="footer-contact">
+      <p>Copyright and takedowns: <a href="mailto:dmca@wotwmods.download">dmca@wotwmods.download</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
