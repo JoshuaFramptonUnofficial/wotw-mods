@@ -209,6 +209,19 @@ def download_control(mod, rel, size=""):
             f'<div class="dl-list">{"".join(items)}</div></details>')
 
 
+def openrh_dialog(site, mod):
+    """Asked before the plain download (assets/js/mods.js fills in the file). Without JavaScript the file just downloads."""
+    name = t(mod["name"])
+    link = t(site.data["deepLink"] + mod.get("redlineId", mod["id"]))
+    return (f'<dialog class="ask" id="openrh-{mod["id"]}" aria-labelledby="openrh-{mod["id"]}-title">'
+            f'<h2 class="ask-title" id="openrh-{mod["id"]}-title">Runs better with OpenRH</h2>'
+            f'<p>{name} works on its own, but some of its features need OpenRH. Redline installs both for you.</p>'
+            f'<div class="ask-buttons"><a class="btn btn-red" href="/download/">Get Redline</a>'
+            f'<a class="btn btn-plain" href="{link}">I have Redline</a></div>'
+            f'<p class="ask-other"><a href="/download/" data-ask-file>Download without OpenRH</a>'
+            f'<button type="button" data-ask-close>Cancel</button></p></dialog>')
+
+
 def source_button(mod, size=""):
     url = mod.get("sourceUrl")
     if not url:
@@ -221,7 +234,10 @@ def source_button(mod, size=""):
 def actions(site, mod, rel, open_cls, size="", show_source=False):
     parts = [open_button(site, mod, open_cls + (f" {size}" if size else ""))]
     if mod["kind"] == "mod" and not mod.get("openOnly"):
-        parts.append(download_control(mod, rel, size))
+        control = download_control(mod, rel, size)
+        if mod.get("betterWithOpenrh") and files_of(rel):
+            control = f'<span class="ask-first" data-ask="openrh-{mod["id"]}">{control}</span>{openrh_dialog(site, mod)}'
+        parts.append(control)
     else:
         needs = f' {t(mod["needsRedline"])} or newer' if mod.get("needsRedline") else ""
         parts.append(f'<span class="via-redline">Installs through Redline{needs}</span>')
@@ -380,7 +396,8 @@ def mod_page(site, mod):
 
     get = (f'<div class="mod-get">'
            f'<div class="get-box" id="download">{actions(site, mod, rel, "btn-red", "btn-lg", show_source=True)}'
-           f'<p class="get-note">In Redline it installs in one click and keeps itself up to date.</p></div></div>')
+           f'<p class="get-note">In Redline it installs in one click and keeps itself up to date.'
+           f'{" It runs better with OpenRH, and Redline can add that too." if mod.get("betterWithOpenrh") else ""}</p></div></div>')
 
     blocks = [f'<section class="mod-block"><h2 class="block-title">What\'s new</h2>{changes_html(rel.get("changes"), 3)}</section>']
     parts_block = pack_parts_html(mod)

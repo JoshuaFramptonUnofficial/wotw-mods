@@ -20,6 +20,21 @@
     });
   });
 
+  // A mod that runs better with OpenRH: say so before the plain download starts.
+  document.querySelectorAll("[data-ask]").forEach(box => {
+    const dialog = document.getElementById(box.dataset.ask);
+    if (!dialog || typeof dialog.showModal !== "function") return;
+    const file = dialog.querySelector("[data-ask-file]");
+    box.querySelectorAll("a[href]").forEach(link => link.addEventListener("click", event => {
+      event.preventDefault();
+      file.href = link.href;
+      dialog.showModal();
+    }));
+    dialog.querySelector("[data-ask-close]").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+    file.addEventListener("click", () => dialog.close());
+  });
+
   // The video loads from YouTube only after a click. Without JavaScript the link opens youtube.com.
   document.querySelectorAll("a[data-youtube]").forEach(link => {
     link.addEventListener("click", event => {

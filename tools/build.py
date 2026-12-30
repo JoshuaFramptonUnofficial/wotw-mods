@@ -209,6 +209,30 @@ def resolve_pack_parts(listing, listings):
     return out
 
 
+OPENRH_ID = "openrh"
+
+
+def better_with_openrh(listing, listings):
+    """True when the creator recommends OpenRH with this listing, or something that needs OpenRH: the same
+    rule as the launcher's (planRecommendedWith in its catalogue/dependencies.ts)."""
+    def whole(start):
+        """Everything `start` requires, itself included; None when a part is not in the catalogue."""
+        seen, queue = set(), [start]
+        while queue:
+            key = queue.pop()
+            if key in seen:
+                continue
+            if key not in listings:
+                return None
+            seen.add(key)
+            queue += [d.get("listingId") for d in listings[key].get("dependencies") or [] if d.get("required") is True]
+        return seen
+    if listing.get("kind") != "mod":
+        return False
+    return any(OPENRH_ID in (whole(d.get("listingId")) or ())
+               for d in listing.get("dependencies") or [] if d.get("required") is not True)
+
+
 def generated_mod(listing, listings=None):
     """The mod for a catalogue listing with no editorial file: the catalogue's own words and pictures,
     installed through Redline only."""
@@ -236,6 +260,8 @@ def generated_mod(listing, listings=None):
         out["sourceUrl"] = listing["sourceUrl"]
     if listing.get("needsRedline"):
         out["needsRedline"] = listing["needsRedline"]
+    if better_with_openrh(listing, listings or {}):
+        out["betterWithOpenrh"] = True
     parts = resolve_pack_parts(listing, listings or {})
     if parts:
         out["parts"] = parts
@@ -270,6 +296,8 @@ def merge_mods(catalogue, editorial_mods):
             mod["sourceUrl"] = source_url
         if listing.get("needsRedline"):
             mod["needsRedline"] = listing["needsRedline"]
+        if better_with_openrh(listing, listings):
+            mod["betterWithOpenrh"] = True
         parts = resolve_pack_parts(listing, listings)
         if parts:
             mod["parts"] = parts
