@@ -343,6 +343,25 @@ class SourceUrlTests(unittest.TestCase):
             with self.subTest(bad):
                 self.assertRaises(ValueError, sync.normalise, broken)
 
+    def test_needs_redline_is_kept_checked_and_shown(self):
+        cat = catalogue()
+        cat["listings"][1]["needsRedline"] = "0.4.0"
+        mods, _ = build.merge_mods(cat, editorial())
+        by_id = {m["id"]: m for m in mods}
+        self.assertEqual(by_id["acme-beta"]["needsRedline"], "0.4.0")
+        self.assertNotIn("needsRedline", by_id["alpha"])
+        site = type("FakeSite", (), {"data": {"deepLink": "redline://mod/"}})()
+        _, body = mods_pages.mod_page(site, by_id["acme-beta"])
+        self.assertIn("Installs through Redline 0.4.0 or newer", body)
+
+        listing = {"id": "acme.loader", "title": "Loader", "creator": "Ace", "kind": "overlay", "category": "tool",
+                   "description": "Loads.", "needsRedline": "0.4.0",
+                   "versions": [{"version": "1.0.0", "date": "2026-12-24", "gameBuild": 1, "notes": ""}]}
+        payload = {"schemaVersion": 1, "number": 21, "generatedAt": "2026-12-24T00:00:00Z", "listings": [listing]}
+        self.assertEqual(sync.normalise(payload)["listings"][0]["needsRedline"], "0.4.0")
+        listing["needsRedline"] = "newest"
+        self.assertRaises(ValueError, sync.normalise, payload)
+
     def test_merge_and_mod_page_render_source_code_link_with_editorial_override(self):
         cat = catalogue()
         cat["listings"][0]["sourceUrl"] = "https://github.com/acme/alpha"

@@ -223,7 +223,8 @@ def actions(site, mod, rel, open_cls, size="", show_source=False):
     if mod["kind"] == "mod" and not mod.get("openOnly"):
         parts.append(download_control(mod, rel, size))
     else:
-        parts.append('<span class="via-redline">Installs through Redline</span>')
+        needs = f' {t(mod["needsRedline"])} or newer' if mod.get("needsRedline") else ""
+        parts.append(f'<span class="via-redline">Installs through Redline{needs}</span>')
     if show_source and mod.get("sourceUrl"):
         parts.append(source_button(mod, size))
     return f'<div class="mod-actions">{"".join(parts)}</div>{offer(mod)}'

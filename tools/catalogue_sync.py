@@ -438,6 +438,11 @@ def normalise_listing(raw):
     }
     if source_url:
         out["sourceUrl"] = source_url
+    needs_redline = _text(raw.get("needsRedline"), f"{where}: needsRedline")
+    if needs_redline is not None:
+        if not re.fullmatch(r"[0-9]{1,4}(\.[0-9]{1,4}){2}", needs_redline):
+            raise ValueError(f"{where}: needsRedline must be a version like 0.4.0")
+        out["needsRedline"] = needs_redline
     if ordered_labels:
         out["labels"] = ordered_labels
     return out
