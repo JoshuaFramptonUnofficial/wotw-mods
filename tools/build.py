@@ -483,6 +483,11 @@ class Site:
                 f'<div class="wide"><dt>SHA-256</dt><dd><code data-dlx-sha>{esc(rel["sha256"])}</code> '
                 f'<button class="sha" type="button" data-copy="{esc(rel["sha256"])}" data-dlx-copy>{icon("copy", 14)} Copy</button></dd></div></dl>')
 
+    def block_countdown(self):
+        """The launch countdown of 05 Revive: Reborn 3.0.0 (src/countdown.html). Out after the release: take this block off the pages."""
+        return ('<link rel="stylesheet" href="/assets/css/countdown.css"><script src="/assets/js/countdown.js" defer></script>'
+                + (SRC / "countdown.html").read_text(encoding="utf-8"))
+
     def block_film_strip(self):
         by_id = {m["id"]: m for m in self.mods}
         tiles = []

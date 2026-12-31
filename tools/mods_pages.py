@@ -326,6 +326,7 @@ def list_page(site, mods):
         '<h1 class="display compact"><span class="d-line">Every mod,</span><span class="d-italic">one click.</span></h1>'
         '<p class="sub">Get them in Redline with one click, and they keep themselves up to date.</p>'
         '</div></section>'
+        + site.block_countdown() +
         '<section class="mods-section"><div class="wrap">'
         '<aside class="redline-banner"><p><span class="wordmark banner-mark">REDLINE</span>'
         '<span>Easier in Redline: one click, and it updates itself.</span></p>'
