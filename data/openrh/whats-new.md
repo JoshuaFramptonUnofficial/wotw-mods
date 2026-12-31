@@ -4,6 +4,12 @@ What changed for people who make mods, newest first.
 
 **The promise:** until version 1.0, something you can use is only removed after at least one version in which it was marked as going away. Your editor then underlines it and says what to use instead.
 
+## 0.4.1
+
+- Nothing changes for your mods.
+- For players: the first start now downloads Unity's own libraries (4.3 MB), which used to be in the package, so it needs the internet.
+- Checked with game build 27792949.
+
 ## 0.4.0
 
 The first SDK.

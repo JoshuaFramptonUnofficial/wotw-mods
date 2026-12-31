@@ -1,6 +1,6 @@
 # API reference
 
-Everything in `OpenRH.API`, version 0.4.0. This page is made from the code, and your editor shows the same descriptions. To learn how the parts work together, read the guides first.
+Everything in `OpenRH.API`, version 0.4.1. This page is made from the code, and your editor shows the same descriptions. To learn how the parts work together, read the guides first.
 
 ## OpenRH.API
 

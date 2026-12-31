@@ -1,8 +1,42 @@
 {
-  "number": 74,
-  "generatedAt": "2026-12-31T03:11:55Z",
-  "fetchedAt": "2026-12-31T08:41:21Z",
+  "number": 76,
+  "generatedAt": "2026-12-31T16:44:19Z",
+  "fetchedAt": "2026-12-31T16:46:46Z",
   "listings": [
+    {
+      "id": "frampton.military-pack",
+      "title": "Military Pack: F-18",
+      "creator": "Frampton!",
+      "kind": "overlay",
+      "category": "overlay",
+      "description": "An F-18 you can fly. Spawn it from the OpenRH menu, or find one beside the road south of the military base.\n\n- Missiles, a cannon and lock-on for tripods and vehicles\n- Take-off, landing and ejecting, with mouse, keyboard or gamepad\n- Speed, handling, weapons and keys can all be changed in the OpenRH menu\n- In multiplayer only the host can spawn and fly it\n\nNeeds OpenRH. If you have the old military mod, remove it first.\n\nCredits: the original mod is by Slythixx, under the Apache License 2.0. This is a changed version for OpenRH, repaired and kept up by Frampton!.",
+      "license": "Apache-2.0",
+      "donationLink": null,
+      "pictures": [
+        "https://files.wotwmods.download/pics/frampton.military-pack/1.webp",
+        "https://files.wotwmods.download/pics/frampton.military-pack/2.webp",
+        "https://files.wotwmods.download/pics/frampton.military-pack/3.webp"
+      ],
+      "video": null,
+      "dependencies": [
+        {
+          "listingId": "openrh",
+          "required": true
+        }
+      ],
+      "parts": [],
+      "versions": [
+        {
+          "version": "2.0.4",
+          "date": "2026-12-31",
+          "gameBuild": 27811215,
+          "notes": "First version for OpenRH.",
+          "pulled": null,
+          "notWorkingOn": []
+        }
+      ],
+      "needsRedline": "0.4.0"
+    },
     {
       "id": "kybercrow.birds-eye-view",
       "title": "Bird's Eye View",
@@ -133,7 +167,7 @@
       "creator": "Frampton!",
       "kind": "overlay",
       "category": "overlay",
-      "description": "Some mods need more than the game's own mod tools allow. OpenRH loads them, gives them a settings page you open in the game, and switches off a change that no longer fits after a game update instead of letting it crash.\n\n- In-game overlay with settings and keys for your code mods\n- Swap game sounds and add your own loading pictures, no code needed\n- A switch for every code mod\n- A terminal in Redline that shows what is loading\n\nThe first start takes a few minutes while it reads the game, and again after a game update. Making mods? The SDK has guides and working examples.\n\nOpenRH is built on MelonLoader. Switch off any other MelonLoader first. Needs Redline 0.4.0 or newer.",
+      "description": "Some mods need more than the game's own mod tools allow. OpenRH loads them, gives them a settings page you open in the game, and switches off a change that no longer fits after a game update instead of letting it crash.\n\n- In-game overlay with settings and keys for your code mods\n- Swap game sounds and add your own loading pictures, no code needed\n- A switch for every code mod\n- A terminal in Redline that shows what is loading\n\nStay online for the first start. It takes a few minutes while it reads the game, and again after a game update. Making mods? The SDK has guides and working examples.\n\nOpenRH is built on MelonLoader. Switch off any other MelonLoader first. Needs Redline 0.4.0 or newer.",
       "license": "GPL-3.0",
       "donationLink": null,
       "pictures": [
@@ -151,6 +185,14 @@
           "date": "2026-12-30",
           "gameBuild": 27748924,
           "notes": "The first public version: the loader, the in-game overlay, and the toolbox and events for mod makers.",
+          "pulled": "removed",
+          "notWorkingOn": []
+        },
+        {
+          "version": "0.4.1",
+          "date": "2026-12-31",
+          "gameBuild": 27811215,
+          "notes": "Tried on the newest game build. The first start now downloads Unity's own files (4.3 MB), so stay online for it.",
           "pulled": null,
           "notWorkingOn": []
         }
@@ -184,67 +226,6 @@
           "notes": "The official ReShade 6.9.0 add-on build, 64-bit (ReShade64.dll from the official installer, installed as dxgi.dll). Redline also sets ReShade's shader and texture folders in ReShade.ini.",
           "pulled": null,
           "notWorkingOn": []
-        }
-      ]
-    },
-    {
-      "id": "slythixx.melonloader",
-      "title": "MelonLoader",
-      "creator": "Slythixx",
-      "kind": "overlay",
-      "category": "overlay",
-      "description": "MelonLoader, the mod loader that Slythixx's mods for The War of the Worlds: Red Horizon need. Mods that use it, such as the Military expansion pack, list it as a requirement, so Redline offers it with them.\n\nCredits: packed for this game by Slythixx. MelonLoader is by Lava Gang and its contributors, under the Apache License 2.0 (its licence file is in the download).",
-      "license": "Apache-2.0",
-      "donationLink": null,
-      "pictures": [
-        "https://files.wotwmods.download/pics/slythixx.melonloader/1.webp"
-      ],
-      "video": null,
-      "dependencies": [],
-      "parts": [],
-      "versions": [
-        {
-          "version": "0.7.3-",
-          "date": "2026-12-18",
-          "gameBuild": 27459165,
-          "notes": "Works on game version 0.9.4M",
-          "pulled": null,
-          "notWorkingOn": []
-        }
-      ]
-    },
-    {
-      "id": "slythixx.military-expansion-pack",
-      "title": "Military expansion pack",
-      "creator": "Slythixx",
-      "kind": "overlay",
-      "category": "overlay",
-      "description": "This pack adds more vehicles to the game to play with. MelonLoader is required to load my mods.\n\nCredits: I used AI to create the mods and work with AI to correct Bugs an instruct it if something about a mod is off until it gets it just the way I want.",
-      "license": "Apache-2.0",
-      "donationLink": null,
-      "pictures": [
-        "https://files.wotwmods.download/pics/slythixx.military-expansion-pack/1.webp",
-        "https://files.wotwmods.download/pics/slythixx.military-expansion-pack/2.webp",
-        "https://files.wotwmods.download/pics/slythixx.military-expansion-pack/3.webp"
-      ],
-      "video": null,
-      "dependencies": [
-        {
-          "listingId": "slythixx.melonloader",
-          "required": true
-        }
-      ],
-      "parts": [],
-      "versions": [
-        {
-          "version": "1.0.0-",
-          "date": "2026-12-18",
-          "gameBuild": 27459165,
-          "notes": "Working on game version 0.9.4M",
-          "pulled": null,
-          "notWorkingOn": [
-            27655002
-          ]
         }
       ]
     },
