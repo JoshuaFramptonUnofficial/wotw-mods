@@ -318,8 +318,8 @@ class CreatorTests(unittest.TestCase):
         self.assertEqual(build.creator_line({"creator": "A", "coOwners": ["B"]}), "A & B")
         self.assertEqual(build.creator_line({"creator": "A", "coOwners": ["B", "C"]}), "A, B & C")
         self.assertEqual(mods_pages.creators_html({"creators": ["Ace", "<Bex>"]}),
-                         "Creators: <strong>Ace</strong> &amp; <strong>&lt;Bex&gt;</strong>")
-        self.assertEqual(mods_pages.creators_html({"creator": "Ace"}), "Creator: <strong>Ace</strong>")
+                         "<strong>Ace</strong> &amp; <strong>&lt;Bex&gt;</strong>")
+        self.assertEqual(mods_pages.creators_html({"creator": "Ace"}), "<strong>Ace</strong>")
 
 
 class SourceUrlTests(unittest.TestCase):

@@ -379,12 +379,12 @@ def lightbox():
 
 
 def creators_html(mod):
-    """"Creators: Frampton! & ZTMY", each name in bold."""
+    """"Frampton! & ZTMY", each name in bold."""
     names = [name for name in mod.get("creators") or [mod.get("creator", "")] if name]
     if not names:
         return ""
     *first, last = [f"<strong>{t(name)}</strong>" for name in names]
-    return f'Creators: {", ".join(first)} &amp; {last}' if first else f"Creator: {last}"
+    return f'{", ".join(first)} &amp; {last}' if first else last
 
 
 def mod_page(site, mod):
