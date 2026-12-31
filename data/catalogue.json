@@ -1,7 +1,7 @@
 {
-  "number": 72,
-  "generatedAt": "2026-12-30T21:15:36Z",
-  "fetchedAt": "2026-12-30T21:29:36Z",
+  "number": 74,
+  "generatedAt": "2026-12-31T03:11:55Z",
+  "fetchedAt": "2026-12-31T08:41:21Z",
   "listings": [
     {
       "id": "kybercrow.birds-eye-view",
@@ -63,9 +63,6 @@
           "pulled": null,
           "notWorkingOn": []
         }
-      ],
-      "labels": [
-        "featured"
       ]
     },
     {
@@ -159,7 +156,10 @@
         }
       ],
       "sourceUrl": "https://github.com/JoshuaFramptonUnofficial/openrh",
-      "needsRedline": "0.4.0"
+      "needsRedline": "0.4.0",
+      "labels": [
+        "featured"
+      ]
     },
     {
       "id": "reshade",
