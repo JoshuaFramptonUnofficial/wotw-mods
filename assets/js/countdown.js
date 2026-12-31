@@ -3,7 +3,7 @@
    For testing, only on localhost: ?countdown=SECONDS (0 to 28800) sets the time left and opens the card. */
 (function () {
   "use strict";
-  var LAUNCH = Date.UTC(2027, 0, 1, 2, 0, 0), SPAN = 28800, MAX_SCALE = 1.5, MIN_SCALE = .55, SLOW = 22;
+  var LAUNCH = Date.UTC(2027, 0, 1, 1, 0, 0), SPAN = 28800, MAX_SCALE = 1.5, MIN_SCALE = .55, SLOW = 22;
   var root = document.getElementById("countdown");
   if (!root) { return; }
   var $ = function (s) { return root.querySelector(s); };
@@ -17,7 +17,7 @@
 
   /* ---------- the clock ---------- */
   var local = new Date(LAUNCH);
-  var uk = "02:00 UK time";
+  var uk = "01:00 UK time";
   try {
     var there = new Intl.DateTimeFormat(undefined, { weekday: "long", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }).format(local);
     when.textContent = there + (local.getTimezoneOffset() === 0 ? "" : " for you, " + uk);
