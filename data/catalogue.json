@@ -1,19 +1,22 @@
 {
-  "number": 76,
-  "generatedAt": "2026-12-31T16:44:19Z",
-  "fetchedAt": "2026-12-31T16:46:46Z",
+  "number": 77,
+  "generatedAt": "2026-12-31T19:07:32Z",
+  "fetchedAt": "2026-12-31T19:08:44Z",
   "listings": [
     {
       "id": "frampton.military-pack",
-      "title": "Military Pack: F-18",
+      "title": "Military Pack",
       "creator": "Frampton!",
       "kind": "overlay",
       "category": "overlay",
-      "description": "An F-18 you can fly. Spawn it from the OpenRH menu, or find one beside the road south of the military base.\n\n- Missiles, a cannon and lock-on for tripods and vehicles\n- Take-off, landing and ejecting, with mouse, keyboard or gamepad\n- Speed, handling, weapons and keys can all be changed in the OpenRH menu\n- In multiplayer only the host can spawn and fly it\n\nNeeds OpenRH. If you have the old military mod, remove it first.\n\nCredits: the original mod is by Slythixx, under the Apache License 2.0. This is a changed version for OpenRH, repaired and kept up by Frampton!.",
+      "description": "Four tanks to drive and an F-18 to fly: the T95, L3/33, IS-7 and STRV 103-0. Spawn them from the OpenRH menu, or find them parked at the military base.\n\n- Lock on to tripods and vehicles\n- Missiles and a cannon on the jet, with take-off, landing and ejecting\n- Speed, handling, weapons and keys can all be changed in the OpenRH menu\n- In multiplayer only the host can spawn them, and only the host can fly the jets\n\nNeeds OpenRH. If you have the old military mod, remove it first.\n\nCredits: the original mods, tank models included, are by Slythixx, under the Apache License 2.0. This is a changed version for OpenRH, repaired and kept up by Frampton!. The tank pictures are renders of the models.",
       "license": "Apache-2.0",
       "donationLink": null,
       "pictures": [
+        "https://files.wotwmods.download/pics/frampton.military-pack/4.webp",
         "https://files.wotwmods.download/pics/frampton.military-pack/1.webp",
+        "https://files.wotwmods.download/pics/frampton.military-pack/5.webp",
+        "https://files.wotwmods.download/pics/frampton.military-pack/6.webp",
         "https://files.wotwmods.download/pics/frampton.military-pack/2.webp",
         "https://files.wotwmods.download/pics/frampton.military-pack/3.webp"
       ],
@@ -31,6 +34,14 @@
           "date": "2026-12-31",
           "gameBuild": 27811215,
           "notes": "First version for OpenRH.",
+          "pulled": null,
+          "notWorkingOn": []
+        },
+        {
+          "version": "2.0.5",
+          "date": "2026-12-31",
+          "gameBuild": 27811215,
+          "notes": "The four tanks are back: T95, L3/33, IS-7 and STRV 103-0.",
           "pulled": null,
           "notWorkingOn": []
         }
