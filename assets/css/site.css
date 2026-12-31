@@ -41,6 +41,7 @@ p a:hover, .footer-note a:hover { text-decoration-color: var(--text); }
 .section-title::after { content: ""; position: absolute; left: 0; bottom: 0; width: 24px; height: 3px; background: var(--red); }
 .section-lede { max-width: 620px; margin: -20px 0 48px; font-size: 18px; color: var(--second); }
 .mod-name { margin: 0; font: 600 28px/1.2 var(--reading); letter-spacing: -.02em; }
+.mod-meta strong { color: var(--text); font-weight: 600; }
 .mod-meta { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 6px 0 0; color: var(--second); font-size: 15px; }
 
 /* ---- buttons ---- */

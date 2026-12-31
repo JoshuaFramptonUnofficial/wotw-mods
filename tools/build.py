@@ -233,6 +233,18 @@ def better_with_openrh(listing, listings):
                for d in listing.get("dependencies") or [] if d.get("required") is not True)
 
 
+def creator_names(listing):
+    """Everybody who made it: the owner first, then the co-owners in the order they were set."""
+    owner = listing.get("creator", "")
+    return [owner, *(name for name in listing.get("coOwners") or [] if name != owner)]
+
+
+def creator_line(listing):
+    """The names as one line: "A", "A & B", "A, B & C"."""
+    *first, last = creator_names(listing)
+    return f'{", ".join(first)} & {last}' if first else last
+
+
 def generated_mod(listing, listings=None):
     """The mod for a catalogue listing with no editorial file: the catalogue's own words and pictures,
     installed through Redline only."""
@@ -244,7 +256,8 @@ def generated_mod(listing, listings=None):
         "id": slug_from_id(listing_id),
         "redlineId": listing_id,
         "name": name,
-        "creator": listing.get("creator", ""),
+        "creator": creator_line(listing),
+        "creators": creator_names(listing),
         "kind": listing.get("kind", "mod"),
         "generated": True,
         "openOnly": True,
@@ -285,7 +298,8 @@ def merge_mods(catalogue, editorial_mods):
         mod.update({
             "redlineId": listing.get("id"),
             "name": listing.get("title") or editorial.get("name", ""),
-            "creator": listing.get("creator", ""),
+            "creator": creator_line(listing),
+            "creators": creator_names(listing),
             "kind": listing.get("kind") or editorial.get("kind", "mod"),
             "generated": False,
             "labels": listing_labels(listing),

@@ -312,6 +312,16 @@ class PackPartAttributionTests(unittest.TestCase):
         self.assertNotIn("by creator a", body.lower())
 
 
+class CreatorTests(unittest.TestCase):
+    def test_line_and_page_name_everybody(self):
+        self.assertEqual(build.creator_line({"creator": "A"}), "A")
+        self.assertEqual(build.creator_line({"creator": "A", "coOwners": ["B"]}), "A & B")
+        self.assertEqual(build.creator_line({"creator": "A", "coOwners": ["B", "C"]}), "A, B & C")
+        self.assertEqual(mods_pages.creators_html({"creators": ["Ace", "<Bex>"]}),
+                         "Creators: <strong>Ace</strong> &amp; <strong>&lt;Bex&gt;</strong>")
+        self.assertEqual(mods_pages.creators_html({"creator": "Ace"}), "Creator: <strong>Ace</strong>")
+
+
 class SourceUrlTests(unittest.TestCase):
     def test_normalise_passes_through_valid_source_url_and_rejects_disallowed_hosts(self):
         payload = {

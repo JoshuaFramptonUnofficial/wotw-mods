@@ -275,7 +275,7 @@ def pack_parts_html(mod):
     parts = mod.get("parts") or []
     if not parts:
         return ""
-    pack_creator = (mod.get("creator") or "").strip().lower()
+    pack_creator = ((mod.get("creators") or [mod.get("creator")])[0] or "").strip().lower()
     rows = []
     for part in parts:
         title = t(part.get("title") or part.get("modId", ""))
@@ -378,11 +378,20 @@ def lightbox():
             '<figure class="lb-stage"><img alt="" data-lb-img><figcaption data-lb-caption></figcaption></figure></dialog>')
 
 
+def creators_html(mod):
+    """"Creators: Frampton! & ZTMY", each name in bold."""
+    names = [name for name in mod.get("creators") or [mod.get("creator", "")] if name]
+    if not names:
+        return ""
+    *first, last = [f"<strong>{t(name)}</strong>" for name in names]
+    return f'Creators: {", ".join(first)} &amp; {last}' if first else f"Creator: {last}"
+
+
 def mod_page(site, mod):
     rel = mod["releases"][0]
     name = t(mod["name"])
     listing_id = mod.get("redlineId", mod["id"])
-    meta_line = [t(mod.get("creator", "")), f'Version {t(rel["version"])}', date(rel["publishedAt"], mod["id"])]
+    meta_line = [creators_html(mod), f'Version {t(rel["version"])}', date(rel["publishedAt"], mod["id"])]
     if rel.get("platform"):
         meta_line.append(t(rel["platform"]))
     head = (

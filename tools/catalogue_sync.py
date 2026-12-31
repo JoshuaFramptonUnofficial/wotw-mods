@@ -438,6 +438,9 @@ def normalise_listing(raw):
     }
     if source_url:
         out["sourceUrl"] = source_url
+    co_owners = [name for name in (_text(n, f"{where}: coOwners") for n in raw.get("coOwners") or []) if name]
+    if co_owners:
+        out["coOwners"] = co_owners
     needs_redline = _text(raw.get("needsRedline"), f"{where}: needsRedline")
     if needs_redline is not None:
         if not re.fullmatch(r"[0-9]{1,4}(\.[0-9]{1,4}){2}", needs_redline):
