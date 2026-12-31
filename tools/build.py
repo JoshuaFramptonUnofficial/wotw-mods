@@ -632,6 +632,8 @@ class Site:
             current = ' aria-current="page"' if path.startswith(href) and href != "/#faq" else ""
             nav.append(f'<a href="{href}"{current}>{label}</a>')
         context["nav"] = "".join(nav)
+        if path in ("/", "/mods/"):
+            layout = layout.replace('<header class="site-header">', '{{block:countdown}}\n<header class="site-header">')
         page = layout.replace("{{content}}", body)
         page = page.replace("{{nav}}", context["nav"])
         return self.render(page, context)

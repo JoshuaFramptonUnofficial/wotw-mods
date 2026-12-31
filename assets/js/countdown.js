@@ -1,270 +1,195 @@
-/* Launch countdown of 05 Revive: Reborn 3.0.0. The time left is the state of the scene: the ground breaks, the hood comes up,
-   the lamps go on, and in the last minute the tripod stands. The tripod is a picture of the 2.2.3 model by EldeBH, the rest is drawn here.
-   For testing, only on localhost: ?countdown=SECONDS (0 to 28800) sets the time left and opens the card. */
-(function () {
-  "use strict";
-  var LAUNCH = Date.UTC(2027, 0, 1, 1, 0, 0), SPAN = 28800, MAX_SCALE = 1.5, MIN_SCALE = .55, SLOW = 22;
-  var root = document.getElementById("countdown");
-  if (!root) { return; }
-  var $ = function (s) { return root.querySelector(s); };
-  var button = $(".cd-toggle"), scene = $(".cd-scene"), canvas = $(".cd-canvas"), digits = $(".cd-digits"), mini = $(".cd-mini"),
-    line = $(".cd-line"), when = $(".cd-when"), get = $(".cd-get"), sound = $(".cd-sound"), openText = $(".cd-open-text");
-  var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var asked = new URLSearchParams(location.search).get("countdown"), end = LAUNCH;
-  if (asked !== null && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^\d{1,5}$/.test(asked)) { end = Date.now() + Math.min(SPAN, Number(asked)) * 1000; } else { asked = null; }
-  var left = function () { return (end - Date.now()) / 1000; };
-  var isOut = function () { return root.getAttribute("data-released") === "true"; };
-
-  /* ---------- the clock ---------- */
-  var local = new Date(LAUNCH);
-  var uk = "01:00 UK time";
-  try {
-    var there = new Intl.DateTimeFormat(undefined, { weekday: "long", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }).format(local);
-    when.textContent = there + (local.getTimezoneOffset() === 0 ? "" : " for you, " + uk);
-  } catch (e) { when.textContent = "1 January, " + uk; }
-
-  var two = function (n) { return (n < 10 ? "0" : "") + n; }, shown = "";
-  function words(seconds) {
-    if (seconds > 21600) { return "The ground is starting to move"; }
-    if (seconds > 10800) { return "Something is coming up"; }
-    if (seconds > 3600) { return "The ground is breaking"; }
-    if (seconds > 600) { return "The lamps are coming on"; }
-    if (seconds > 60) { return "Almost out"; }
-    return "It is standing up";
+(() => {
+  const root = document.querySelector('#countdown');
+  if (!root) return;
+  const get = selector => root.querySelector(selector);
+  const bar = get('.cd-strip'), mini = get('.cd-mini'), scene = get('dialog');
+  const loop = get('.cd-loop'), film = get('.cd-film'), sound = get('.cd-audio');
+  const time = get('.cd-time'), download = get('.cd-download');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const requested = new URLSearchParams(location.search).get('countdown');
+  const preview = ['localhost', '127.0.0.1'].includes(location.hostname) && /^-?[0-9]{1,5}$/.test(requested);
+  const end = preview ? Date.now() + Number(requested) * 1000 : Date.UTC(2027, 0, 1, 1);
+  const assets = '/assets/video/';
+  let context, thunder, loading;
+  const playing = new Set();
+  function stopThunder() {
+    for (const source of playing) source.stop();
+    playing.clear();
   }
-  function clock() {
-    var s = Math.max(0, Math.ceil(left())), out = isOut(), key = out ? "out" : String(s);
-    if (key === shown) { return; }
-    shown = key;
-    root.classList.toggle("is-final", !out && s > 0 && s <= 10);
-    digits.classList.toggle("is-words", out || s === 0);
-    get.hidden = !out;
-    if (out || s === 0) {
-      digits.textContent = out ? "Out now" : "It's time.";
-      line.textContent = "05 Revive: Reborn 3.0.0";
-      when.textContent = out ? "" : "The download appears here any minute.";
-      mini.textContent = out ? "Out now" : "It's time.";
-      return;
-    }
-    var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, parts = s <= 10 ? [String(s)] : [h ? String(h) : null, h ? two(m) : String(m), two(s % 60)].filter(Boolean);
-    digits.textContent = "";
-    parts.forEach(function (p, i) {
-      if (i) { var c = document.createElement("i"); c.textContent = ":"; digits.appendChild(c); }
-      digits.appendChild(document.createTextNode(p));
+  function enableStorm() {
+    context ??= new AudioContext();
+    context.resume();
+    loading ??= fetch(assets+'strike.wav').then(r => r.arrayBuffer())
+      .then(bytes => context.decodeAudioData(bytes))
+      .then(buffer => { thunder = buffer; nextBolt = 0; })
+      .catch(() => { loading = null; });
+  }
+  let audio = false, released = false, nextCheck = 0, nextBolt = 0, last = '', timer, broken = false;
+  let gesture, slide, revealAt = Infinity;
+  const digits = Array.from('00:00:00', c => {
+    const span = document.createElement('span');
+    if (c === ':') span.className = 'cd-sep';
+    span.setAttribute('aria-hidden', 'true');
+    time.append(span);
+    return span;
+  });
+  function clock(seconds) {
+    const value = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+      .map(n => String(n).padStart(2, '0')).join(':');
+    if (value === last) return;
+    mini.textContent = value;
+    time.setAttribute('aria-label', value);
+    digits.forEach((slot, i) => {
+      if (value[i] === last[i]) return;
+      const old = slot.lastElementChild, fresh = document.createElement('b');
+      fresh.textContent = value[i];
+      slot.replaceChildren(fresh);
+      if (old && scene.open && !reduced.matches && seconds) {
+        slot.prepend(old);
+        old.animate([{opacity:1},{transform:'translateY(-12%)',opacity:0}],250).onfinish = () => old.remove();
+        fresh.animate([{transform:'translateY(12%)',opacity:0},{opacity:1}],250);
+      }
     });
-    mini.textContent = parts.join(":");
-    line.textContent = words(s);
+    last = value;
   }
-
-  /* ---------- the scene ---------- */
-  var VERT = "#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}";
-  var FRAG = `#version 300 es
-precision highp float;
-uniform vec2 uSize, uLook;
-uniform sampler2D uPod;
-uniform float uTime, uHigh, uCrack, uLamp, uEnd, uFlash, uStill;
-out vec4 frag;
-// by eye
-const float STAND = 15.;                       // height of the tripod. uHigh is where its top is
-const float PX = 80.;                          // points of the picture for one unit, picture 520 x 1210
-const vec3 CREAM = vec3(1., .93, .80), BLUE = vec3(.42, .68, 1.), RED = vec3(1., .20, .09);
-const vec3 HAZE = vec3(.042, .066, .086), NIGHT = vec3(.004, .007, .013);
-
-float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 4; i++){ s += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= .5; } return s; }
-
-// the crack: a wandering line and its branches. x: how much light, 0 to 1
-float crack(vec2 p){
-  float reach = mix(13., 26., uCrack), wide = mix(.09, .34, uCrack);
-  float bend = (fbm(p * .35) - .5) * 5. + (noise(p * 1.7) - .5) * .7;
-  float a = abs(p.y + bend * .8), b = abs(p.x * .62 + p.y * .8 + bend * 1.1 - 1.), c = abs(p.x * .7 - p.y * .75 + bend + 1.4);
-  float e = abs(p.x + bend * .4 - .2), near = smoothstep(-1., 3., p.y) * (1. - smoothstep(9., 17., p.y));      // the one that runs towards you
-  float d = min(a, min(b + (1. - uCrack) * .5, c + (1. - uCrack) * .9));
-  float fade = 1. - smoothstep(reach * .3, reach, length(p * vec2(1., 1.6)));
-  return max(smoothstep(wide * fade + .02, 0., d) * fade, smoothstep(mix(.10, .30, uCrack) + .01, 0., e) * near);
-}
-float land(vec2 p){
-  float r = length(p * vec2(.8, 1.)), up = smoothstep(-2., 3., uHigh);
-  return (fbm(p * .5) - .5) * .7 + up * 1.1 * exp(-pow((r - 5.2) * .55, 2.)) * (.5 + fbm(p * 1.3)) - .25 * uCrack * exp(-r * .15);
-}
-vec3 stand(vec3 p){ return p - vec3(sin(uTime * .23) * .05 * uStill, uHigh + sin(uTime * .5) * .04 * uStill, 0.); }
-float map(vec3 p){ return (p.y - land(p.xz)) * .75; }
-vec3 slope(vec3 p){ vec2 e = vec2(.012, 0.); return normalize(vec3(map(p + e.xyy) - map(p - e.xyy), map(p + e.yxy) - map(p - e.yxy), map(p + e.yyx) - map(p - e.yyx))); }
-float beam(vec3 p, vec3 from, vec3 dir, float wide){ vec3 q = p - from; float z = dot(q, dir); if (z < 0.) return 0.; float r = length(q - dir * z), w = .3 + z * wide; return exp(-r * r / (w * w) * 2.2) / (1. + z * z * .012) * smoothstep(0., .5, z); }
-
-vec3 sky(vec3 rd){
-  float y = max(rd.y, 0.), c = fbm(rd.xz / (y + .22) * 1.1 + uTime * .012);
-  vec3 col = mix(HAZE * 1.75, NIGHT, smoothstep(0., .62, y));
-  col += HAZE * 2.6 * exp(-dot(rd.xy - vec2(0., .1), rd.xy - vec2(0., .1)) * 9.);
-  col *= .55 + .9 * c; col += vec3(.5, .62, .8) * uFlash * (.25 + c * c * 1.6) * exp(-y * 1.5);
-  return col + RED * .05 * uCrack * exp(-y * 9.);
-}
-void main(){
-  vec2 uv = (gl_FragCoord.xy * 2. - uSize) / uSize.y, px = gl_FragCoord.xy;
-  float shake = uEnd * uEnd * .05 * uStill; vec2 jolt = shake * (vec2(noise(vec2(uTime * 17., 1.)), noise(vec2(uTime * 19., 7.))) - .5);
-  float narrow = clamp(uSize.x / uSize.y, .5, 1.6); float far = mix(20., 15., smoothstep(.6, 1.5, narrow)) + 9.5 * smoothstep(5., STAND, uHigh);
-  vec3 ro = vec3(uLook.x * 1.6 + sin(uTime * .07) * .9 * uStill, 1.7 + uLook.y * .5, far), to = vec3(0., mix(3.1, 10.1, smoothstep(5., STAND, uHigh)), 0.);
-  vec3 f = normalize(to - ro), r = normalize(cross(f, vec3(0., 1., 0.))), u = cross(r, f);
-  vec3 rd = normalize(f * 1.55 + r * (uv.x + jolt.x) + u * (uv.y + jolt.y));
-
-  float t = .1, hit = 0.; vec3 p = ro;
-  for (int i = 0; i < 88; i++){ p = ro + rd * t; float d = map(p); if (d < .002 * t){ hit = 1.; break; } t += d; if (t > 70.) break; }
-  t = min(t, 70.);
-  vec3 back = sky(rd), col = back;
-  vec3 mid = vec3(0., -1.02, .25), side = vec3(.92, -1.45, .25), off = p - stand(p);
-  float l0 = smoothstep(0., .3, uLamp), l1 = smoothstep(.3, .55, uLamp), l2 = smoothstep(.55, .8, uLamp);
-  float sweep = sin(uTime * .31) * .22 * uStill * (1. - uEnd);
-  vec3 dm = normalize(vec3(sweep, -.20 + .13 * uEnd, 1.)), dl = normalize(vec3(-.30 + sweep, -.26 + .1 * uEnd, 1.)), dr = normalize(vec3(.30 + sweep, -.26 + .1 * uEnd, 1.));
-  vec3 A = off + mid, B = off + side * vec3(-1., 1., 1.), C = off + side;
-  if (hit > .5){
-    vec3 n = slope(p); float rim = pow(1. - max(dot(n, -rd), 0.), 3.), top = max(n.y, 0.), k = crack(p.xz);
-    vec3 base = vec3(.075, .066, .058) * (.5 + fbm(p.xz * 3.));
-    col = base * (HAZE * 5. * (.35 + .65 * top) + RED * uCrack * 2.6 * max(-n.y * .6 + .4, 0.) * exp(-max(p.y, 0.) * .22));
-    col += .10 * rim * (HAZE * 2. + vec3(.5, .62, .8) * uFlash * 2.);
-    col += base * 26. * (CREAM * l2 * beam(p, A, dm, .30) + BLUE * (l0 * beam(p, B, dl, .24) + l1 * beam(p, C, dr, .24)));
-    col += (RED * 2.6 + vec3(1., .62, .25) * smoothstep(.5, 1., k) * 2.2) * k * (.75 + .5 * uCrack) * (.8 + .2 * noise(vec2(uTime * 1.3, p.x)));
-    col = mix(col, back, 1. - exp(-t * t * .00045));
+  async function check() {
+    nextCheck = Date.now() + 20000;
+    try {
+      const response = await fetch('/data/launch.json', {cache:'no-store'});
+      if (response.ok && (await response.json()).released === true) {
+        released = true;
+        tick();
+      }
+    } catch { /* No confirmation means no link. */ }
   }
-  // the tripod: a picture that stands upright at z = 0
-  float tp = -ro.z / rd.z;
-  if (tp > 0. && tp < t){
-    vec3 q = stand(ro + rd * tp); vec2 w = vec2(260. + q.x * PX, 5. - q.y * PX) / vec2(520., 1210.);
-    vec4 c = all(greaterThan(w, vec2(0.))) && all(lessThan(w, vec2(1.))) ? texture(uPod, w) : vec4(0.);
-    if (c.a > .15){
-      float y = q.y + uHigh, edge = c.a - texture(uPod, w + vec2(sign(q.x) * .010, -.006)).a;
-      vec3 skin = c.rgb * c.rgb, lit = skin * (HAZE * 5. + vec3(.5, .62, .8) * uFlash * 2.5) + vec3(.0015, .002, .003);
-      lit += max(edge, 0.) * (HAZE * 1.6 + vec3(.3, .4, .5) * uFlash);
-      lit += (skin * 5. + .012) * RED * uCrack * exp(-max(y, 0.) * .30);
-      lit += skin * 5. * (CREAM * l2 * exp(-dot(q.xy - mid.xy, q.xy - mid.xy) * 1.6) + BLUE * (l0 * exp(-dot(q.xy + side.xy * vec2(1., -1.), q.xy + side.xy * vec2(1., -1.)) * 2.) + l1 * exp(-dot(q.xy - side.xy, q.xy - side.xy) * 2.)));
-      lit += CREAM * 5. * l2 * smoothstep(.20, .13, length(q.xy - mid.xy));
-      lit += BLUE * 4. * (l0 * smoothstep(.15, .09, length(q.xy - vec2(-side.x, side.y))) + l1 * smoothstep(.15, .09, length(q.xy - side.xy)));
-      float fade = exp(-tp * tp * .00022); col = mix(col, mix(back, lit, fade), c.a); if (c.a > .5) t = tp;
+  function strike(left) {
+    if (left < .85 || left > 600 || Date.now() < nextBolt || reduced.matches) return;
+    const force = Math.max(0, 1 - left / 60);
+    nextBolt = Date.now() + (left > 60 ? 9000 + Math.random()*11000 : 850 + (1-force)**2 * (5000+Math.random()*2500));
+    const bolt = get('.cd-bolt');
+    bolt.style.backgroundImage = `url(${assets}strike-${Math.floor(Math.random()*3)}.webp)`;
+    bolt.animate([{opacity:0},{opacity:.65+force*.35,offset:.12},{opacity:0}],350);
+    get('.cd-flash').animate([{opacity:0},{opacity:.12+force*.25,offset:.12},{opacity:0}],450);
+    // Flash peaks at 42 ms, the recorded crack at 50 ms. Start both together.
+    if (audio && thunder && context.state === 'running') {
+      const source = context.createBufferSource(), gain = context.createGain();
+      source.buffer = thunder;
+      source.connect(gain).connect(context.destination);
+      const now = context.currentTime, length = Math.min(thunder.duration, left - .05);
+      gain.gain.setValueAtTime(.32 + force*.28, now);
+      gain.gain.setValueAtTime(.32 + force*.28, now + length - .28);
+      gain.gain.linearRampToValueAtTime(0, now + length);
+      source.onended = () => playing.delete(source);
+      playing.add(source);
+      source.start(now, 0, length);
     }
   }
-  // haze, dust and beams on the way
-  float stepLen = min(t, 34.) / 22., at = stepLen * hash(px + fract(uTime) * 61.); vec3 air = vec3(0.); float see = 1.;
-  for (int i = 0; i < 22; i++){
-    vec3 s = ro + rd * at; float drift = uTime * .22;
-    float puff = noise(s.xz * .45 + vec2(drift, s.y * .7)) * .6 + noise(s.xy * .9 + vec2(-drift, s.z * .5)) * .4;
-    float low = exp(-max(s.y + .2, 0.) * .55) * smoothstep(.25, .85, puff), dust = exp(-max(s.y, 0.) * .28) * exp(-dot(s.xz, s.xz) * .018) * uCrack * puff;
-    float thick = .010 + .085 * low + .10 * dust;
-    vec3 glow = HAZE * 1.25 + RED * (.12 + uCrack) * 1.1 * exp(-max(s.y, 0.) * .55) * exp(-dot(s.xz, s.xz) * .011) + vec3(.5, .62, .8) * uFlash * .35;
-    glow += (CREAM * 3.2 * l2 * beam(s, A, dm, .17) + BLUE * 2.6 * (l0 * beam(s, B, dl, .13) + l1 * beam(s, C, dr, .13))) * (.6 + puff);
-    float a = 1. - exp(-thick * stepLen); air += see * a * glow; see *= 1. - a; at += stepLen;
+  function sync(media, elapsed) {
+    if (media.readyState && Math.abs(media.currentTime - elapsed) > .25) media.currentTime = elapsed;
+    if (media.paused && !media.ended) media.play().catch(error => {
+      if (error.name === 'AbortError' || document.hidden) return;
+      if (error.name === 'NotAllowedError' && !media.muted) {
+        audio = false; media.muted = true; sound.setAttribute('aria-pressed','false');
+        return;
+      }
+      if (media === film && scene.open && scene.dataset.phase === 'film' && media.paused) broken = true;
+    });
   }
-  col = col * see + air;
-  // glare around the lamps, when nothing stands before them
-  for (int i = 0; i < 3; i++){
-    vec3 L = i == 0 ? A : i == 1 ? B : C; float on = i == 0 ? l2 : i == 1 ? l0 : l1; if (on < .01 || L.y < land(L.xz)) continue;
-    vec3 v = L - ro; float z = dot(v, rd); if (z > t + 1.2) continue; float d2 = dot(v, v) - z * z;
-    col += (i == 0 ? CREAM * 1.25 : BLUE * .8) * on * (1. + uEnd * 1.6) * (.022 / (d2 + .03) + .07 * exp(-d2 * .5));
-  }
-  col += CREAM * .16 * uEnd * uEnd;
-  col = col * (2.51 * col + .03) / (col * (2.43 * col + .59) + .14);
-  col = pow(clamp(col, 0., 1.), vec3(1. / 2.2)); col *= 1. - .22 * dot(uv * vec2(.5, .7), uv * vec2(.5, .7));
-  frag = vec4(col + (hash(px + fract(uTime * 7.) * 131.) - .5) * .035, 1.);
-}`;
-  var gl = null, prog = null, at = {}, frame = 0, scale = 1, slow = 0, paced = 0, before = 0, settled = false, last = 0, born = 0, seen = true, look = [0, 0], aim = [0, 0], flash = 0, nextFlash = 6;
-  var clamp = function (x) { return Math.min(1, Math.max(0, x)); }, ease = function (x) { x = clamp(x); return x * x * (3 - 2 * x); };
+  function tick() {
+    clearTimeout(timer);
+    const now = Date.now(), left = (end-now)/1000;
+    root.hidden = !preview && left > 28800;
+    if (left <= 60 && !released && now >= nextCheck) check();
+    clock(Math.max(0,Math.ceil(left)));
+    if (document.hidden) return;
+    if (left <= 0) mini.textContent = '';
+    download.hidden = !released || now < end || now < revealAt;
+    if (scene.open && !document.hidden) {
+      const phase = left > 0 ? 'clock' : left <= -23 || reduced.matches || broken ? 'end' : 'film';
+      if (left <= 120 && phase !== 'end' && !film.src && !reduced.matches) {
+        film.preload = 'auto'; film.src = assets+'countdown-finale.mp4';
 
-  function state(s) {
-    var gone = clamp(1 - s / SPAN), up = -1 + 6.6 * Math.pow(clamp((gone - .06) / .94), 1.25);      /* before the last minute only the hood is out */
-    return { high: s > 60 ? up : 5.6 + (15 - 5.6) * ease(1 - s / 60), crack: .10 + .90 * Math.pow(gone, .8), lamp: s <= 0 ? 1 : clamp((SPAN * .36 - s) / (SPAN * .36 - 90)), end: s <= 0 ? .35 : clamp(1 - s / 10) };
-  }
-  function build() {
-    gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
-    if (!gl) { return false; }
-    var part = function (kind, text) { var s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); return s; };
-    prog = gl.createProgram();
-    var v = part(gl.VERTEX_SHADER, VERT), f = part(gl.FRAGMENT_SHADER, FRAG);
-    gl.attachShader(prog, v); gl.attachShader(prog, f); gl.linkProgram(prog); gl.deleteShader(v); gl.deleteShader(f);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { if (asked !== null) { console.warn(gl.getShaderInfoLog(f) || gl.getProgramInfoLog(prog)); } gl.deleteProgram(prog); prog = null; return false; }
-    gl.useProgram(prog);
-    ["uSize", "uLook", "uTime", "uHigh", "uCrack", "uLamp", "uEnd", "uFlash", "uStill"].forEach(function (n) { at[n] = gl.getUniformLocation(prog, n); });
-    var skin = gl.createTexture(), here = gl, pic = new Image();
-    gl.bindTexture(gl.TEXTURE_2D, skin); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    pic.onload = function () {
-      if (gl !== here) { return; }
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic); gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); wake();
-    };
-    pic.src = "/assets/img/countdown-tripod.webp";
-    return true;
-  }
-  function draw(now) {
-    var ratio = Math.min(window.devicePixelRatio || 1, MAX_SCALE) * scale, w = Math.max(2, Math.round(scene.clientWidth * ratio)), h = Math.max(2, Math.round(scene.clientHeight * ratio));
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    var s = state(isOut() ? 0 : left()), time = (now - born) / 1000;
-    look[0] += (aim[0] - look[0]) * .04; look[1] += (aim[1] - look[1]) * .04;
-    if (!calm.matches && time > nextFlash) { flash = 1; nextFlash = time + 9 + Math.random() * 14; }
-    flash *= .93;
-    gl.viewport(0, 0, w, h); gl.uniform2f(at.uSize, w, h); gl.uniform2f(at.uLook, look[0], look[1]); gl.uniform1f(at.uTime, calm.matches ? 4 : time);
-    gl.uniform1f(at.uHigh, s.high); gl.uniform1f(at.uCrack, s.crack); gl.uniform1f(at.uLamp, s.lamp); gl.uniform1f(at.uEnd, s.end); gl.uniform1f(at.uFlash, flash); gl.uniform1f(at.uStill, calm.matches ? 0 : 1);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  }
-  /* less sharp when frames take long, and back again when that did not help (some browsers simply draw 30 a second) */
-  function pace(now) {
-    if (now - paced < 1500 || now - born < 2500 || settled) { return; }
-    if (before && slow > before * .9) { scale = Math.min(1, scale / .8); settled = true; return; }
-    if (slow > SLOW && scale > MIN_SCALE) { before = slow; scale = Math.max(MIN_SCALE, scale * .8); paced = now; } else { before = 0; }
-  }
-  function tick(now) {
-    frame = 0;
-    if (!gl || !seen || document.hidden) { last = 0; return; }
-    if (last) { slow = slow * .92 + (now - last) * .08; pace(now); }
-    last = now; draw(now); canvas.classList.add("is-on");
-    if (!calm.matches) { frame = requestAnimationFrame(tick); }
-  }
-  function wake() { if (gl && !frame) { last = 0; frame = requestAnimationFrame(tick); } }
-  function start() { if (gl) { return; } born = performance.now(); nextFlash = 6; if (build()) { wake(); } else { gl = null; } }
-  function stop() {
-    if (frame) { cancelAnimationFrame(frame); frame = 0; }
-    if (gl) {
-      if (prog) { gl.deleteProgram(prog); prog = null; }
-      var x = gl.getExtension("WEBGL_lose_context"); if (x) { x.loseContext(); }
-      gl = null; canvas.classList.remove("is-on");
-      var fresh = canvas.cloneNode(false); canvas.replaceWith(fresh); canvas = fresh;      /* a lost canvas cannot be used again */
+      }
+      if (scene.dataset.phase !== phase) {
+        scene.dataset.phase = phase;
+        if (phase !== 'clock') { loop.pause(); stopThunder(); }
+        if (phase === 'film') get('.cd-flash').animate([{opacity:1},{opacity:0}],330);
+        if (phase === 'end') {
+          film.pause();
+          const showVersion = !reduced.matches && left > -25;
+          scene.classList.toggle('cd-intro', showVersion);
+          revealAt = now + (showVersion ? 2650 : 0);
+          download.hidden = !released || showVersion;
+        }
+      }
+      if (phase === 'clock') {
+        if (!reduced.matches && !loop.src) loop.src = assets+'countdown-loop.mp4';
+        if (!reduced.matches && loop.paused) loop.play().catch(() => {});
+        strike(left);
+      } else if (phase === 'film') {
+        sync(film,-left);
+      }
     }
+    timer = setTimeout(tick, scene.open && left < 601 && left > -23 ? Math.min(125,Math.max(16,(end-now)%1000+1)) : 500);
   }
-
-  /* ---------- sound, made here, off until asked for ---------- */
-  var audio = null, hornTimer = 0;
-  function horn() {
-    if (!audio) { return; }
-    var t = audio.box.currentTime + .05, g = audio.box.createGain(), low = audio.box.createBiquadFilter();
-    low.type = "lowpass"; low.frequency.setValueAtTime(180, t); low.frequency.linearRampToValueAtTime(620, t + 1.4); low.frequency.linearRampToValueAtTime(160, t + 4.6);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .7); g.gain.setValueAtTime(.16, t + 2.6); g.gain.linearRampToValueAtTime(0, t + 5);
-    low.connect(g); g.connect(audio.out);
-    [49, 49.6, 73.6, 98.4].forEach(function (hz, i) { var o = audio.box.createOscillator(); o.type = i === 3 ? "square" : "sawtooth"; o.frequency.setValueAtTime(hz * .94, t); o.frequency.linearRampToValueAtTime(hz, t + .9); o.frequency.linearRampToValueAtTime(hz * .9, t + 5); o.connect(low); o.start(t); o.stop(t + 5.1); });
+  function move(from,to,done) {
+    slide?.cancel();
+    slide = scene.animate([{transform:`translateY(${from}px)`},{transform:`translateY(${to}px)`}],
+      {duration:reduced.matches ? 0 : 360,easing:'cubic-bezier(.22,.72,.2,1)',fill:'forwards'});
+    slide.onfinish = () => { if (done) done(); };
   }
-  function hush() { if (audio) { clearInterval(hornTimer); audio.box.close(); audio = null; } sound.setAttribute("aria-pressed", "false"); sound.textContent = "Sound off"; }
-  function noisy() {
-    var Box = window.AudioContext || window.webkitAudioContext; if (!Box) { return; }
-    var box = new Box(), out = box.createGain(), data = box.createBuffer(1, box.sampleRate * 4, box.sampleRate), d = data.getChannelData(0), b = 0;
-    for (var i = 0; i < d.length; i++) { b = (b + (Math.random() * 2 - 1) * .03) * .997; d[i] = b; }
-    var src = box.createBufferSource(), low = box.createBiquadFilter(), g = box.createGain();
-    src.buffer = data; src.loop = true; low.type = "lowpass"; low.frequency.value = 110; g.gain.value = .5; out.gain.value = .6;
-    src.connect(low); low.connect(g); g.connect(out); out.connect(box.destination); src.start();
-    audio = { box: box, out: out }; horn(); hornTimer = setInterval(function () { if (!document.hidden) { horn(); } }, 24000);
-    sound.setAttribute("aria-pressed", "true"); sound.textContent = "Sound on";
+  function open(drag = false) {
+    if (scene.open) return;
+    scene.showModal();bar.setAttribute('aria-expanded','true');tick();
+    if (!drag) move(-innerHeight,0);
   }
-  sound.addEventListener("click", function () { if (audio) { hush(); } else { noisy(); } });
-
-  /* ---------- open and close ---------- */
-  var closing = 0;
-  function toggle(open) {
-    button.setAttribute("aria-expanded", String(open)); openText.textContent = open ? "Close" : "Watch it rise"; clearTimeout(closing);
-    if (open) { scene.hidden = false; void scene.offsetHeight; root.classList.add("is-open"); start(); }
-    else { root.classList.remove("is-open"); hush(); closing = setTimeout(function () { stop(); scene.hidden = true; }, calm.matches ? 0 : 1150); }
+  function close() {
+    if (!scene.open) return;
+    move(scene.getBoundingClientRect().top,-innerHeight,() => scene.close());
   }
-  button.addEventListener("click", function () { toggle(button.getAttribute("aria-expanded") !== "true"); });
-  scene.addEventListener("pointermove", function (e) { var b = scene.getBoundingClientRect(); aim = [(e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2]; });
-  scene.addEventListener("pointerleave", function () { aim = [0, 0]; });
-  document.addEventListener("visibilitychange", function () { if (audio) { if (document.hidden) { audio.box.suspend(); } else { audio.box.resume(); } } wake(); });
-  if ("IntersectionObserver" in window) { new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; if (seen) { wake(); } }).observe(scene); }
-  clock(); setInterval(clock, 200);
-  setInterval(function () { if (calm.matches) { wake(); } }, 20000);
-  if (asked !== null) { toggle(true); }
+  function start(e,opening) {
+    if (!e.isPrimary || e.button || (!opening && e.target.closest('a,button'))) return;
+    gesture = {y:e.clientY,id:e.pointerId,opening};
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  document.addEventListener('pointermove',e => {
+    if (!gesture || e.pointerId !== gesture.id) return;
+    const dy = e.clientY-gesture.y;
+    if (!gesture.active && (gesture.opening ? dy : -dy) < 7) return;
+    gesture.active = true;
+    if (gesture.opening) open(true);
+    slide?.cancel();
+    scene.style.transform = `translateY(${Math.max(-innerHeight,Math.min(0,dy-(gesture.opening ? innerHeight : 0)))}px)`;
+  });
+  function drop(e) {
+    if (!gesture || gesture.id !== e.pointerId) return;
+    const g = gesture;gesture = null;
+    if (!g.active) return;
+    const keep = e.type === 'pointercancel' ? !g.opening : g.opening ? e.clientY-g.y > 55 : g.y-e.clientY < 75;
+    const top = scene.getBoundingClientRect().top;scene.style.transform = '';
+    move(top,keep ? 0 : -innerHeight,keep ? null : () => scene.close());
+  }
+  document.addEventListener('pointerup',drop);
+  document.addEventListener('pointercancel',drop);
+  bar.onpointerdown = e => start(e,true);
+  scene.onpointerdown = e => start(e,false);
+  bar.onclick = () => open();get('.cd-close').onclick = close;
+  scene.oncancel = e => {e.preventDefault();close();};
+  scene.onclose = () => {
+    slide?.cancel();scene.style.transform = '';bar.setAttribute('aria-expanded','false');
+    loop.pause();film.pause();stopThunder();bar.focus({preventScroll:true});tick();
+  };
+  sound.onclick = () => {
+    audio = !audio;sound.setAttribute('aria-pressed',String(audio));
+    film.muted = !audio;
+    if (audio && Date.now() < end) enableStorm();
+    if (!audio) stopThunder();
+    tick();
+  };
+  film.onerror = () => {broken = true;};
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { stopThunder(); film.pause(); loop.pause(); }
+    tick();
+  });
+  tick();if (preview) open();
 })();
