@@ -7,11 +7,11 @@
   "openrhRepo": "JoshuaFramptonUnofficial/openrh",
   "portalUrl": "https://creators.wotwmods.download",
   "release": {
-    "url": "https://github.com/JoshuaFramptonUnofficial/redline/releases/download/v0.4.0/Redline_0.4.0_x64-setup.exe",
-    "version": "0.4.0",
+    "url": "https://github.com/JoshuaFramptonUnofficial/redline/releases/download/v0.4.1/Redline_0.4.1_x64-setup.exe",
+    "version": "0.4.1",
     "size": "4.1 MB",
-    "date": "30 Dec 2026",
-    "sha256": "788907c71d363a498c0e55e7871127d1d9af7652f460ce997157838fd7a574d0"
+    "date": "31 Dec 2026",
+    "sha256": "65076821a49095a70eda968451266e7a1cc2f2c18206fe7f8edc255bc5d513b0"
   },
   "deepLink": "wotwmods://mod/",
   "downloadHosts": [
