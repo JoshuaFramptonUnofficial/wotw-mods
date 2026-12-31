@@ -1,5 +1,5 @@
 /* Launch countdown of 05 Revive: Reborn 3.0.0. The time left is the state of the scene: the ground breaks, the hood comes up,
-   the lamps go on, and in the last minute the tripod stands. Everything is drawn here, nothing is loaded.
+   the lamps go on, and in the last minute the tripod stands. The tripod is a picture of the 2.2.3 model by EldeBH, the rest is drawn here.
    For testing, only on localhost: ?countdown=SECONDS (0 to 28800) sets the time left and opens the card. */
 (function () {
   "use strict";
@@ -61,10 +61,12 @@
   var FRAG = `#version 300 es
 precision highp float;
 uniform vec2 uSize, uLook;
+uniform sampler2D uPod;
 uniform float uTime, uHigh, uCrack, uLamp, uEnd, uFlash, uStill;
 out vec4 frag;
 // by eye
-const float STAND = 9.4;                       // height of the hood when it stands
+const float STAND = 15.;                       // height of the tripod. uHigh is where its top is
+const float PX = 80.;                          // points of the picture for one unit, picture 520 x 1210
 const vec3 CREAM = vec3(1., .93, .80), BLUE = vec3(.42, .68, 1.), RED = vec3(1., .20, .09);
 const vec3 HAZE = vec3(.042, .066, .086), NIGHT = vec3(.004, .007, .013);
 
@@ -72,9 +74,6 @@ float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 4; i++){ s += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= .5; } return s; }
-float smin(float a, float b, float k){ float h = clamp(.5 + .5 * (b - a) / k, 0., 1.); return mix(b, a, h) - k * h * (1. - h); }
-float limb(vec3 p, vec3 a, vec3 b, float r, float s){ vec3 d = b - a, q = p - a; float h = clamp(dot(q, d) / dot(d, d), 0., 1.); return length(q - d * h) - mix(r, s, h); }
-float egg(vec3 p, vec3 r){ float k = length(p / r), l = length(p / (r * r)); return k * (k - 1.) / max(l, 1e-4); }
 
 // the crack: a wandering line and its branches. x: how much light, 0 to 1
 float crack(vec2 p){
@@ -90,27 +89,8 @@ float land(vec2 p){
   float r = length(p * vec2(.8, 1.)), up = smoothstep(-2., 3., uHigh);
   return (fbm(p * .5) - .5) * .7 + up * 1.1 * exp(-pow((r - 5.2) * .55, 2.)) * (.5 + fbm(p * 1.3)) - .25 * uCrack * exp(-r * .15);
 }
-// the machine, in its own space: hood at the origin
-float machine(vec3 p){
-  vec3 q = p; q.x = abs(q.x);
-  float taper = 1. - .11 * q.z; vec3 h = vec3(q.x / max(taper, .55), q.y + .032 * q.x * q.x - .02 * q.z, q.z);
-  float hood = egg(h, vec3(5.0, 1.55, 4.4));
-  hood = max(hood, -(h.y + .18 + .05 * q.z));                                   // open below
-  hood = smin(hood, egg(q - vec3(0., -.35, .2), vec3(2.7, .8, 2.7)), .35);
-  float d = hood;
-  d = min(d, length(q - vec3(0., -.72, 2.35)) - .52);                            // middle lamp
-  d = min(d, limb(q, vec3(2.35, -.55, 1.7), vec3(2.35, -.62, 2.5), .34, .40));   // side lamps
-  d = smin(d, limb(q, vec3(0., -.7, -.6), vec3(0., -2.5, -.7), .75, .55), .4);   // neck
-  d = smin(d, egg(q - vec3(0., -3.1, -.5), vec3(1.7, .95, 1.5)), .5);            // body
-  vec3 kn = vec3(3.7, -2.2, .9), an = vec3(4.6, -6., 1.7), ft = vec3(5.6, -STAND + .1, 2.5);      // two legs in front ...
-  float leg = smin(limb(q, vec3(1.2, -3., .1), kn, .5, .34), limb(q, kn, an, .40, .24), .12);
-  leg = min(leg, limb(q, an, ft, .24, .15)); leg = min(leg, length(q - kn) - .52); leg = min(leg, egg(q - ft, vec3(.75, .22, .9)));
-  vec3 kb = vec3(0., -1.9, -4.4), fb = vec3(0., -STAND, -6.5);                   // ... and one behind
-  leg = min(leg, min(limb(q, vec3(0., -3., -1.2), kb, .5, .36), limb(q, kb, fb, .38, .17)));
-  return min(d, leg);
-}
-vec3 stand(vec3 p){ return p - vec3(sin(uTime * .23) * .10 * uStill, uHigh + sin(uTime * .5) * .05 * uStill, 0.); }
-float map(vec3 p){ return min((p.y - land(p.xz)) * .75, machine(stand(p)) * .85); }
+vec3 stand(vec3 p){ return p - vec3(sin(uTime * .23) * .05 * uStill, uHigh + sin(uTime * .5) * .04 * uStill, 0.); }
+float map(vec3 p){ return (p.y - land(p.xz)) * .75; }
 vec3 slope(vec3 p){ vec2 e = vec2(.012, 0.); return normalize(vec3(map(p + e.xyy) - map(p - e.xyy), map(p + e.yxy) - map(p - e.yxy), map(p + e.yyx) - map(p - e.yyx))); }
 float beam(vec3 p, vec3 from, vec3 dir, float wide){ vec3 q = p - from; float z = dot(q, dir); if (z < 0.) return 0.; float r = length(q - dir * z), w = .3 + z * wide; return exp(-r * r / (w * w) * 2.2) / (1. + z * z * .012) * smoothstep(0., .5, z); }
 
@@ -124,8 +104,8 @@ vec3 sky(vec3 rd){
 void main(){
   vec2 uv = (gl_FragCoord.xy * 2. - uSize) / uSize.y, px = gl_FragCoord.xy;
   float shake = uEnd * uEnd * .05 * uStill; vec2 jolt = shake * (vec2(noise(vec2(uTime * 17., 1.)), noise(vec2(uTime * 19., 7.))) - .5);
-  float narrow = clamp(uSize.x / uSize.y, .5, 1.6); float far = mix(27., 17.5, smoothstep(.6, 1.5, narrow)) + 6. * smoothstep(3., STAND, uHigh);
-  vec3 ro = vec3(uLook.x * 1.6 + sin(uTime * .07) * .9 * uStill, 1.7 + uLook.y * .5, far), to = vec3(0., mix(3.7, 6.7, smoothstep(3., STAND, uHigh)), 0.);
+  float narrow = clamp(uSize.x / uSize.y, .5, 1.6); float far = mix(20., 15., smoothstep(.6, 1.5, narrow)) + 9.5 * smoothstep(5., STAND, uHigh);
+  vec3 ro = vec3(uLook.x * 1.6 + sin(uTime * .07) * .9 * uStill, 1.7 + uLook.y * .5, far), to = vec3(0., mix(3.1, 10.1, smoothstep(5., STAND, uHigh)), 0.);
   vec3 f = normalize(to - ro), r = normalize(cross(f, vec3(0., 1., 0.))), u = cross(r, f);
   vec3 rd = normalize(f * 1.55 + r * (uv.x + jolt.x) + u * (uv.y + jolt.y));
 
@@ -133,26 +113,35 @@ void main(){
   for (int i = 0; i < 88; i++){ p = ro + rd * t; float d = map(p); if (d < .002 * t){ hit = 1.; break; } t += d; if (t > 70.) break; }
   t = min(t, 70.);
   vec3 back = sky(rd), col = back;
-  vec3 mid = vec3(0., -.72, 2.85), side = vec3(2.35, -.62, 2.85), off = p - stand(p);
-  float l0 = smoothstep(0., .3, uLamp), l1 = smoothstep(.3, .55, uLamp), l2 = smoothstep(.55, .8, uLamp), l3 = smoothstep(.8, 1., uLamp);
+  vec3 mid = vec3(0., -1.02, .25), side = vec3(.92, -1.45, .25), off = p - stand(p);
+  float l0 = smoothstep(0., .3, uLamp), l1 = smoothstep(.3, .55, uLamp), l2 = smoothstep(.55, .8, uLamp);
   float sweep = sin(uTime * .31) * .22 * uStill * (1. - uEnd);
   vec3 dm = normalize(vec3(sweep, -.20 + .13 * uEnd, 1.)), dl = normalize(vec3(-.30 + sweep, -.26 + .1 * uEnd, 1.)), dr = normalize(vec3(.30 + sweep, -.26 + .1 * uEnd, 1.));
   vec3 A = off + mid, B = off + side * vec3(-1., 1., 1.), C = off + side;
   if (hit > .5){
-    vec3 n = slope(p), q = stand(p); bool isLand = p.y - land(p.xz) < machine(q);
-    float rim = pow(1. - max(dot(n, -rd), 0.), 3.), top = max(n.y, 0.), k = isLand ? crack(p.xz) : 0.;
-    vec3 base = isLand ? vec3(.075, .066, .058) * (.5 + fbm(p.xz * 3.)) : vec3(.030, .034, .040) * (.75 + .5 * noise(vec2(atan(q.x, q.z) * 14., q.y * 5.)));
+    vec3 n = slope(p); float rim = pow(1. - max(dot(n, -rd), 0.), 3.), top = max(n.y, 0.), k = crack(p.xz);
+    vec3 base = vec3(.075, .066, .058) * (.5 + fbm(p.xz * 3.));
     col = base * (HAZE * 5. * (.35 + .65 * top) + RED * uCrack * 2.6 * max(-n.y * .6 + .4, 0.) * exp(-max(p.y, 0.) * .22));
-    col += (isLand ? .10 : .75) * rim * (HAZE * 2. + vec3(.5, .62, .8) * uFlash * 2.);
-    col += base * (isLand ? 26. : 5.) * (CREAM * l2 * (isLand ? 1. : 0.) * beam(p, A, dm, .30) + BLUE * (l0 * beam(p, B, dl, .24) + l1 * beam(p, C, dr, .24)));
-    if (isLand) col += (RED * 2.6 + vec3(1., .62, .25) * smoothstep(.5, 1., k) * 2.2) * k * (.75 + .5 * uCrack) * (.8 + .2 * noise(vec2(uTime * 1.3, p.x)));
-    else {
-      if (length(q - vec3(0., -.72, 2.35)) < .56 && q.z > 2.35) col += CREAM * 5. * l2;
-      if (length(vec3(abs(q.x), q.yz) - vec3(2.35, -.62, 2.5)) < .45 && q.z > 2.5) col += BLUE * 4. * (q.x < 0. ? l0 : l1);
-      float row = smoothstep(.09, .03, abs(q.y + .10 + .032 * q.x * q.x - .02 * q.z)), dots = smoothstep(.32, .12, abs(fract(q.x * 1.9) - .5));
-      if (q.z > 1.) col += mix(CREAM, BLUE, step(2.4, abs(q.x))) * row * dots * 2.4 * step(abs(q.x) / 4.8, l3 * 1.02) * step(.01, l3);
+    col += .10 * rim * (HAZE * 2. + vec3(.5, .62, .8) * uFlash * 2.);
+    col += base * 26. * (CREAM * l2 * beam(p, A, dm, .30) + BLUE * (l0 * beam(p, B, dl, .24) + l1 * beam(p, C, dr, .24)));
+    col += (RED * 2.6 + vec3(1., .62, .25) * smoothstep(.5, 1., k) * 2.2) * k * (.75 + .5 * uCrack) * (.8 + .2 * noise(vec2(uTime * 1.3, p.x)));
+    col = mix(col, back, 1. - exp(-t * t * .00045));
+  }
+  // the tripod: a picture that stands upright at z = 0
+  float tp = -ro.z / rd.z;
+  if (tp > 0. && tp < t){
+    vec3 q = stand(ro + rd * tp); vec2 w = vec2(260. + q.x * PX, 5. - q.y * PX) / vec2(520., 1210.);
+    vec4 c = all(greaterThan(w, vec2(0.))) && all(lessThan(w, vec2(1.))) ? texture(uPod, w) : vec4(0.);
+    if (c.a > .15){
+      float y = q.y + uHigh, edge = c.a - texture(uPod, w + vec2(sign(q.x) * .010, -.006)).a;
+      vec3 skin = c.rgb * c.rgb, lit = skin * (HAZE * 5. + vec3(.5, .62, .8) * uFlash * 2.5) + vec3(.0015, .002, .003);
+      lit += max(edge, 0.) * (HAZE * 1.6 + vec3(.3, .4, .5) * uFlash);
+      lit += (skin * 5. + .012) * RED * uCrack * exp(-max(y, 0.) * .30);
+      lit += skin * 5. * (CREAM * l2 * exp(-dot(q.xy - mid.xy, q.xy - mid.xy) * 1.6) + BLUE * (l0 * exp(-dot(q.xy + side.xy * vec2(1., -1.), q.xy + side.xy * vec2(1., -1.)) * 2.) + l1 * exp(-dot(q.xy - side.xy, q.xy - side.xy) * 2.)));
+      lit += CREAM * 5. * l2 * smoothstep(.20, .13, length(q.xy - mid.xy));
+      lit += BLUE * 4. * (l0 * smoothstep(.15, .09, length(q.xy - vec2(-side.x, side.y))) + l1 * smoothstep(.15, .09, length(q.xy - side.xy)));
+      float fade = exp(-tp * tp * .00022); col = mix(col, mix(back, lit, fade), c.a); if (c.a > .5) t = tp;
     }
-    col = mix(col, back, 1. - exp(-t * t * .00055));
   }
   // haze, dust and beams on the way
   float stepLen = min(t, 34.) / 22., at = stepLen * hash(px + fract(uTime) * 61.); vec3 air = vec3(0.); float see = 1.;
@@ -170,7 +159,7 @@ void main(){
   for (int i = 0; i < 3; i++){
     vec3 L = i == 0 ? A : i == 1 ? B : C; float on = i == 0 ? l2 : i == 1 ? l0 : l1; if (on < .01 || L.y < land(L.xz)) continue;
     vec3 v = L - ro; float z = dot(v, rd); if (z > t + 1.2) continue; float d2 = dot(v, v) - z * z;
-    col += (i == 0 ? CREAM * 1.25 : BLUE * .8) * on * (1. + uEnd * 1.6) * (.055 / (d2 + .06) + .10 * exp(-d2 * .35));
+    col += (i == 0 ? CREAM * 1.25 : BLUE * .8) * on * (1. + uEnd * 1.6) * (.022 / (d2 + .03) + .07 * exp(-d2 * .5));
   }
   col += CREAM * .16 * uEnd * uEnd;
   col = col * (2.51 * col + .03) / (col * (2.43 * col + .59) + .14);
@@ -181,8 +170,8 @@ void main(){
   var clamp = function (x) { return Math.min(1, Math.max(0, x)); }, ease = function (x) { x = clamp(x); return x * x * (3 - 2 * x); };
 
   function state(s) {
-    var gone = clamp(1 - s / SPAN), up = -2.2 + 5.4 * Math.pow(clamp((gone - .06) / .94), 1.25);      /* before the last minute only the hood is out */
-    return { high: s > 60 ? up : 3.2 + (9.4 - 3.2) * ease(1 - s / 60), crack: .10 + .90 * Math.pow(gone, .8), lamp: s <= 0 ? 1 : clamp((SPAN * .36 - s) / (SPAN * .36 - 90)), end: s <= 0 ? .35 : clamp(1 - s / 10) };
+    var gone = clamp(1 - s / SPAN), up = -1 + 6.6 * Math.pow(clamp((gone - .06) / .94), 1.25);      /* before the last minute only the hood is out */
+    return { high: s > 60 ? up : 5.6 + (15 - 5.6) * ease(1 - s / 60), crack: .10 + .90 * Math.pow(gone, .8), lamp: s <= 0 ? 1 : clamp((SPAN * .36 - s) / (SPAN * .36 - 90)), end: s <= 0 ? .35 : clamp(1 - s / 10) };
   }
   function build() {
     gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
@@ -194,6 +183,14 @@ void main(){
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { if (asked !== null) { console.warn(gl.getShaderInfoLog(f) || gl.getProgramInfoLog(prog)); } gl.deleteProgram(prog); prog = null; return false; }
     gl.useProgram(prog);
     ["uSize", "uLook", "uTime", "uHigh", "uCrack", "uLamp", "uEnd", "uFlash", "uStill"].forEach(function (n) { at[n] = gl.getUniformLocation(prog, n); });
+    var skin = gl.createTexture(), here = gl, pic = new Image();
+    gl.bindTexture(gl.TEXTURE_2D, skin); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    pic.onload = function () {
+      if (gl !== here) { return; }
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); wake();
+    };
+    pic.src = "/assets/img/countdown-tripod.webp";
     return true;
   }
   function draw(now) {
