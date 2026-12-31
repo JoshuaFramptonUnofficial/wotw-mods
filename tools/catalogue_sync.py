@@ -460,10 +460,19 @@ def normalise(payload):
     by_id = {listing["id"]: listing for listing in all_normalised}
     if len(by_id) != len(all_normalised):
         raise ValueError("two listings with the same id")
+    # The hidden part of a mod (an overlay that is never shown) goes too, but what it needs stays with
+    # the mod: that is how a page knows that the mod runs better with OpenRH.
+    hidden = {listing["id"]: [need["listingId"] for need in listing["dependencies"] if need["required"]]
+              for listing in all_normalised if listing["packOnly"] and listing["kind"] == "overlay"}
     kept = []
     for listing in all_normalised:
         if listing.pop("packOnly"):
             continue
+        for link in [link for link in listing["dependencies"] if link["listingId"] in hidden]:
+            listing["dependencies"].remove(link)
+            known = {other["listingId"] for other in listing["dependencies"]}
+            listing["dependencies"] += [{"listingId": need, "required": False}
+                                        for need in hidden[link["listingId"]] if need not in known]
         if listing["parts"]:
             enriched_parts = []
             for part in listing["parts"]:
