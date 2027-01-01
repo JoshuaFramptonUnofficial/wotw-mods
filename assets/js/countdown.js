@@ -99,21 +99,32 @@
     } catch { /* No confirmation means no link. */ }
   }
   function strike(left) {
-    if (left < .85 || left > 600 || Date.now() < nextBolt || reduced.matches) return;
+    if (left < .85 || left > 2700 || Date.now() < nextBolt || reduced.matches) return;
     const force = Math.max(0, 1 - left / 60);
-    nextBolt = Date.now() + (left > 60 ? 9000 + Math.random()*11000 : 850 + (1-force)**2 * (5000+Math.random()*2500));
+    nextBolt = Date.now() + (left > 600 ? 120000 + Math.random()*90000 : left > 60 ? 9000 + Math.random()*11000 : 850 + (1-force)**2 * (5000+Math.random()*2500));
     const bolt = get('.cd-bolt');
     bolt.style.backgroundImage = `url(${assets}strike-${Math.floor(Math.random()*3)}.webp)`;
     bolt.animate([{opacity:0},{opacity:.65+force*.35,offset:.12},{opacity:0}],350);
     get('.cd-flash').animate([{opacity:0},{opacity:.12+force*.25,offset:.12},{opacity:0}],450);
     // Flash peaks at 42 ms, the recorded crack at 50 ms. Start both together.
     if (audio && thunder && context.state === 'running') {
-      const source = context.createBufferSource(), gain = context.createGain();
+      const source = context.createBufferSource(), filter = context.createBiquadFilter(), gain = context.createGain();
+      const rate = .82 + Math.random()*.34;
       source.buffer = thunder;
-      source.connect(gain).connect(context.destination);
-      const now = context.currentTime, length = Math.min(thunder.duration, left - .05);
-      gain.gain.setValueAtTime(.32 + force*.28, now);
-      gain.gain.setValueAtTime(.32 + force*.28, now + length - .28);
+      source.playbackRate.value = rate;
+      filter.type = 'lowpass';
+      filter.frequency.value = 1400 + Math.random()*5600;
+      let chain = source.connect(filter).connect(gain);
+      if (context.createStereoPanner) {
+        const pan = context.createStereoPanner();
+        pan.pan.value = (Math.random() - .5) * .9;
+        chain = chain.connect(pan);
+      }
+      chain.connect(context.destination);
+      const now = context.currentTime, length = Math.min(thunder.duration / rate, left - .05);
+      const vol = (.28 + force*.28) * (.85 + Math.random()*.3);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.setValueAtTime(vol, now + Math.max(0, length - .28));
       gain.gain.linearRampToValueAtTime(0, now + length);
       source.onended = () => playing.delete(source);
       playing.add(source);
