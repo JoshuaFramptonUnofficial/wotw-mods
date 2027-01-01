@@ -36,7 +36,14 @@ html:has(#cd-scene[open]){overflow:hidden}
 @keyframes cd-replace{from{opacity:0}to{opacity:1}}
 @keyframes cd-in{from{opacity:0;transform:translateY(10px)}}
 .cd-audio,.cd-close{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));width:48px;height:48px;display:grid;place-items:center;background:transparent}
-.cd-audio{right:16px}.cd-close{left:50%;transform:translateX(-50%);width:100px}
+.cd-audio{right:16px;border-radius:50%;transition:background .25s,box-shadow .25s}.cd-close{left:50%;transform:translateX(-50%);width:100px}
+.cd-audio[aria-pressed=false]:not([data-heard]){background:#bed3e924;box-shadow:0 0 0 1px #bed3e988,0 0 16px #91aac666;animation:cd-sound-pulse 2s ease-in-out infinite}
+.cd-audio[aria-pressed=false]:not([data-heard]):after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1.5px solid #bed3e9;animation:cd-sound-ring 2s ease-out infinite;pointer-events:none}
+@keyframes cd-sound-pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 1px #bed3e988,0 0 14px #91aac655}50%{transform:scale(1.08);box-shadow:0 0 0 1.5px #e6edf6cc,0 0 22px #bed3e999}}
+@keyframes cd-sound-ring{0%{transform:scale(.95);opacity:.8}100%{transform:scale(1.55);opacity:0}}
+.cd-credit{position:absolute;left:16px;bottom:max(20px,env(safe-area-inset-bottom));margin:0;max-width:calc(50% - 70px);font:400 11px/1.35 system-ui,-apple-system,sans-serif;color:#bed3e9;opacity:.45;transition:opacity .2s}
+.cd-credit:hover,.cd-credit:focus-within{opacity:.9}.cd-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .cd-close:after{content:'';width:42px;height:4px;border-radius:4px;background:currentColor;opacity:.55}
-#cd-scene[data-phase=end]{color:#182534}.cd-audio[aria-pressed=true] .cd-off,.cd-audio[aria-pressed=false] .cd-on,#cd-scene[data-phase=end] .cd-audio{display:none}
+#cd-scene[data-phase=end]{color:#182534}.cd-audio[aria-pressed=true] .cd-off,.cd-audio[aria-pressed=false] .cd-on,#cd-scene[data-phase=end] .cd-audio,#cd-scene[data-phase=end] .cd-credit{display:none}
+@media(max-width:640px){.cd-credit{bottom:max(60px,calc(env(safe-area-inset-bottom) + 48px));max-width:calc(100% - 32px)}}
 @media(prefers-reduced-motion:reduce){#cd-scene *{animation:none!important;transition:none!important}.cd-bolt,.cd-flash{display:none}}

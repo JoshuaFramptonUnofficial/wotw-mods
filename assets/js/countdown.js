@@ -10,8 +10,44 @@
   const preview = ['localhost', '127.0.0.1'].includes(location.hostname) && /^-?[0-9]{1,5}$/.test(requested);
   const end = preview ? Date.now() + Number(requested) * 1000 : Date.UTC(2027, 0, 1, 1);
   const assets = '/assets/video/';
+  const tracks = ['/assets/audio/katabasis-i.mp3', '/assets/audio/unseen-horrors.mp3'];
+  const music = new Audio();
+  music.preload = 'none';
+  let track = 0;
   let context, thunder, loading;
   const playing = new Set();
+  function stopAmbience() {
+    if (!music.paused) music.pause();
+  }
+  function syncAmbience(left) {
+    if (!audio || !scene.open || document.hidden || left <= 0) {
+      stopAmbience();
+      return;
+    }
+    if (!music.getAttribute('src')) music.src = tracks[track];
+    const base = .36;
+    const target = left < 3 ? base * Math.max(0, left / 3) : base;
+    if (music.paused) {
+      music.volume = left < 3 ? target : Math.min(target, .08);
+      music.play().catch(error => {
+        if (error.name === 'AbortError' || document.hidden) return;
+        if (error.name === 'NotAllowedError') {
+          audio = false; sound.setAttribute('aria-pressed', 'false');
+        }
+      });
+    } else if (left < 3) {
+      music.volume = target;
+    } else if (music.volume < target) {
+      music.volume = Math.min(target, music.volume + .04);
+    }
+  }
+  music.addEventListener('ended', () => {
+    track = (track + 1) % tracks.length;
+    music.src = tracks[track];
+    if (audio && scene.open && scene.dataset.phase === 'clock' && !document.hidden) {
+      music.play().catch(() => {});
+    }
+  });
   function stopThunder() {
     for (const source of playing) source.stop();
     playing.clear();
@@ -112,7 +148,7 @@
       }
       if (scene.dataset.phase !== phase) {
         scene.dataset.phase = phase;
-        if (phase !== 'clock') { loop.pause(); stopThunder(); }
+        if (phase !== 'clock') { loop.pause(); stopThunder(); stopAmbience(); }
         if (phase === 'film') get('.cd-flash').animate([{opacity:1},{opacity:0}],330);
         if (phase === 'end') {
           film.pause();
@@ -126,6 +162,7 @@
         if (!reduced.matches && !loop.src) loop.src = assets+'countdown-loop.mp4';
         if (!reduced.matches && loop.paused) loop.play().catch(() => {});
         strike(left);
+        syncAmbience(left);
       } else if (phase === 'film') {
         sync(film,-left);
       }
@@ -177,18 +214,19 @@
   scene.oncancel = e => {e.preventDefault();close();};
   scene.onclose = () => {
     slide?.cancel();scene.style.transform = '';bar.setAttribute('aria-expanded','false');
-    loop.pause();film.pause();stopThunder();bar.focus({preventScroll:true});tick();
+    loop.pause();film.pause();stopThunder();stopAmbience();bar.focus({preventScroll:true});tick();
   };
   sound.onclick = () => {
     audio = !audio;sound.setAttribute('aria-pressed',String(audio));
+    if (audio) sound.dataset.heard = '1';
     film.muted = !audio;
-    if (audio && Date.now() < end) enableStorm();
-    if (!audio) stopThunder();
+    if (audio && Date.now() < end) { enableStorm(); syncAmbience((end - Date.now()) / 1000); }
+    if (!audio) { stopThunder(); stopAmbience(); }
     tick();
   };
   film.onerror = () => {broken = true;};
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { stopThunder(); film.pause(); loop.pause(); }
+    if (document.hidden) { stopThunder(); stopAmbience(); film.pause(); loop.pause(); }
     tick();
   });
   tick();if (preview) open();
