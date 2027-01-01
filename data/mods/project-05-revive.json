@@ -1,6 +1,6 @@
 {
   "id": "project-05-revive",
-  "name": "Project 05 Revive",
+  "name": "05 Revive: Reborn",
   "creator": "@framptonbtw",
   "kind": "mod",
   "featured": true,
@@ -9,8 +9,8 @@
     "Visuals",
     "Audio"
   ],
-  "tagline": "The original 2005 tripods, back in Red Horizon.",
-  "summary": "A mod for bringing back the original 2005 tripods from previous versions, completely overhauled to include all the features requested and more! Model credit: EldeBH and Flipswitch Games from a previous game build.",
+  "tagline": "The 2005 movie tripods, with a rise, storm and tentacles made after the film.",
+  "summary": "05 Revive: Reborn turns the tripods of Red Horizon into the ones from the 2005 movie. By @framptonbtw and ZTMY. Original 2005 tripod by EldeBH and Flipswitch Games. It replaces Project 05 Revive: existing players update in place.",
   "youtubeVideoId": "ylHrvuwAWaM",
   "screenshots": [
     {
@@ -35,6 +35,43 @@
     }
   ],
   "releases": [
+    {
+      "version": "3.0.0",
+      "gameBuild": "27819197",
+      "platform": "Windows x64",
+      "publishedAt": "2027-01-01",
+      "downloadUrl": "https://github.com/JoshuaFramptonUnofficial/05-revive/releases/download/v3.0.0/05-Revive-Reborn-v3.0.0.wotwmod",
+      "changes": [
+        "# New features",
+        "Tripods rise as in the film: the ground cracks, turns and falls in, and the hole stays",
+        "Dirt lies on the tripod's hood as it comes up and slides off",
+        "A new sound for the rise, made for it by ZTMY",
+        "Tentacles are real 3D models that reach up to 120 m",
+        "New heat ray after the film on normal tripods, the Revive ray on Uberpods",
+        "The 2005 aliens come out of the tripods: they fight, and you can play them",
+        "New probe look, alien skin and sharper textures by ZTMY",
+        "The middle lamp is cream instead of orange",
+        "# Bugs fixed",
+        "Houses no longer float over the hole a tripod comes out of",
+        "Smoke and heat rays are seen in front of water",
+        "The aiming mark stays on the ground instead of on your own tripod",
+        "Tentacles no longer swing across your view when you look down as the pilot",
+        "People taken out of the cage are no longer twisted round",
+        "The walking sound no longer goes silent for good",
+        "The sound of the arms coming out leads straight into the heat rays",
+        "The tripod walks sooner after it has risen",
+        "Thunder comes from where the lightning strikes",
+        "# OpenRH enhanced features",
+        "Volume of the horns, engines, heat ray, probe and rise, each on its own",
+        "Choose the look of the heat ray and the sound of the arms coming out",
+        "Lamps keep their colour in infrared vision",
+        "The tripods leave their own footprints",
+        "Trees go down with the ground when a tripod rises",
+        "Weather turns stormy with the storm, and thunder comes later the further away it is",
+        "Storms can stop after some days: the next tripods walk in over the ridges",
+        "A 2005 engine sound while sneaking, and a cyan pilot display"
+      ]
+    },
     {
       "version": "2.2.3",
       "gameBuild": "27655002",
@@ -201,15 +238,12 @@
     "This mod is not officially endorsed by the game or Paramount."
   ],
   "knownIssues": [
-    "Lights turn red in infrared vision.",
-    "Saves from older versions of this mod may not load.",
-    "The rising music ignores the Music volume slider.",
-    "Aliens can come out of the hatch lifeless and climb on thin air.",
-    "The 2005 tripod's rise is missing the earth and debris the game's own tripods throw off.",
-    "Cars, lamp posts and buildings can still be left standing around the hole.",
-    "The Shriek and Lunge icons overlap the Health bar when playing as the alien.",
-    "The sky never goes fully overcast during the storm.",
-    "Some PCs still freeze or lag near tripods, with or without this mod."
+    "Everyone in a multiplayer session needs the same mod file and the same game version",
+    "Without OpenRH, lamps turn red in infrared vision",
+    "Multiplayer was not tested before the release",
+    "Tentacles do not always wrap fully around people",
+    "Without OpenRH, the tentacle that picks people up off the ground does not wrap around them the same way",
+    "Made for game build 27819197. A game update can break things until the mod is updated"
   ],
   "saveNotes": [
     "A save requiring an older mod version may need that version reinstalled. Back up your saves and keep your previous mod package before updating.",
