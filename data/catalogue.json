@@ -1,7 +1,7 @@
 {
-  "number": 79,
-  "generatedAt": "2027-01-01T01:09:58Z",
-  "fetchedAt": "2027-01-01T01:10:33Z",
+  "number": 80,
+  "generatedAt": "2027-01-01T01:52:29Z",
+  "fetchedAt": "2027-01-01T02:57:05Z",
   "listings": [
     {
       "id": "frampton.military-pack",
@@ -105,6 +105,14 @@
           "date": "2026-12-22",
           "gameBuild": 27585569,
           "notes": "BEV 1.5.1 is a patch for menu detection. A handful of screens that slipped out of menu state, or that BEV didn't know yet, are now recognized, so frames, bars and film effects stay out of your menus.\n\nThe map no longer drops out of menu state while the Mark popup is open\nThe loot screen stays in menu state while you eat or use items\nThe Evacuated screen is recognized\nThe larger lobby Scoreboard is recognized",
+          "pulled": null,
+          "notWorkingOn": []
+        },
+        {
+          "version": "1.5.2",
+          "date": "2027-01-01",
+          "gameBuild": 27819197,
+          "notes": "Bird's Eye View 1.5.2: New Layout\n\nBEV 1.5.2 is a hotfix for the game's latest UI changes. The Survival HUD moved, so HUD State Detection now reads the new layout, and the menus and Alien HUD that changed are recognized again.\n\n- Survival HUD is detected again after the game moved its vital icons\n- The new Settings, Pause, Invasion Controls, Gear, Craft, Journal, death and respawn screens are recognized\n- The Alien's new on-foot HUD is recognized\n- The Save Game screen is recognized",
           "pulled": null,
           "notWorkingOn": []
         }
