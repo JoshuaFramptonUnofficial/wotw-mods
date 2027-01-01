@@ -1,7 +1,7 @@
 {
-  "number": 78,
-  "generatedAt": "2026-12-31T21:48:42Z",
-  "fetchedAt": "2026-12-31T22:21:43Z",
+  "number": 79,
+  "generatedAt": "2027-01-01T01:09:58Z",
+  "fetchedAt": "2027-01-01T01:10:33Z",
   "listings": [
     {
       "id": "frampton.military-pack",
@@ -112,11 +112,11 @@
     },
     {
       "id": "legacy05.module3-active-26369083",
-      "title": "Project 05 Revive",
+      "title": "05 Revive: Reborn",
       "creator": "Frampton!",
       "kind": "mod",
       "category": "creature",
-      "description": "A mod for bringing back the original 2005 tripods from previous versions, completely overhauled to include all the features requested and more!\n\nModel credit: EldeBH and Flipswitch Games from a previous game build. Screenshots by @tripodzzzz.\n\nRequires Windows x64 and game build 26748874 or newer, tested on build 27174492. This mod is not officially endorsed by the game or Paramount.",
+      "description": "05 Revive: Reborn turns the tripods of Red Horizon into the ones from the 2005 movie. By @framptonbtw and ZTMY. Original 2005 tripod by EldeBH and Flipswitch Games. It replaces Project 05 Revive: existing players update in place.",
       "license": null,
       "donationLink": null,
       "pictures": [
@@ -126,7 +126,12 @@
         "https://files.wotwmods.download/pics/legacy05.module3-active-26369083/4.webp"
       ],
       "video": null,
-      "dependencies": [],
+      "dependencies": [
+        {
+          "listingId": "openrh",
+          "required": false
+        }
+      ],
       "parts": [],
       "versions": [
         {
@@ -169,7 +174,18 @@
           "notes": "New:\nUberpods have their own horns: the 2005 ones, but deeper.\nThe rise horn is louder, and the rising music starts right as the rise begins.\nThe ground caves in from the middle during a rise, and the hole is smaller.\nFixed:\nThe Recall and Battle horns sound close up instead of far away.\nTripod and Uberpod engine sounds don't cut out anymore.\nThe rising music plays when it's your own tripod rising.\nHeat rays come out before the tripod starts walking, and you can move about half a minute sooner after a rise.\nTentacles can't grab people from too far away, and you don't see where they start in first person anymore.\nProbe: it doesn't vanish when the camera gets close, no more blue light in the middle of the screen, and the camera stays out of its head when reversing.\nKnown issue: lights turn red in infrared vision.",
           "pulled": null,
           "notWorkingOn": []
+        },
+        {
+          "version": "3.0.0",
+          "date": "2027-01-01",
+          "gameBuild": 27819197,
+          "notes": "New features:\nTripods rise as in the film: the ground cracks, turns and falls in, and the hole stays\nDirt lies on the tripod's hood as it comes up and slides off\nA new sound for the rise, made for it by ZTMY\nTentacles are real 3D models that reach up to 120 m\nNew heat ray after the film on normal tripods, the Revive ray on Uberpods\nThe 2005 aliens come out of the tripods: they fight, and you can play them\nNew probe look, alien skin and sharper textures by ZTMY\nThe middle lamp is cream instead of orange\nBugs fixed:\nHouses no longer float over the hole a tripod comes out of\nSmoke and heat rays are seen in front of water\nThe aiming mark stays on the ground instead of on your own tripod\nTentacles no longer swing across your view when you look down as the pilot\nPeople taken out of the cage are no longer twisted round\nThe walking sound no longer goes silent for good\nThe sound of the arms coming out leads straight into the heat rays\nThe tripod walks sooner after it has risen\nThunder comes from where the lightning strikes\nOpenRH enhanced features:\nVolume of the horns, engines, heat ray, probe and rise, each on its own\nChoose the look of the heat ray and the sound of the arms coming out\nLamps keep their colour in infrared vision\nThe tripods leave their own footprints\nTrees go down with the ground when a tripod rises\nWeather turns stormy with the storm, and thunder comes later the further away it is\nStorms can stop after some days: the next tripods walk in over the ridges\nA 2005 engine sound while sneaking, and a cyan pilot display",
+          "pulled": null,
+          "notWorkingOn": []
         }
+      ],
+      "coOwners": [
+        "Ztmy's"
       ]
     },
     {
