@@ -69,10 +69,56 @@
     time.append(span);
     return span;
   });
+  let tickNoise, tickBus;
+  function playTick(seconds) {
+    if (!audio || !scene.open || document.hidden || !context || context.state !== 'running') return;
+    if (seconds <= 0 || seconds > 60) return;
+    const now = context.currentTime;
+    const intensity = 1 - seconds / 60;
+    const vol = .18 + intensity * .22;
+    if (!tickNoise) {
+      const len = Math.floor(context.sampleRate * .03);
+      tickNoise = context.createBuffer(1, len, context.sampleRate);
+      const data = tickNoise.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * .22));
+    }
+    if (!tickBus) {
+      tickBus = context.createGain();
+      tickBus.connect(context.destination);
+      const delay = context.createDelay(1), fb = context.createGain(), lp = context.createBiquadFilter(), wet = context.createGain();
+      delay.delayTime.value = .26;
+      lp.type = 'lowpass';
+      lp.frequency.value = 1200;
+      fb.gain.value = .36;
+      wet.gain.value = .45;
+      tickBus.connect(delay).connect(lp);
+      lp.connect(wet).connect(context.destination);
+      lp.connect(fb).connect(delay);
+    }
+    const noise = context.createBufferSource(), bp = context.createBiquadFilter(), ng = context.createGain();
+    noise.buffer = tickNoise;
+    bp.type = 'bandpass';
+    bp.frequency.value = seconds % 2 === 0 ? 1850 : 1450;
+    bp.Q.value = 3.5;
+    ng.gain.setValueAtTime(vol, now);
+    ng.gain.exponentialRampToValueAtTime(.001, now + .03);
+    noise.connect(bp).connect(ng).connect(tickBus);
+    noise.start(now);
+    const osc = context.createOscillator(), og = context.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(seconds <= 10 ? 190 : 150, now);
+    osc.frequency.exponentialRampToValueAtTime(65, now + .04);
+    og.gain.setValueAtTime(vol * (seconds <= 10 ? .65 : .4), now);
+    og.gain.exponentialRampToValueAtTime(.001, now + .045);
+    osc.connect(og).connect(tickBus);
+    osc.start(now);
+    osc.stop(now + .05);
+  }
   function clock(seconds) {
     const value = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
       .map(n => String(n).padStart(2, '0')).join(':');
     if (value === last) return;
+    if (last) playTick(seconds);
     mini.textContent = value;
     time.setAttribute('aria-label', value);
     digits.forEach((slot, i) => {
