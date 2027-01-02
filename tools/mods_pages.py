@@ -198,12 +198,12 @@ def download_control(mod, rel, size=""):
     if not files:
         return f'<span class="btn btn-plain btn-soon{sz}" aria-disabled="true">{b.icon("download", 18)}Download <span class="soon">Soon</span></span>'
     if len(files) == 1:
-        return (f'<a class="btn btn-plain{sz}" href="{t(files[0][1])}" aria-label="Download {name} {version}">'
+        return (f'<a class="btn btn-plain{sz}" href="{t(files[0][1])}" data-dl-dialog="dl-{mod["id"]}" aria-label="Download {name} {version}">'
                 f'{b.icon("download", 18)}Download</a>')
     items = []
     for label, url in files:
         ending = t(pathlib.PurePosixPath(urllib.parse.urlsplit(url).path).suffix)
-        items.append(f'<a href="{t(url)}"><strong>{t(label)}</strong><small>{version}{DOT}{ending}</small></a>')
+        items.append(f'<a href="{t(url)}" data-dl-dialog="dl-{mod["id"]}"><strong>{t(label)}</strong><small>{version}{DOT}{ending}</small></a>')
     return (f'<details class="dl-menu"><summary class="btn btn-plain{sz}" aria-label="Download {name} {version}, pick an edition">'
             f'{b.icon("download", 18)}Download<span class="chev">{b.icon("chevron-down", 16)}</span></summary>'
             f'<div class="dl-list">{"".join(items)}</div></details>')
@@ -218,8 +218,34 @@ def openrh_dialog(site, mod):
             f'<p>{name} works on its own, but some of its features need OpenRH. Redline installs both for you.</p>'
             f'<div class="ask-buttons"><a class="btn btn-red" href="/download/">Get Redline</a>'
             f'<a class="btn btn-plain" href="{link}">I have Redline</a></div>'
-            f'<p class="ask-other"><a href="/download/" data-ask-file>Download without OpenRH</a>'
+            f'<p class="ask-other"><a href="/download/" data-ask-file data-dl-dialog="dl-{mod["id"]}">Download without OpenRH</a>'
             f'<button type="button" data-ask-close>Cancel</button></p></dialog>')
+
+
+MODS_FOLDER = "C:\\Users\\<you>\\AppData\\LocalLow\\FlipSwitch Games\\War of the Worlds\\Mods"
+
+
+def download_dialog(site, mod):
+    """The pop-up after a plain download: the file again by hand, then how to install it. A .zip (older versions)
+    gets its own steps and the help for a held-back file; a .wotwmod is not something antivirus programs stop."""
+    if mod["kind"] != "mod" or mod.get("openOnly"):
+        return ""
+    url = next((url for rel in mod["releases"] for _, url in files_of(rel)), None)
+    if not url:
+        return ""
+    steps = mod.get("installation") or [
+        "Close the game.", f"Put the downloaded .wotwmod file in the Mods folder: {MODS_FOLDER}. Do not unzip it.",
+        "Start the game and enable {name} in the main-menu Mods screen."]
+    rows = "".join(f'<li><span>{t(s.replace("{name}", mod["name"]))}</span></li>' for s in steps)
+    unzip = "".join(f"<li><span>{t(s)}</span></li>" for s in (
+        "Close the game and back up your saves.",
+        f"Unzip the file, then put the folder that comes out in the Mods folder: {MODS_FOLDER}.",
+        "Start the game and enable the mod in the main-menu Mods screen."))
+    return site.download_dialog(
+        f'dl-{mod["id"]}', f'Downloading {t(mod["name"])}', url,
+        f'<ol class="dl-steps" data-dl-plain>{rows}</ol><ol class="dl-steps" data-dl-zip hidden>{unzip}</ol>',
+        '<p class="dl-more"><span>Redline does all of this for you.</span><a href="/download/">Get Redline</a></p>',
+        site.blocked_help("the mod you just got", kinds=("browser", "defender")), "Blocked, or gone?", zip_only=True)
 
 
 def source_button(mod, size=""):
@@ -332,7 +358,9 @@ def list_page(site, mods):
         '<span>Easier in Redline: one click, and it updates itself.</span></p>'
         f'<a class="btn btn-red" href="/download/">Get Redline {b.icon("arrow-right", 18)}</a></aside>'
         f'{search}<div class="mod-grid">{"".join(card(site, m) for m in mods)}</div>'
-        f'</div></section>{SCRIPT}')
+        '<aside class="make-banner"><div><h2>Is yours missing?</h2><p>Make a mod from a working template, or publish one you already have.</p></div>'
+        f'<div class="hero-actions"><a class="btn btn-plain" href="/make/">Make a mod</a><a class="btn btn-plain" href="/creators/">Publish yours</a></div></aside>'
+        f'</div></section>{"".join(download_dialog(site, m) for m in mods)}{SCRIPT}')
     meta = {"path": "/mods/", "title": "Mods for Red Horizon | Redline", "class": "page-mods",
             "description": "Mods for The War of the Worlds: Red Horizon. Get them in Redline with one click, and they keep themselves up to date."}
     return meta, body
@@ -388,6 +416,12 @@ def creators_html(mod):
     return f'{", ".join(first)} &amp; {last}' if first else last
 
 
+def needs_line(mod):
+    """" It needs OpenRH, and Redline adds that too." for what the listing requires."""
+    names = [t(name) for name in mod.get("needs") or []]
+    return f' It needs {" and ".join(names)}, and Redline adds that too.' if names else ""
+
+
 def mod_page(site, mod):
     rel = mod["releases"][0]
     name = t(mod["name"])
@@ -407,7 +441,10 @@ def mod_page(site, mod):
     get = (f'<div class="mod-get">'
            f'<div class="get-box" id="download">{actions(site, mod, rel, "btn-red", "btn-lg", show_source=True)}'
            f'<p class="get-note">In Redline it installs in one click and keeps itself up to date.'
-           f'{" It runs better with OpenRH, and Redline can add that too." if mod.get("betterWithOpenrh") else ""}</p></div></div>')
+           f'{" It runs better with OpenRH, and Redline can add that too." if mod.get("betterWithOpenrh") else needs_line(mod)}</p></div></div>')
+    if mod.get("redlineId") == b.OPENRH_ID and (b.DATA / "openrh" / "README.md").is_file():
+        get += ('<aside class="make-banner"><div><h2>Want to make mods with it?</h2><p>The SDK has a mod that already works, examples and guides.</p></div>'
+                f'<div class="hero-actions"><a class="btn btn-plain" href="/openrh/">See the guides {b.icon("arrow-right", 18)}</a></div></aside>')
 
     blocks = [f'<section class="mod-block"><h2 class="block-title">What\'s new</h2>{changes_html(rel.get("changes"), 3)}</section>']
     parts_block = pack_parts_html(mod)
@@ -455,7 +492,7 @@ def mod_page(site, mod):
                       f'<div class="releases">{"".join(rows)}</div></section>')
 
     body = (f'{head}<div class="wrap mod-main">{gallery(mod)}{get}'
-            f'<div class="mod-body">{"".join(blocks)}</div></div>{SCRIPT}')
+            f'<div class="mod-body">{"".join(blocks)}</div></div>{download_dialog(site, mod)}{SCRIPT}')
     description = mod.get("tagline") or (blurb(mod.get("summary", "")) if mod.get("generated") else mod.get("summary", ""))
     meta = {"path": f'/mods/{mod["id"]}/', "title": f'{mod["name"]} | Redline', "description": description, "class": "page-mod"}
     if not mod.get("generated"):

@@ -5,6 +5,8 @@ import json
 import re
 from pathlib import Path
 
+import build as b
+
 DATA = Path(__file__).resolve().parent.parent / "data" / "openrh"
 BASE = "/openrh/"
 
@@ -108,6 +110,30 @@ def order(index):
     return re.findall(r"^\d+\. \[[^\]]+\]\(([^)]+)\)", index, re.M)
 
 
+def overview_head(site, facts):
+    """The top of /openrh/: what it is, then one box for players and one for modders."""
+    page = site.openrh_page()
+    users = " and ".join(f'<a href="{href}">{esc(name)}</a>' for name, href in site.openrh_users(needed_only=True)[:2])
+    play = ""
+    if page:
+        play = (f'<div class="door"><h2>Play with it</h2><p>You don\'t have to set anything up. Redline adds OpenRH when a mod needs it{", like " + users if users else ""}.</p>'
+                f'<div class="hero-actions"><a class="btn btn-red" href="{page}">Get OpenRH</a><a class="btn btn-plain" href="/mods/">Browse mods</a></div></div>')
+    sdk = site.block_sdk_button()
+    note = f'<p class="door-note">SDK {esc(facts["version"])}, {facts["size"] // 1000} KB</p>' if sdk else ""
+    return f"""<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Code mod loader</p>
+    <h1 class="display compact"><span class="d-line">OpenRH,</span><span class="d-italic">for code mods.</span></h1>
+    <p class="sub">Runs the mods that need more than the game's own mod tools allow, with a settings page you open in the game.</p>
+  </div>
+</section>
+<section class="doors-section">
+  <div class="wrap doors two">{play}<div class="door"><h2>Make mods with it</h2><p>Start from a mod that already works. You need some C#, and no Unity.</p>
+    <div class="hero-actions"><a class="btn btn-red" href="/openrh/first-mod/">Your first mod</a>{sdk}</div>{note}</div></div>
+</section>
+{site.block_sdk_dialog()}"""
+
+
 def render(site):
     if not (DATA / "README.md").is_file():
         return
@@ -120,23 +146,24 @@ def render(site):
         links = "".join(
             f'<li><a href="{address(n)}"{" aria-current=" + chr(34) + "page" + chr(34) if n == name else ""}>{"Overview" if n == "README.md" else esc(pages[n][0])}</a></li>'
             for n in listed)
-        button = ""
-        if name == "README.md" and facts["sdkUrl"]:
-            button = (f'<div class="guide-download"><a class="btn btn-red" href="{esc(facts["sdkUrl"])}">Download the SDK</a>'
-                      f'<span>Version {esc(facts["version"])}, {facts["size"] // 1000} KB</span></div>')
+        head = f"""<section class="page-head guide-head">
+  <div class="wrap">
+    <p class="eyebrow"><a href="/openrh/">OpenRH</a> for modders</p>
+    <h1 class="mod-name">{esc(title)}</h1>
+  </div>
+</section>"""
+        if name == "README.md":
+            head = overview_head(site, facts)
+            body = f'<h2 id="start">{esc(title)}</h2>\n{body}'
+            title = "OpenRH, the code mod loader for Red Horizon"
         after = listed[place + 1] if place and place + 1 < len(listed) else None
         following = f'<p class="guide-next">Next: <a href="{address(after)}">{esc(pages[after][0])}</a></p>' if after else ""
-        meta = {"path": address(name), "title": f"{title} | OpenRH", "description": lead[:300], "class": "page-guide"}
+        meta = {"path": address(name), "title": title if name == "README.md" else f"{title} | OpenRH", "description": lead[:300], "class": "page-guide"}
         meta = {k: v if k == "path" else esc(v) for k, v in meta.items()}
-        yield meta, f"""<section class="page-head guide-head">
-  <div class="wrap">
-    <p class="eyebrow">OpenRH for modders</p>
-    <h1 class="mod-name">{esc(title)}</h1>
-    {button}
-  </div>
-</section>
-<section class="section legal-section">
+        yield meta, f"""{head}
+<section class="section legal-section" id="guides">
   <div class="wrap guide-grid">
+    <details class="guide-menu"><summary>All guides{b.icon("chevron-down", 18)}</summary><ul>{links}</ul></details>
     <nav class="guide-nav" aria-label="Guides"><ul>{links}</ul><p>For OpenRH {esc(facts["version"])}</p></nav>
     <article class="legal-body guide-body">
 {body}

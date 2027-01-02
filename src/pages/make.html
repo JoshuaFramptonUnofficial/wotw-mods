@@ -1,0 +1,80 @@
+<!--
+path: /make/
+title: Make mods for Red Horizon | Where to start
+description: Want to make a mod for The War of the Worlds: Red Horizon? Pick what you want to make, get the right tool, and go from a template to a mod other players can install.
+class: page-make
+-->
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Make mods</p>
+    <h1 class="display compact"><span class="d-line">Make your</span><span class="d-italic">first mod.</span></h1>
+    <p class="sub">Many mods need no code. Pick what you want to make, and start from something that already works.</p>
+  </div>
+</section>
+
+<section class="section make-first" id="pick">
+  <div class="wrap">
+    <h2 class="section-title">What do you want to make?</h2>
+    <div class="picks">
+      <a class="pick" href="#mod-sdk"><h3>Tripods, creatures, cars and maps</h3><p>Your own models and sounds, put into a template.</p><span class="pick-tool">Mod SDK<em>No code</em></span></a>
+      <a class="pick" href="#mod-sdk"><h3>Skins, weapons and translations</h3><p>Change how things look, shoot or read.</p><span class="pick-tool">Mod SDK<em>No code</em></span></a>
+      <a class="pick" href="#mod-sdk"><h3>Creature behaviour and game scripts</h3><p>Small scripts that decide what a creature does, or run for the whole game.</p><span class="pick-tool">Mod SDK<em>Lua</em></span></a>
+      <a class="pick" href="/openrh/sounds-and-pictures/"><h3>New sounds and loading pictures</h3><p>Swap the game's sounds with your own files.</p><span class="pick-tool">OpenRH<em>No code</em></span></a>
+      <a class="pick" href="/openrh/toolbox/"><h3>Spawns, weather and events</h3><p>React to what happens, set the time, put things into the world.</p><span class="pick-tool">OpenRH<em>Some C#</em></span></a>
+      <a class="pick" href="/openrh/first-mod/"><h3>New features, settings and keys</h3><p>Change how the game itself behaves.</p><span class="pick-tool">OpenRH<em>C#</em></span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="mod-sdk">
+  <div class="wrap">
+    <h2 class="section-title">With the Mod SDK</h2>
+    <p class="section-lede">The game developers' own kit. It's a Unity project with a working template for every kind of mod. {{block:mod_sdk_link}}</p>
+    <ol class="steps-big four">
+      <li><h3>Set it up</h3><p>Install Unity Hub and the exact Unity version the SDK's guide names. Leave about 20 GB free.</p></li>
+      <li><h3>Build the template</h3><p>New Mod, pick a type, then Build &amp; Install. Do this before you change anything, so you know your setup works.</p></li>
+      <li><h3>Make it yours</h3><p>Swap the model, sounds and numbers, build again and look at it in the game.</p></li>
+      <li><h3>Pack it</h3><p>Pack last build as one file gives you a single .wotwmod, ready to share.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="openrh">
+  <div class="wrap">
+    <h2 class="section-title">With OpenRH</h2>
+    <p class="section-lede">For what the Mod SDK can't do. You write some C#, and you don't need Unity.</p>
+    <ol class="steps-big four">
+      <li><h3>Get OpenRH</h3><p><a href="/mods/openrh/">Install it with Redline</a> and start the game once.</p></li>
+      <li><h3>Get the SDK</h3><p>It has a mod that already works, four examples and the guides. You also need Microsoft's <a href="https://dotnet.microsoft.com/download" rel="noopener">.NET SDK</a>, version 8 or newer.</p></li>
+      <li><h3>Copy MyMod</h3><p>Give it your mod's name, then build it. One command puts it in the game.</p></li>
+      <li><h3>Add to it</h3><p>The <a href="/openrh/cookbook/">cookbook</a> has pieces you can copy.</p></li>
+    </ol>
+    <div class="hero-actions make-actions"><a class="btn btn-red" href="/openrh/first-mod/">Your first mod, step by step {{icon:arrow-right}}</a>{{block:sdk_button}}<a class="btn btn-plain" href="/openrh/#guides">All guides</a></div>
+  </div>
+</section>
+{{block:sdk_dialog}}
+
+<section class="section" id="share">
+  <div class="wrap">
+    <h2 class="section-title">Then share it</h2>
+    <p class="section-lede">Put it on Redline and players install it in one click. Hosting is free, and updates reach them by themselves.</p>
+    <dl class="facts-table">
+      <dt>A .wotwmod</dt><dd>Goes up as a Mod. Several that belong together go up as a Pack.</dd>
+      <dt>An OpenRH mod</dt><dd>Goes up as an Overlay that needs OpenRH, so players get both. <a href="/openrh/publishing/">How to pack it</a></dd>
+      <dt>Before it's live</dt><dd>A person looks at every new mod. Say which game build you tried it on.</dd>
+    </dl>
+    <div class="hero-actions make-actions"><a class="btn btn-red" href="/creators/">Publish on Redline {{icon:arrow-right}}</a></div>
+  </div>
+</section>
+
+<section class="section" id="stuck">
+  <div class="wrap">
+    <h2 class="section-title">Stuck?</h2>
+    <div class="faq">
+      <details><summary>My Mod SDK build doesn't show up in the game{{icon:chevron-down}}</summary><div class="answer"><p>Build an untouched template first. If that one shows up, your setup is fine and the problem is in what you changed. The SDK's Troubleshooting page has the usual causes.</p></div></details>
+      <details><summary>My OpenRH mod doesn't load{{icon:chevron-down}}</summary><div class="answer"><p>Redline's OpenRH page has a terminal that shows what went wrong. <a href="/openrh/when-it-goes-wrong/">When it goes wrong</a> explains what it says.</p></div></details>
+      <details><summary>A game update broke my mod{{icon:chevron-down}}</summary><div class="answer"><p>Mods with their own models usually need a new build with the SDK for that update. For OpenRH mods, see <a href="/openrh/after-a-game-update/">After a game update</a>.</p></div></details>
+      <details><summary>OpenRH can't do what I need{{icon:chevron-down}}</summary><div class="answer"><p><a href="/openrh/ask-for-a-feature/">Ask for it</a>, and say what your mod should do. There may already be a way.</p></div></details>
+    </div>
+  </div>
+</section>

@@ -45,6 +45,11 @@ def run(root, site, written, placeholder):
                 elif url.startswith("/") and not exists(root, url):
                     problems.append(f"{rel}: missing file {url}")
 
+        # a download link names the pop-up it opens (assets/js/site.js), which must be on the same page
+        for key in sorted(set(re.findall(r'data-dl-dialog="([^"]+)"', html_text))):
+            if f'<dialog class="ask dl-dialog" id="{key}"' not in html_text:
+                problems.append(f"{rel}: the download pop-up {key} is missing")
+
         # where the links go
         for m in re.finditer(r'<a\b[^>]*?\shref="([^"]+)"', html_text):
             url = m.group(1)

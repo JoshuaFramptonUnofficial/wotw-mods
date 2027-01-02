@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index, follow">
+<title>Make mods for Red Horizon | Where to start</title>
+<meta name="description" content="Want to make a mod for The War of the Worlds: Red Horizon? Pick what you want to make, get the right tool, and go from a template to a mod other players can install.">
+<meta name="theme-color" content="#0B0C0E">
+<link rel="canonical" href="https://wotwmods.download/make/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Redline">
+<meta property="og:title" content="Make mods for Red Horizon | Where to start">
+<meta property="og:description" content="Want to make a mod for The War of the Worlds: Red Horizon? Pick what you want to make, get the right tool, and go from a template to a mod other players can install.">
+<meta property="og:url" content="https://wotwmods.download/make/">
+<meta property="og:image" content="https://wotwmods.download/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Redline, the mod launcher for Red Horizon">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Make mods for Red Horizon | Where to start">
+<meta name="twitter:description" content="Want to make a mod for The War of the Worlds: Red Horizon? Pick what you want to make, get the right tool, and go from a template to a mod other players can install.">
+<meta name="twitter:image" content="https://wotwmods.download/assets/img/og.jpg">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/mods.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body class="page-make">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="wordmark" href="/" aria-label="Redline home">REDLINE</a>
+    <nav class="nav" aria-label="Main"><a href="/mods/">Mods</a><a href="/openrh/">OpenRH</a><a href="/make/" aria-current="page">Make mods</a><a href="/creators/">Publish</a></nav>
+    <div class="header-actions"><a class="icon-btn" href="https://github.com/JoshuaFramptonUnofficial/redline" rel="noopener" aria-label="Redline on GitHub" title="Redline on GitHub"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .32.21.7.82.57A12 12 0 0 0 12 .3"/></svg></a><a class="btn btn-plain btn-sm" href="/download/"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download</a></div>
+  </div>
+</header>
+<main id="main">
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Make mods</p>
+    <h1 class="display compact"><span class="d-line">Make your</span><span class="d-italic">first mod.</span></h1>
+    <p class="sub">Many mods need no code. Pick what you want to make, and start from something that already works.</p>
+  </div>
+</section>
+
+<section class="section make-first" id="pick">
+  <div class="wrap">
+    <h2 class="section-title">What do you want to make?</h2>
+    <div class="picks">
+      <a class="pick" href="#mod-sdk"><h3>Tripods, creatures, cars and maps</h3><p>Your own models and sounds, put into a template.</p><span class="pick-tool">Mod SDK<em>No code</em></span></a>
+      <a class="pick" href="#mod-sdk"><h3>Skins, weapons and translations</h3><p>Change how things look, shoot or read.</p><span class="pick-tool">Mod SDK<em>No code</em></span></a>
+      <a class="pick" href="#mod-sdk"><h3>Creature behaviour and game scripts</h3><p>Small scripts that decide what a creature does, or run for the whole game.</p><span class="pick-tool">Mod SDK<em>Lua</em></span></a>
+      <a class="pick" href="/openrh/sounds-and-pictures/"><h3>New sounds and loading pictures</h3><p>Swap the game's sounds with your own files.</p><span class="pick-tool">OpenRH<em>No code</em></span></a>
+      <a class="pick" href="/openrh/toolbox/"><h3>Spawns, weather and events</h3><p>React to what happens, set the time, put things into the world.</p><span class="pick-tool">OpenRH<em>Some C#</em></span></a>
+      <a class="pick" href="/openrh/first-mod/"><h3>New features, settings and keys</h3><p>Change how the game itself behaves.</p><span class="pick-tool">OpenRH<em>C#</em></span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="mod-sdk">
+  <div class="wrap">
+    <h2 class="section-title">With the Mod SDK</h2>
+    <p class="section-lede">The game developers' own kit. It's a Unity project with a working template for every kind of mod. It comes from them, not from Redline.</p>
+    <ol class="steps-big four">
+      <li><h3>Set it up</h3><p>Install Unity Hub and the exact Unity version the SDK's guide names. Leave about 20 GB free.</p></li>
+      <li><h3>Build the template</h3><p>New Mod, pick a type, then Build &amp; Install. Do this before you change anything, so you know your setup works.</p></li>
+      <li><h3>Make it yours</h3><p>Swap the model, sounds and numbers, build again and look at it in the game.</p></li>
+      <li><h3>Pack it</h3><p>Pack last build as one file gives you a single .wotwmod, ready to share.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="openrh">
+  <div class="wrap">
+    <h2 class="section-title">With OpenRH</h2>
+    <p class="section-lede">For what the Mod SDK can't do. You write some C#, and you don't need Unity.</p>
+    <ol class="steps-big four">
+      <li><h3>Get OpenRH</h3><p><a href="/mods/openrh/">Install it with Redline</a> and start the game once.</p></li>
+      <li><h3>Get the SDK</h3><p>It has a mod that already works, four examples and the guides. You also need Microsoft's <a href="https://dotnet.microsoft.com/download" rel="noopener">.NET SDK</a>, version 8 or newer.</p></li>
+      <li><h3>Copy MyMod</h3><p>Give it your mod's name, then build it. One command puts it in the game.</p></li>
+      <li><h3>Add to it</h3><p>The <a href="/openrh/cookbook/">cookbook</a> has pieces you can copy.</p></li>
+    </ol>
+    <div class="hero-actions make-actions"><a class="btn btn-red" href="/openrh/first-mod/">Your first mod, step by step <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a><a class="btn btn-plain" href="https://github.com/JoshuaFramptonUnofficial/openrh/releases/download/openrh-v0.4.1/OpenRH-SDK-0.4.1.zip" data-dl-dialog="dl-sdk"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download the SDK</a><a class="btn btn-plain" href="/openrh/#guides">All guides</a></div>
+  </div>
+</section>
+<dialog class="ask dl-dialog" id="dl-sdk" aria-labelledby="dl-sdk-title"><button class="icon-btn dl-close" type="button" data-dl-close aria-label="Close"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><h2 class="ask-title" id="dl-sdk-title">Downloading the OpenRH SDK</h2><p>It should start by itself. Nothing happening? <a href="https://github.com/JoshuaFramptonUnofficial/openrh/releases/download/openrh-v0.4.1/OpenRH-SDK-0.4.1.zip" data-dl-manual>Download it manually</a></p><ol class="dl-steps"><li><span><strong>Unpack it</strong> Anywhere outside the game folder.</span></li><li><span><strong>Start the game once with OpenRH</strong> Your mod is built against what it writes down then.</span></li><li><span><strong>Copy MyMod</strong> A mod that already works. <a href="/openrh/first-mod/">Your first mod</a> goes on from there.</span></li></ol><div class="dl-help"><h3>Blocked, or gone?</h3><details><summary>Your browser holds it back<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>It may say the file "isn't commonly downloaded". <strong>Edge:</strong> in the downloads list, open the … menu beside the file, choose Keep, then Show more and Keep anyway. <strong>Chrome:</strong> open the downloads list and choose Keep.</p></details><details><summary>Defender removes it<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>Leave your protection on. Open Windows Security, Virus &amp; threat protection, Protection history. If the entry is the SDK file you just got from this page, you can choose Actions, then Restore. Not sure? Leave it, and <a href="https://github.com/JoshuaFramptonUnofficial/redline/issues" rel="noopener">tell us</a> the name it shows.</p></details></div></dialog>
+
+<section class="section" id="share">
+  <div class="wrap">
+    <h2 class="section-title">Then share it</h2>
+    <p class="section-lede">Put it on Redline and players install it in one click. Hosting is free, and updates reach them by themselves.</p>
+    <dl class="facts-table">
+      <dt>A .wotwmod</dt><dd>Goes up as a Mod. Several that belong together go up as a Pack.</dd>
+      <dt>An OpenRH mod</dt><dd>Goes up as an Overlay that needs OpenRH, so players get both. <a href="/openrh/publishing/">How to pack it</a></dd>
+      <dt>Before it's live</dt><dd>A person looks at every new mod. Say which game build you tried it on.</dd>
+    </dl>
+    <div class="hero-actions make-actions"><a class="btn btn-red" href="/creators/">Publish on Redline <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
+  </div>
+</section>
+
+<section class="section" id="stuck">
+  <div class="wrap">
+    <h2 class="section-title">Stuck?</h2>
+    <div class="faq">
+      <details><summary>My Mod SDK build doesn't show up in the game<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="answer"><p>Build an untouched template first. If that one shows up, your setup is fine and the problem is in what you changed. The SDK's Troubleshooting page has the usual causes.</p></div></details>
+      <details><summary>My OpenRH mod doesn't load<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="answer"><p>Redline's OpenRH page has a terminal that shows what went wrong. <a href="/openrh/when-it-goes-wrong/">When it goes wrong</a> explains what it says.</p></div></details>
+      <details><summary>A game update broke my mod<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="answer"><p>Mods with their own models usually need a new build with the SDK for that update. For OpenRH mods, see <a href="/openrh/after-a-game-update/">After a game update</a>.</p></div></details>
+      <details><summary>OpenRH can't do what I need<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="answer"><p><a href="/openrh/ask-for-a-feature/">Ask for it</a>, and say what your mod should do. There may already be a way.</p></div></details>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="wordmark" href="/">REDLINE</a>
+      <p class="footer-note">A community project made by @framptonbtw. Not made by or linked to FlipSwitch Games or Paramount. Game names belong to their owners.</p>
+    </div>
+    <nav class="footer-links" aria-label="Play">
+      <p class="footer-head">Play</p>
+      <a href="/download/">Download Redline</a>
+      <a href="/mods/">Mods</a>
+      <a href="/openrh/">OpenRH</a>
+      <a href="/#faq">Questions</a>
+      <a href="/download/#blocked">Installer blocked?</a>
+    </nav>
+    <nav class="footer-links" aria-label="Make mods">
+      <p class="footer-head">Make mods</p>
+      <a href="/make/">Where to start</a>
+      <a href="/openrh/first-mod/">Your first code mod</a>
+      <a href="/creators/">Publish on Redline</a>
+      <a href="https://creators.wotwmods.download" rel="noopener">Creator portal</a>
+      <a href="https://github.com/JoshuaFramptonUnofficial/redline" rel="noopener">GitHub</a>
+    </nav>
+    <nav class="footer-links" aria-label="Legal">
+      <p class="footer-head">Legal</p>
+      <a href="/terms/">Terms of use</a>
+      <a href="/privacy/">Privacy policy</a>
+      <a href="/creators/terms/">Creator terms</a>
+      <a href="/dmca/">Copyright &amp; DMCA</a>
+    </nav>
+    <div class="footer-contact">
+      <p>Copyright and takedowns: <a href="mailto:dmca@wotwmods.download">dmca@wotwmods.download</a></p>
+    </div>
+  </div>
+</footer>
+<dialog class="ask" id="on-phone" aria-labelledby="on-phone-title">
+  <h2 class="ask-title" id="on-phone-title">Redline runs on Windows</h2>
+  <p>You're on a phone. Send this page to your PC and carry on there.</p>
+  <div class="ask-buttons"><button class="btn btn-red" type="button" data-phone-send><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span data-phone-label>Copy the link</span></button><a class="btn btn-plain" href="/mods/">Browse mods</a></div>
+  <p class="ask-other"><a href="/download/" data-phone-file>Download it here anyway</a><button type="button" data-dl-close>Close</button></p>
+</dialog>
+</body>
+</html>

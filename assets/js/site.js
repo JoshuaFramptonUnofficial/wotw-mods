@@ -18,8 +18,6 @@
     });
   });
 
-  const steps = document.getElementById("next-steps");
-
   // Download button: the menu offers the file for the visitor's system first, the recommended terminal line when
   // there is one, and the other files below. Without script the button is the Windows installer link.
   document.querySelectorAll("[data-dlx-picker]").forEach(picker => {
@@ -51,7 +49,7 @@
     trigger.addEventListener("click", event => { event.preventDefault(); setOpen(menu.hidden); });
     picker.querySelectorAll("a[href]").forEach(link => {
       if (link === trigger) return;
-      link.addEventListener("click", () => { setOpen(false); if (steps) steps.hidden = false; });
+      link.addEventListener("click", () => setOpen(false));
     });
     picker.querySelectorAll("button[data-copy]").forEach(button => button.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(button.dataset.copy); } catch { return; }
@@ -62,13 +60,62 @@
     document.addEventListener("keydown", event => { if (event.key === "Escape") { setOpen(false); trigger.focus(); } });
   });
 
-  // Pressing Download starts the file and opens the "what next" steps in place.
-  document.querySelectorAll("[data-download]").forEach(link => {
-    link.addEventListener("click", () => {
-      if (!steps) return;
-      steps.hidden = false;
-      steps.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+  // Pop-ups: the cross, Close and a click beside the box close them.
+  const canPop = typeof HTMLDialogElement === "function";
+  document.querySelectorAll("dialog.ask").forEach(dialog => {
+    dialog.querySelectorAll("[data-dl-close]").forEach(button => button.addEventListener("click", () => dialog.close()));
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  });
+
+  // On a phone neither the installer nor "Open in Redline" does anything: offer to send the page to the PC instead.
+  const onPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const phone = document.getElementById("on-phone");
+  if (onPhone && phone && canPop) {
+    const send = phone.querySelector("[data-phone-send]");
+    const label = phone.querySelector("[data-phone-label]");
+    const file = phone.querySelector("[data-phone-file]");
+    const share = typeof navigator.share === "function";
+    const first = share ? "Send the link" : label.textContent;
+    label.textContent = first;
+    let address = "";
+    document.addEventListener("click", event => {
+      const link = event.target.closest("a[data-dl-dialog], a[data-open-in-redline]");
+      if (!link || link === file) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const installer = link.dataset.dlDialog === "dl-redline";
+      const mod = link.closest(".mod-card")?.querySelector("a.tile");
+      address = installer ? `${location.origin}/download/` : mod ? mod.href : location.origin + location.pathname;
+      file.hidden = !link.dataset.dlDialog;
+      if (!file.hidden) file.href = link.href;
+      label.textContent = first;
+      link.closest("dialog")?.close();
+      phone.showModal();
+    }, true); // before the links' own listeners
+    send.addEventListener("click", async () => {
+      try {
+        if (share) { await navigator.share({ url: address }); return; }
+        await navigator.clipboard.writeText(address);
+        label.textContent = "Copied";
+      } catch { /* closed without sharing, or refused */ }
     });
+  }
+
+  // A download link: the browser fetches the file, and the pop-up says what comes next, with the same file by hand.
+  // Registered on the page, so that a question asked first (mods.js) can hold the click back.
+  if (canPop) document.addEventListener("click", event => {
+    const link = event.target.closest("a[data-dl-dialog]");
+    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const dialog = document.getElementById(link.dataset.dlDialog);
+    if (!dialog) return;
+    dialog.querySelector("[data-dl-manual]").href = link.href;
+    const zip = /\.zip$/i.test(new URL(link.href).pathname);
+    // Only a pop-up that has steps for both kinds of file changes with the file.
+    if (dialog.querySelector("[data-dl-plain]")) {
+      dialog.querySelectorAll("[data-dl-plain]").forEach(part => { part.hidden = zip; });
+      dialog.querySelectorAll("[data-dl-zip]").forEach(part => { part.hidden = !zip; });
+    }
+    if (!dialog.open) dialog.showModal();
   });
 
   // "Open in Redline": a web page can't tell whether Redline is installed, so the offer to

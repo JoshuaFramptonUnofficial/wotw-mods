@@ -60,6 +60,21 @@ FILLED = {
     "github": '<path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .32.21.7.82.57A12 12 0 0 0 12 .3"/>',
 }
 
+# The menu, the same on every screen size: on a phone it is the row of tabs under the header.
+NAV = (("/mods/", "Mods"), ("/openrh/", "OpenRH"), ("/make/", "Make mods"), ("/creators/", "Publish"))
+
+# What to do when a download is held back: (browser or program it is about, heading, text). One list for the
+# download page and the download pop-up. {file} is the file's name for people, {tell} where to report it.
+BLOCKED_HELP = (
+    ("browser", "Your browser holds it back",
+     'It may say the file "isn\'t commonly downloaded". <strong>Edge:</strong> in the downloads list, open the … menu beside the file, '
+     'choose Keep, then Show more and Keep anyway. <strong>Chrome:</strong> open the downloads list and choose Keep.'),
+    ("smartscreen", '"Windows protected your PC"', "That's SmartScreen, the blue window. Choose More info, then Run anyway."),
+    ("defender", "Defender removes it",
+     "Leave your protection on. Open Windows Security, Virus &amp; threat protection, Protection history. If the entry is {file} you just got "
+     "from this page, you can choose Actions, then Restore. Not sure? Leave it, and {tell} the name it shows{report}."),
+)
+
 PLACEHOLDER = re.compile(r"\{\{(PLAN13|LATER):([A-Z0-9_]+)\}\}")
 
 
@@ -245,6 +260,12 @@ def creator_line(listing):
     return f'{", ".join(first)} & {last}' if first else last
 
 
+def required_titles(listing, listings):
+    """The names of what the listing needs to work, as far as the catalogue knows them."""
+    return [listings[d["listingId"]].get("title") or d["listingId"] for d in listing.get("dependencies") or []
+            if d.get("required") is True and d.get("listingId") in listings]
+
+
 def generated_mod(listing, listings=None):
     """The mod for a catalogue listing with no editorial file: the catalogue's own words and pictures,
     installed through Redline only."""
@@ -275,6 +296,9 @@ def generated_mod(listing, listings=None):
         out["needsRedline"] = listing["needsRedline"]
     if better_with_openrh(listing, listings or {}):
         out["betterWithOpenrh"] = True
+    needs = required_titles(listing, listings or {})
+    if needs:
+        out["needs"] = needs
     parts = resolve_pack_parts(listing, listings or {})
     if parts:
         out["parts"] = parts
@@ -312,6 +336,9 @@ def merge_mods(catalogue, editorial_mods):
             mod["needsRedline"] = listing["needsRedline"]
         if better_with_openrh(listing, listings):
             mod["betterWithOpenrh"] = True
+        needs = required_titles(listing, listings)
+        if needs:
+            mod["needs"] = needs
         parts = resolve_pack_parts(listing, listings)
         if parts:
             mod["parts"] = parts
@@ -386,7 +413,7 @@ class Site:
         assets = self.release_assets()
         first = assets[0]
         if len(assets) == 1:
-            return (f'<a class="btn btn-red{size}" href="{esc(first["url"])}" data-download>{icon("windows")}'
+            return (f'<a class="btn btn-red{size}" href="{esc(first["url"])}" data-dl-dialog="dl-redline">{icon("windows")}'
                     f'Download for Windows</a>')
         # More than one download: one plain Download button that opens a menu. Script fills the menu's top row from the
         # visitor's system; without script the button is the Windows installer link and the menu never opens.
@@ -394,7 +421,7 @@ class Site:
         others = []
         for a in assets:
             ico = icon("windows", 18) if a["os"] == "windows" else icon("terminal", 18)
-            others.append(f'<li><a class="dlx-item" href="{esc(a["url"])}" data-dlx-item data-os="{esc(a["os"])}" '
+            others.append(f'<li><a class="dlx-item" href="{esc(a["url"])}" data-dlx-item data-dl-dialog="dl-redline" data-os="{esc(a["os"])}" '
                           f'data-label="{esc(a["label"])}" data-size="{esc(a.get("size", ""))}" data-sha="{esc(a.get("sha256", ""))}">'
                           f'{ico}<span>{esc(a["label"])}</span><small>{esc(a.get("size", ""))}</small></a>'
                           f'{self.info_mark() if a["os"] == "windows" else ""}</li>')
@@ -410,10 +437,10 @@ class Site:
                 others.append(f'<li><button class="dlx-item" type="button" data-copy="{esc(c["command"])}" data-os="{esc(c["os"])}">'
                               f'{icon("terminal", 18)}<span>{esc(c["label"])}</span><small>Copy command</small></button></li>')
         return (f'<div class="dlx-picker" data-dlx-picker>'
-                f'<a class="btn btn-red{size} dlx-trigger" href="{esc(first["url"])}" data-download data-dlx-trigger aria-haspopup="true" aria-expanded="false">'
+                f'<a class="btn btn-red{size} dlx-trigger" href="{esc(first["url"])}" data-dlx-trigger aria-haspopup="true" aria-expanded="false">'
                 f'{icon("download")}<span>Download</span>{icon("chevron-down", 18)}</a>'
                 f'<div class="dlx-menu" hidden data-dlx-menu>'
-                f'<div class="dlx-primary-row"><a class="dlx-primary" href="{esc(first["url"])}" data-dlx-primary>'
+                f'<div class="dlx-primary-row"><a class="dlx-primary" href="{esc(first["url"])}" data-dlx-primary data-dl-dialog="dl-redline">'
                 f'<span class="dlx-primary-text"><strong data-dlx-primary-label>Download for {os_names.get(first["os"], "your system")}</strong>'
                 f'<small data-dlx-primary-note>{esc(first["label"])} · {esc(first.get("size", ""))}</small></span>{icon("download", 20)}</a>'
                 f'{self.info_mark(hidden=first["os"] != "windows")}</div>'
@@ -433,6 +460,100 @@ class Site:
         if self.has_linux():
             text += " On Linux, run <code>sha256sum &lt;file&gt;</code>."
         return text
+
+    def blocked_help(self, file, kinds=("browser", "smartscreen", "defender"), report=""):
+        """[(heading, text)] of BLOCKED_HELP for one file."""
+        tell = f'<a href="{esc(self.data["repoUrl"])}/issues" rel="noopener">tell us</a>' if self.data["repoUrl"] else "tell us"
+        return [(head, text.replace("{file}", file).replace("{tell}", tell).replace("{report}", report))
+                for kind, head, text in BLOCKED_HELP if kind in kinds]
+
+    def block_blocked_list(self):
+        rows = self.blocked_help("the Redline file", report=", so we can report it to Microsoft")
+        return '<ul class="blocked-list">' + "".join(f"<li><h3>{h}</h3><p>{p}</p></li>" for h, p in rows) + "</ul>"
+
+    def download_dialog(self, key, title, url, steps, more="", help_rows=(), help_title="", zip_only=False):
+        """The pop-up after a download link with data-dl-dialog="<key>" is pressed (assets/js/site.js opens it and puts
+        the pressed file's address in the manual link). The browser downloads by itself, with or without script.
+        steps and more are HTML. zip_only: the parts marked data-dl-zip show for a .zip, the other steps for the rest."""
+        blocked = ""
+        if help_rows:
+            folds = "".join(f"<details><summary>{h}{icon('chevron-down', 18)}</summary><p>{p}</p></details>" for h, p in help_rows)
+            blocked = f'<div class="dl-help"{" data-dl-zip hidden" if zip_only else ""}><h3>{help_title}</h3>{folds}</div>'
+        return (f'<dialog class="ask dl-dialog" id="{key}" aria-labelledby="{key}-title">'
+                f'<button class="icon-btn dl-close" type="button" data-dl-close aria-label="Close">{icon("x")}</button>'
+                f'<h2 class="ask-title" id="{key}-title">{title}</h2>'
+                f'<p>It should start by itself. Nothing happening? <a href="{esc(url)}" data-dl-manual>Download it manually</a></p>'
+                f'{steps}{blocked}{more}</dialog>')
+
+    def block_download_dialog(self):
+        """After Download for Windows. Needs a release."""
+        rel = self.data["release"]
+        if not rel:
+            return ""
+        steps = ('<ol class="dl-steps"><li><span><strong>Open the file</strong> Run the setup file you just downloaded.</span></li>'
+                 '<li><span><strong>Pick your game</strong> Show Redline your Red Horizon folder. That\'s it.</span></li></ol>')
+        more = ('<p class="dl-more"><a href="/download/#blocked">The full guide</a>'
+                + (f'<a href="{esc(self.data["repoUrl"])}/releases/latest" rel="noopener">Get it from GitHub</a>' if self.data["repoUrl"] else "") + "</p>")
+        return self.download_dialog("dl-redline", "Downloading Redline", rel["url"], steps, more,
+                                    self.blocked_help("the Redline file", report=", so we can report it to Microsoft"),
+                                    "Blocked, or gone?")
+
+    def openrh_sdk(self):
+        """OpenRH's release facts (data/openrh/release.json), None without the guides or without an SDK."""
+        path = DATA / "openrh" / "release.json"
+        facts = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        return facts if facts.get("sdkUrl") else None
+
+    def block_sdk_button(self, cls="btn-plain"):
+        sdk = self.openrh_sdk()
+        if not sdk:
+            return ""
+        return (f'<a class="btn {cls}" href="{esc(sdk["sdkUrl"])}" data-dl-dialog="dl-sdk">{icon("download", 18)}Download the SDK</a>')
+
+    def block_mod_sdk_link(self):
+        """Where the game's Mod SDK is, when site.json has "modSdkUrl"."""
+        url = self.data.get("modSdkUrl")
+        return f'<a href="{esc(url)}" rel="noopener">Get the Mod SDK</a>.' if url else "It comes from them, not from Redline."
+
+    def block_sdk_dialog(self):
+        sdk = self.openrh_sdk()
+        if not sdk:
+            return ""
+        steps = ('<ol class="dl-steps"><li><span><strong>Unpack it</strong> Anywhere outside the game folder.</span></li>'
+                 '<li><span><strong>Start the game once with OpenRH</strong> Your mod is built against what it writes down then.</span></li>'
+                 '<li><span><strong>Copy MyMod</strong> A mod that already works. <a href="/openrh/first-mod/">Your first mod</a> goes on from there.</span></li></ol>')
+        return self.download_dialog("dl-sdk", f'Downloading the OpenRH SDK', sdk["sdkUrl"], steps, "",
+                                    self.blocked_help("the SDK file", kinds=("browser", "defender")), "Blocked, or gone?")
+
+    def openrh_users(self, needed_only=False):
+        """[(name, page address)] of the mods on the site that need OpenRH, and unless needed_only those that run better with it."""
+        uses = {l.get("id") for l in self.catalogue["listings"]
+                if any(d.get("listingId") == OPENRH_ID and (d.get("required") is True or not needed_only)
+                       for d in l.get("dependencies") or [])}
+        return [(m["name"], f'/mods/{m["id"]}/') for m in self.mods if m.get("redlineId") in uses]
+
+    def openrh_page(self):
+        """The address of OpenRH's page for players, None while it is not in the catalogue."""
+        return next((f'/mods/{m["id"]}/' for m in self.mods if m.get("redlineId") == OPENRH_ID), None)
+
+    def openrh_picture(self):
+        mod = next((m for m in self.mods if m.get("redlineId") == OPENRH_ID), None)
+        shots = (mod or {}).get("screenshots") or []
+        return shots[0]["src"] if shots and shots[0].get("remote") else None
+
+    def block_openrh_split(self):
+        """OpenRH on the front page, once its guides and its listing are on the site."""
+        page, shot = self.openrh_page(), self.openrh_picture()
+        if not page or not shot or not (DATA / "openrh" / "README.md").is_file():
+            return ""
+        users = " and ".join(f'<a href="{href}">{esc(name)}</a>' for name, href in self.openrh_users()[:2])
+        used = f"<p>{users} use it today.</p>" if users else ""
+        return ('<section class="section" id="openrh"><div class="wrap"><div class="split flip">'
+                f'<div class="split-pic">{webp_picture(shot, "")}</div>'
+                '<div class="split-body"><p class="eyebrow">OpenRH</p><h2>Mods that go further</h2>'
+                "<p>Tanks to drive, a jet to fly, a settings page inside the game. OpenRH runs the mods the game's own mod tools can't make, "
+                "and Redline adds it when a mod needs it.</p>" + used +
+                f'<div class="hero-actions"><a class="btn btn-plain" href="/openrh/">See OpenRH {icon("arrow-right", 18)}</a></div></div></div></div></section>')
 
     def block_linux_steps(self):
         """The Linux install notes, shown only once a release carries Linux downloads."""
@@ -589,6 +710,10 @@ class Site:
     def block_header_download(self):
         return f'<a class="btn btn-plain btn-sm" href="/download/">{icon("download", 16)}Download</a>'
 
+    def block_footer_portal(self):
+        url = self.data["portalUrl"]
+        return f'<a href="{esc(url)}" rel="noopener">Creator portal</a>' if url else ""
+
     def block_footer_github(self):
         url = self.data["repoUrl"]
         return f'<a href="{esc(url)}" rel="noopener">GitHub</a>' if url else ""
@@ -628,8 +753,8 @@ class Site:
             "og_alt": meta.get("og_alt") or "Redline, the mod launcher for Red Horizon",
         })
         nav = []
-        for href, label in (("/mods/", "Mods"), ("/creators/", "Creators"), ("/#faq", "FAQ")):
-            current = ' aria-current="page"' if path.startswith(href) and href != "/#faq" else ""
+        for href, label in NAV:
+            current = ' aria-current="page"' if path.startswith(href) else ""
             nav.append(f'<a href="{href}"{current}>{label}</a>')
         context["nav"] = "".join(nav)
         if path in ("/", "/mods/"):
