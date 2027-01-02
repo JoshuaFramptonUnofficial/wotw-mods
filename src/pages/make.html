@@ -1,6 +1,6 @@
 <!--
 path: /make/
-title: Make mods for Red Horizon | Where to start
+title: Make mods for Red Horizon | Redline
 description: Want to make a mod for The War of the Worlds: Red Horizon? Pick what you want to make, get the right tool, and go from a template to a mod other players can install.
 class: page-make
 -->
@@ -9,10 +9,11 @@ class: page-make
     <p class="eyebrow">Make mods</p>
     <h1 class="display compact"><span class="d-line">Make your</span><span class="d-italic">first mod.</span></h1>
     <p class="sub">Many mods need no code. Pick what you want to make, and start from something that already works.</p>
+    <nav class="pills" aria-label="On this page"><a href="#mod-sdk">Mod SDK</a><a href="#openrh">OpenRH</a><a href="#ai">Use AI</a><a href="#share">Share it</a></nav>
   </div>
 </section>
 
-<section class="section make-first" id="pick">
+<section class="section" id="pick">
   <div class="wrap">
     <h2 class="section-title">What do you want to make?</h2>
     <div class="picks">
@@ -45,14 +46,41 @@ class: page-make
     <p class="section-lede">For what the Mod SDK can't do. You write some C#, and you don't need Unity.</p>
     <ol class="steps-big four">
       <li><h3>Get OpenRH</h3><p><a href="/mods/openrh/">Install it with Redline</a> and start the game once.</p></li>
-      <li><h3>Get the SDK</h3><p>It has a mod that already works, four examples and the guides. You also need Microsoft's <a href="https://dotnet.microsoft.com/download" rel="noopener">.NET SDK</a>, version 8 or newer.</p></li>
+      <li><h3>Get the SDK</h3><p>A mod that already works, four examples and the guides. You also need Microsoft's <a href="https://dotnet.microsoft.com/download" rel="noopener">.NET SDK</a>, version 8 or newer.</p></li>
       <li><h3>Copy MyMod</h3><p>Give it your mod's name, then build it. One command puts it in the game.</p></li>
       <li><h3>Add to it</h3><p>The <a href="/openrh/cookbook/">cookbook</a> has pieces you can copy.</p></li>
     </ol>
-    <div class="hero-actions make-actions"><a class="btn btn-red" href="/openrh/first-mod/">Your first mod, step by step {{icon:arrow-right}}</a>{{block:sdk_button}}<a class="btn btn-plain" href="/openrh/#guides">All guides</a></div>
+    <div class="hero-actions make-actions"><a class="btn btn-red" href="/openrh/first-mod/">Your first mod, step by step {{icon:arrow-right}}</a>{{block:sdk_button}}<a class="btn btn-plain" href="/openrh/">All about OpenRH</a></div>
   </div>
 </section>
 {{block:sdk_dialog}}
+
+<section class="section" id="ai">
+  <div class="wrap ai-grid">
+    <div>
+      <h2 class="section-title">Use AI if you like</h2>
+      <p class="ai-text">You can make mods with an AI tool, like Claude Code, Cursor or Copilot. Both kits come with their guides as text files, so open the kit's folder in it and it can read how everything works.</p>
+      <ul class="ticks">
+        <li>{{icon:check}}<span>It can write the code: C# for OpenRH, Lua for the Mod SDK</span></li>
+        <li>{{icon:check}}<span>Building an OpenRH mod checks that it fits your version of the game, so the AI sees its own mistakes</span></li>
+        <li>{{icon:check}}<span>It can <a href="/creators/#ai">read your bug reports and upload</a> through Redline</span></li>
+      </ul>
+      <p class="ai-text">You still play it yourself before you share it.</p>
+      <div class="hero-actions"><button class="btn btn-plain" type="button" data-copy="Read the guides in the docs folder, starting with first-mod.md and cookbook.md. Then copy MyMod to a new mod called Night Siren that plays a siren when night falls. Run dotnet build and fix what it reports.">{{icon:copy}}Copy this prompt</button></div>
+    </div>
+    <figure class="terminal" aria-label="Example: an AI tool making an OpenRH mod">
+      <div class="terminal-bar"><span></span><span></span><span></span><b>OpenRH SDK</b><em>Example</em></div>
+      <div class="terminal-body">
+        <p class="t-prompt">&gt; Read the guides in the docs folder, starting with first-mod.md and cookbook.md. Then copy MyMod to a new mod called Night Siren that plays a siren when night falls. Run dotnet build and fix what it reports.</p>
+        <p class="t-step">Reading docs/first-mod.md and docs/cookbook.md</p>
+        <p class="t-step">Copied MyMod to NightSiren</p>
+        <p class="t-step">Running dotnet build</p>
+        <p class="t-out">1 error. Fixing it and building again.</p>
+        <p class="t-done">Built. Close the game, and I'll install it so you can try it.</p>
+      </div>
+    </figure>
+  </div>
+</section>
 
 <section class="section" id="share">
   <div class="wrap">

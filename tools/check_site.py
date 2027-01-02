@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 # own picture host, where the sync's listings keep their WebP screenshots (a generated mod's pictures).
 LINK_HOSTS = {"github.com", "www.github.com", "gitlab.com", "www.gitlab.com", "codeberg.org",
               "www.youtube.com", "youtube.com", "wotwmods.download", "creators.wotwmods.download",
-              "files.wotwmods.download", "dotnet.microsoft.com"}
+              "files.wotwmods.download", "dotnet.microsoft.com", "discord.com"}
 LOAD_HOSTS = {"img": {"files.wotwmods.download"}, "source": {"files.wotwmods.download"}}
 TEXT_SUFFIXES = {".html", ".css", ".js", ".json", ".py", ".txt", ".md", ".xml", ".svg", ".yml"}
 SKIP_DIRS = {".git", "release"}
@@ -28,8 +28,10 @@ def run(root, site, written, placeholder):
         rel = path.relative_to(root).as_posix()
         for m in placeholder.finditer(html_text):
             problems.append(f"{rel}: placeholder {m.group(1)}:{m.group(2)} is still there")
+        # the one channel address that is meant to be public (site.json "modSdkUrl") is not a private ID
+        text = html_text.replace(site.data.get("modSdkUrl") or "\0", "")
         for pattern, what in ALWAYS_PRIVATE:
-            if pattern.search(html_text):
+            if pattern.search(text):
                 problems.append(f"{rel}: contains {what}")
 
         # what the page loads (src, stylesheets, preloads) must be our own, bar the catalogue's picture host

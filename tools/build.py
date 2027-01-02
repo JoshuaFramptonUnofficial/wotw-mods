@@ -61,7 +61,8 @@ FILLED = {
 }
 
 # The menu, the same on every screen size: on a phone it is the row of tabs under the header.
-NAV = (("/mods/", "Mods"), ("/openrh/", "OpenRH"), ("/make/", "Make mods"), ("/creators/", "Publish"))
+# OpenRH belongs to Make mods, so its pages mark that entry.
+NAV = (("/mods/", "Mods"), ("/make/", "Make mods"), ("/creators/", "Publish"))
 
 # What to do when a download is held back: (browser or program it is about, heading, text). One list for the
 # download page and the download pop-up. {file} is the file's name for people, {tell} where to report it.
@@ -156,9 +157,9 @@ def slug_from_id(listing_id):
 
 
 def readable_category(category):
-    """"tripod_skin" reads as "Tripod skin"."""
-    words = str(category).replace("_", " ").split()
-    return " ".join(word[:1].upper() + word[1:] for word in words)
+    """"tripod_skin" reads as "Tripod skin", "ui-theme" as "UI theme"."""
+    words = str(category).replace("_", " ").replace("-", " ").split()
+    return " ".join("UI" if word.lower() == "ui" else word[:1].upper() + word[1:] if i == 0 else word for i, word in enumerate(words))
 
 
 def notes_lines(notes):
@@ -513,7 +514,10 @@ class Site:
     def block_mod_sdk_link(self):
         """Where the game's Mod SDK is, when site.json has "modSdkUrl"."""
         url = self.data.get("modSdkUrl")
-        return f'<a href="{esc(url)}" rel="noopener">Get the Mod SDK</a>.' if url else "It comes from them, not from Redline."
+        if not url:
+            return "It comes from them, not from Redline."
+        where = " It's in the mods forum on Discord, and the link only opens if you're a member of that server." if "://discord.com/" in url else ""
+        return f'<a href="{esc(url)}" rel="noopener">Get the Mod SDK</a>.{where}'
 
     def block_sdk_dialog(self):
         sdk = self.openrh_sdk()
@@ -553,7 +557,8 @@ class Site:
                 '<div class="split-body"><p class="eyebrow">OpenRH</p><h2>Mods that go further</h2>'
                 "<p>Tanks to drive, a jet to fly, a settings page inside the game. OpenRH runs the mods the game's own mod tools can't make, "
                 "and Redline adds it when a mod needs it.</p>" + used +
-                f'<div class="hero-actions"><a class="btn btn-plain" href="/openrh/">See OpenRH {icon("arrow-right", 18)}</a></div></div></div></div></section>')
+                f'<div class="hero-actions"><a class="btn btn-red" href="{page}">Get OpenRH {icon("arrow-right", 18)}</a>'
+                '<a class="btn btn-plain" href="/openrh/">Make mods with it</a></div></div></div></div></section>')
 
     def block_linux_steps(self):
         """The Linux install notes, shown only once a release carries Linux downloads."""
@@ -603,11 +608,6 @@ class Site:
                 f'<div><dt>Size</dt><dd data-dlx-size>{esc(rel["size"])}</dd></div><div><dt>Released</dt><dd>{esc(rel["date"])}</dd></div>'
                 f'<div class="wide"><dt>SHA-256</dt><dd><code data-dlx-sha>{esc(rel["sha256"])}</code> '
                 f'<button class="sha" type="button" data-copy="{esc(rel["sha256"])}" data-dlx-copy>{icon("copy", 14)} Copy</button></dd></div></dl>')
-
-    def block_countdown(self):
-        """The launch countdown of 05 Revive: Reborn 3.0.0 (src/countdown.html). Out after the release: take this block off the pages."""
-        return ('<link rel="stylesheet" href="/assets/css/countdown.css"><script src="/assets/js/countdown.js" defer></script>'
-                + (SRC / "countdown.html").read_text(encoding="utf-8"))
 
     def block_film_strip(self):
         by_id = {m["id"]: m for m in self.mods}
@@ -754,11 +754,9 @@ class Site:
         })
         nav = []
         for href, label in NAV:
-            current = ' aria-current="page"' if path.startswith(href) else ""
+            current = ' aria-current="page"' if path.startswith(href) or (href == "/make/" and path.startswith("/openrh/")) else ""
             nav.append(f'<a href="{href}"{current}>{label}</a>')
         context["nav"] = "".join(nav)
-        if path in ("/", "/mods/"):
-            layout = layout.replace('<header class="site-header">', '{{block:countdown}}\n<header class="site-header">')
         page = layout.replace("{{content}}", body)
         page = page.replace("{{nav}}", context["nav"])
         return self.render(page, context)

@@ -6,7 +6,7 @@ The website for **Redline**, the mod launcher for The War of the Worlds: Red Hor
 The pages are plain HTML built by a small Python script (standard library only):
 
 - `src/layout.html` is the frame every page shares (header, footer); `src/pages/*.html` are the pages.
-- The menu is `NAV` in `tools/build.py`: Mods, OpenRH, Make mods, Publish. On a phone it is the row of tabs under the header. `/make/` is where a new modder starts; `/openrh/` opens with one box for players and one for modders, then the guides.
+- The menu is `NAV` in `tools/build.py`: Mods, Make mods, Publish (OpenRH sits inside Make mods). On a phone it is the row of tabs under the header. `/make/` is where a new modder starts; `/openrh/` opens with one box for players and one for modders, then the guides.
 - A download link carries `data-dl-dialog="<id>"`: the browser fetches the file and the pop-up with that id says what comes next (`Site.download_dialog` in `tools/build.py`, opened by `assets/js/site.js`). The help for a blocked file is written once, `BLOCKED_HELP`, for the pop-ups and the download page. On a phone the same links offer to send the page to the PC.
 - `data/site.json` holds the links and the launcher's release facts. A value of `null` shows as "Soon". `modSdkUrl` (optional) is where the game's Mod SDK can be downloaded; `/make/` links to it when it is set.
 - `data/catalogue.json` is the signed Redline catalogue the launcher itself reads (which mods exist, their titles, creators, kinds, versions with dates and game builds), kept in step by the sync below.

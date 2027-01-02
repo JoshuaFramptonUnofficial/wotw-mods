@@ -362,7 +362,7 @@ class SourceUrlTests(unittest.TestCase):
         self.assertNotIn("needsRedline", by_id["alpha"])
         site = type("FakeSite", (), {"data": {"deepLink": "redline://mod/"}})()
         _, body = mods_pages.mod_page(site, by_id["acme-beta"])
-        self.assertIn("Installs through Redline 0.4.0 or newer", body)
+        self.assertIn("With Redline 0.4.0 or newer it installs in one click", body)
 
         listing = {"id": "acme.loader", "title": "Loader", "creator": "Ace", "kind": "overlay", "category": "tool",
                    "description": "Loads.", "needsRedline": "0.4.0",

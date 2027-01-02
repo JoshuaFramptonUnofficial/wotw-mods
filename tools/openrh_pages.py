@@ -119,17 +119,17 @@ def overview_head(site, facts):
         play = (f'<div class="door"><h2>Play with it</h2><p>You don\'t have to set anything up. Redline adds OpenRH when a mod needs it{", like " + users if users else ""}.</p>'
                 f'<div class="hero-actions"><a class="btn btn-red" href="{page}">Get OpenRH</a><a class="btn btn-plain" href="/mods/">Browse mods</a></div></div>')
     sdk = site.block_sdk_button()
-    note = f'<p class="door-note">SDK {esc(facts["version"])}, {facts["size"] // 1000} KB</p>' if sdk else ""
+    note = f' The SDK is version {esc(facts["version"])}, {facts["size"] // 1000} KB.' if sdk else ""
     return f"""<section class="page-head">
   <div class="wrap">
-    <p class="eyebrow">Code mod loader</p>
+    <a class="text-link back" href="/make/">{b.icon("arrow-left", 18)}Make mods</a>
     <h1 class="display compact"><span class="d-line">OpenRH,</span><span class="d-italic">for code mods.</span></h1>
     <p class="sub">Runs the mods that need more than the game's own mod tools allow, with a settings page you open in the game.</p>
   </div>
 </section>
 <section class="doors-section">
-  <div class="wrap doors two">{play}<div class="door"><h2>Make mods with it</h2><p>Start from a mod that already works. You need some C#, and no Unity.</p>
-    <div class="hero-actions"><a class="btn btn-red" href="/openrh/first-mod/">Your first mod</a>{sdk}</div>{note}</div></div>
+  <div class="wrap doors two">{play}<div class="door"><h2>Make mods with it</h2><p>Start from a mod that already works. You need some C#, and no Unity.{note}</p>
+    <div class="hero-actions"><a class="btn btn-red" href="/openrh/first-mod/">Your first mod</a>{sdk}</div></div></div>
 </section>
 {site.block_sdk_dialog()}"""
 
@@ -148,7 +148,7 @@ def render(site):
             for n in listed)
         head = f"""<section class="page-head guide-head">
   <div class="wrap">
-    <p class="eyebrow"><a href="/openrh/">OpenRH</a> for modders</p>
+    <a class="text-link back" href="/openrh/">{b.icon("arrow-left", 18)}OpenRH</a>
     <h1 class="mod-name">{esc(title)}</h1>
   </div>
 </section>"""

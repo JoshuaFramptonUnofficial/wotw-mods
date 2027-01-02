@@ -58,7 +58,9 @@
 .card-facts dd { margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
 .mod-card .mod-actions { margin-top: auto; }
 .mod-card .mod-actions > * { flex: 1 1 auto; }
-.mod-card .mod-actions .btn { width: 100%; }
+.mod-card .mod-actions .btn { width: 100%; padding: 0 12px; }
+.mod-card .mod-actions > .btn, .mod-card .ask-first > .btn { flex: 1 1 auto; width: auto; }
+.mod-card .via-redline { flex-basis: 100%; }
 .mod-card .offer { margin-top: -4px; }
 
 /* ---- one mod ---- */

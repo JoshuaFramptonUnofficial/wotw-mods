@@ -257,17 +257,21 @@ def source_button(mod, size=""):
             f'{b.icon("code", 18)}Source code</a>')
 
 
-def actions(site, mod, rel, open_cls, size="", show_source=False):
+def needs_redline(mod):
+    return f'Redline {t(mod["needsRedline"])} or newer' if mod.get("needsRedline") else "Redline"
+
+
+def actions(site, mod, rel, open_cls, size="", on_page=False):
+    """On a mod's own page the note beside the buttons says what it needs; a card says it under them."""
     parts = [open_button(site, mod, open_cls + (f" {size}" if size else ""))]
     if mod["kind"] == "mod" and not mod.get("openOnly"):
         control = download_control(mod, rel, size)
         if mod.get("betterWithOpenrh") and files_of(rel):
             control = f'<span class="ask-first" data-ask="openrh-{mod["id"]}">{control}</span>{openrh_dialog(site, mod)}'
         parts.append(control)
-    else:
-        needs = f' {t(mod["needsRedline"])} or newer' if mod.get("needsRedline") else ""
-        parts.append(f'<span class="via-redline">Installs through Redline{needs}</span>')
-    if show_source and mod.get("sourceUrl"):
+    elif not on_page:
+        parts.append(f'<span class="via-redline">Installs through {needs_redline(mod)}</span>')
+    if on_page and mod.get("sourceUrl"):
         parts.append(source_button(mod, size))
     return f'<div class="mod-actions">{"".join(parts)}</div>{offer(mod)}'
 
@@ -439,8 +443,8 @@ def mod_page(site, mod):
         + '</div></section>')
 
     get = (f'<div class="mod-get">'
-           f'<div class="get-box" id="download">{actions(site, mod, rel, "btn-red", "btn-lg", show_source=True)}'
-           f'<p class="get-note">In Redline it installs in one click and keeps itself up to date.'
+           f'<div class="get-box" id="download">{actions(site, mod, rel, "btn-red", "btn-lg", on_page=True)}'
+           f'<p class="get-note">{"With " + needs_redline(mod) if mod.get("needsRedline") else "In Redline"} it installs in one click and keeps itself up to date.'
            f'{" It runs better with OpenRH, and Redline can add that too." if mod.get("betterWithOpenrh") else needs_line(mod)}</p></div></div>')
     if mod.get("redlineId") == b.OPENRH_ID and (b.DATA / "openrh" / "README.md").is_file():
         get += ('<aside class="make-banner"><div><h2>Want to make mods with it?</h2><p>The SDK has a mod that already works, examples and guides.</p></div>'
