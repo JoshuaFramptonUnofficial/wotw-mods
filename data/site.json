@@ -8,11 +8,11 @@
   "portalUrl": "https://creators.wotwmods.download",
   "modSdkUrl": "https://discord.com/channels/835184377780502529/1566608900587921530",
   "release": {
-    "url": "https://github.com/JoshuaFramptonUnofficial/redline/releases/download/v0.4.2/Redline_0.4.2_x64-setup.exe",
-    "version": "0.4.2",
+    "url": "https://github.com/JoshuaFramptonUnofficial/redline/releases/download/v0.4.3/Redline_0.4.3_x64-setup.exe",
+    "version": "0.4.3",
     "size": "4.1 MB",
-    "date": "1 Jan 2027",
-    "sha256": "db4ed5b244d4526c07d4ef64295cce25966b3b2e571b4dc2147268d090dd0789"
+    "date": "2 Jan 2027",
+    "sha256": "5b22eb02bc539e3a1146b36ccdb1a6a6dbab7d1598bda40800dbae4299f4da35"
   },
   "deepLink": "wotwmods://mod/",
   "downloadHosts": [
